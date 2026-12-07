@@ -1,0 +1,30 @@
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index 6d9cc25..0e740ac 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -19670,6 +19670,25 @@ IQK_MulMat_Not_Available0:;
+ 
+         const char * src0_cur = (const char *) src0->data + cur_a*nb02;
+ 
++#if defined(__x86_64__) || defined(_M_X64)
++        // Software L2/L3 cache-line prefetch for the next active cold expert's quantized weight slice
++        // so DDR5 row-buffer activation overlaps with the current expert's SIMD GEMV/GEMM.
++        for (int next_a = cur_a + 1; next_a < n_as; ++next_a) {
++            if (matrix_row_counts[next_a] > 0) {
++                const char * next_base = (const char *) src0->data + next_a*nb02;
++                const int64_t r0 = (ith * ne01) / nth;
++                const int64_t r1 = ((ith + 1) * ne01) / nth;
++                const char * p = next_base + r0 * nb01;
++                const size_t slice_bytes = (size_t)(r1 - r0) * nb01;
++                const size_t pf_bytes = slice_bytes < 16384 ? slice_bytes : 16384;
++                for (size_t off = 0; off < pf_bytes; off += 64) {
++                    _mm_prefetch(p + off, _MM_HINT_T1);
++                }
++                break;
++            }
++        }
++#endif
++
+         const void * wdata    = (src1->type == vec_dot_type) ? src1->data : params->wdata;
+         const size_t row_size = ggml_row_size(vec_dot_type, ne10);
+ 

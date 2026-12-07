@@ -1,0 +1,191 @@
+diff --git a/common/common.cpp b/common/common.cpp
+index f26c7a0..f0fbdf5 100644
+--- a/common/common.cpp
++++ b/common/common.cpp
+@@ -2260,6 +2260,24 @@ bool gpt_params_find_arg(int argc, char ** argv, const std::string & arg, gpt_pa
+         }
+         return true;
+     }
++    if (arg == "--moe-top-p") {
++        CHECK_ARG
++        params.moe_top_p = std::stof(argv[i]);
++        if (params.moe_top_p <= 0.0f || params.moe_top_p > 1.0f) {
++            fprintf(stderr, "error: --moe-top-p must be in (0.0, 1.0]\n");
++            invalid_param = true;
++        }
++        return true;
++    }
++    if (arg == "--moe-min-k") {
++        CHECK_ARG
++        params.moe_min_k = std::stoi(argv[i]);
++        if (params.moe_min_k < 1) {
++            fprintf(stderr, "error: --moe-min-k must be >= 1\n");
++            invalid_param = true;
++        }
++        return true;
++    }
+     if (arg == "-co" || arg == "--color") {
+         params.use_color = true;
+         return true;
+@@ -3459,6 +3477,8 @@ void gpt_params_print_usage(int /*argc*/, char ** argv, const gpt_params & param
+     options.push_back({ "*",           "-gr, --graph-reuse",            "enable graph reuse (default: %s)", params.graph_reuse ? "enabled" : "disabled" });
+     options.push_back({ "*",           "-no-gr, --no-graph-reuse",      "disable graph reuse (default: %s)", !params.graph_reuse ? "enabled" : "disabled" });
+     options.push_back({ "*",         "-ser,  --smart-expert-reduction", "experts reduction (default: %d,%g)", params.min_experts, params.thresh_experts});
++    options.push_back({ "*",         "       --moe-top-p N",            "adaptive nucleus top-p MoE routing threshold in (0,1] (default: %.2f)", params.moe_top_p});
++    options.push_back({ "*",         "       --moe-min-k N",            "minimum experts per token under --moe-top-p (default: %d)", params.moe_min_k});
+     options.push_back({ "*",         "-mqkv,  --merge-qkv",            "merge Q,K,V (default: %d)", params.merge_qkv});
+     options.push_back({ "*",         "-muge,  --merge-up-gate-experts","merge ffn_up/gate_exps (default: %d)", params.merge_up_gate_exps});
+     options.push_back({ "*",         "-khad,  --k-cache-hadamard",     "Use Hadamard transform for K-cache (default: %d)", params.k_cache_hadamard});
+@@ -4869,8 +4889,13 @@ struct llama_context_params common_context_params_to_llama(const gpt_params & pa
+     cparams.split_mode_graph_scheduling = params.split_mode_graph_scheduling;
+     //cparams.split_mode_f16    = params.split_mode_f16;
+     cparams.scheduler_async   = params.scheduler_async;
+-    cparams.min_experts       = params.min_experts;
+-    cparams.thresh_experts    = params.thresh_experts;
++    if (params.moe_top_p > 0.0f && params.moe_top_p < 1.0f) {
++        cparams.min_experts    = params.moe_min_k;
++        cparams.thresh_experts = -params.moe_top_p; // negative sentinel selects cumulative nucleus top-p mode
++    } else {
++        cparams.min_experts    = params.min_experts;
++        cparams.thresh_experts = params.thresh_experts;
++    }
+     cparams.only_active_experts = params.only_active_exps;
+     cparams.prefetch_experts  = params.prefetch_experts;
+     cparams.prefetch_experts_threads = params.prefetch_experts_threads;
+diff --git a/common/common.h b/common/common.h
+index 0ae86fd..a2f2d52 100644
+--- a/common/common.h
++++ b/common/common.h
+@@ -469,6 +469,8 @@ struct gpt_params {
+     int  dsa_top_k         = -1;    // DSA top-k override (<0 => use the model's configured indexer_top_k)
+     int  min_experts       = -1;
+     float thresh_experts   = 0;
++    float moe_top_p        = 1.0f;  // adaptive nucleus top-p MoE routing (0 < p < 1 enables dynamic k reduction)
++    int  moe_min_k         = 5;     // minimum active experts per token when --moe-top-p is enabled
+ 
+     bool input_prefix_bos  = false; // prefix BOS to user inputs, preceding input_prefix
+     bool ignore_eos        = false; // ignore generated EOS tokens
+diff --git a/ggml/src/ggml-cuda/argsort.cu b/ggml/src/ggml-cuda/argsort.cu
+index e641e97..9e5484c 100644
+--- a/ggml/src/ggml-cuda/argsort.cu
++++ b/ggml/src/ggml-cuda/argsort.cu
+@@ -77,12 +77,31 @@ static __global__ void k_argsort_f32_T(const float * x, dst_t * dst, const int n
+ 
+     if constexpr (Store::has_thresh) {
+         __syncthreads();
+-        float max_val = x_row[dst_row[0]];
+         if (col < ntop) {
++            bool keep = (col < s.min_experts);
++            if (!keep) {
++                if (s.thresh_experts < 0.0f) {
++                    // Adaptive nucleus top-p mode: keep expert iff exclusive prefix mass < target_p * total_sum
++                    const float target_p = -s.thresh_experts;
++                    float total_sum = 0.0f;
++                    float prev_cum  = 0.0f;
++                    for (int j = 0; j < ntop; ++j) {
++                        float v = x_row[dst_row[j]];
++                        if (v > 0.0f) {
++                            total_sum += v;
++                            if (j < col) prev_cum += v;
++                        }
++                    }
++                    keep = (prev_cum < target_p * total_sum);
++                } else {
++                    float max_val = x_row[dst_row[0]];
++                    keep = (x_row[dst_row[col]] >= s.thresh_experts * max_val);
++                }
++            }
+             if constexpr (std::is_same_v<dst_t, int>) {
+-                dst[row * ntop + col] = col < s.min_experts || x_row[dst_row[col]] >= s.thresh_experts*max_val ? dst_row[col] : -1;
++                dst[row * ntop + col] = keep ? dst_row[col] : -1;
+             } else {
+-                dst[row * ntop + col] = col < s.min_experts || x_row[dst_row[col]] >= s.thresh_experts*max_val ? x_row[dst_row[col]] : 0.f;
++                dst[row * ntop + col] = keep ? x_row[dst_row[col]] : 0.f;
+             }
+         }
+     } else {
+@@ -314,14 +333,14 @@ static void argsort_f32_T_cuda(const float * x, dst_t * dst, const int ncols, co
+     GGML_ASSERT(shared_mem <= ggml_cuda_info().devices[ggml_cuda_get_device()].smpb);
+ 
+     if (order == GGML_SORT_ORDER_ASC) {
+-        if (min_experts >= 0 && min_experts < ncols && thresh_experts > 0) {
++        if (min_experts >= 0 && min_experts < ncols && thresh_experts != 0.0f) {
+             k_argsort_f32_T<GGML_SORT_ORDER_ASC, store_ser><<<block_nums, block_dims, shared_mem, stream>>>(x, dst, ncols, ncols_pad,
+                     ntop, {min_experts, thresh_experts});
+         } else {
+             k_argsort_f32_T<GGML_SORT_ORDER_ASC, store><<<block_nums, block_dims, shared_mem, stream>>>(x, dst, ncols, ncols_pad, ntop, {});
+         }
+     } else if (order == GGML_SORT_ORDER_DESC) {
+-        if (min_experts >= 0 && min_experts < ncols && thresh_experts > 0) {
++        if (min_experts >= 0 && min_experts < ncols && thresh_experts != 0.0f) {
+             k_argsort_f32_T<GGML_SORT_ORDER_DESC, store_ser><<<block_nums, block_dims, shared_mem, stream>>>(x, dst, ncols, ncols_pad,
+                     ntop, {min_experts, thresh_experts});
+         } else {
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+index d06a38b..6d9cc25 100644
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -11405,7 +11405,7 @@ struct ggml_tensor * ggml_top_k_thresh(
+ 
+     //printf("%s: k = %d, min_entries = %d, thresh = %g\n", __func__, k, min_entries, (double)thresh);
+     struct ggml_tensor * result;
+-    if (min_entries <= 0 || thresh <= 0) {
++    if (min_entries <= 0 || thresh == 0.0f) {
+         result = ggml_argsort(ctx, a, GGML_SORT_ORDER_DESC);
+     } else {
+         result = ggml_argsort_thresh(ctx, a, min_entries, thresh);
+@@ -24529,12 +24529,31 @@ static void ggml_compute_forward_argsort_thresh_f32(
+                 }
+             }
+         }
+-        float max_value = src_data[dst_data[0]];
+-        //printf("Row %ld: max_value is %g, next is %g\n", i, (double)max_value, (double)src_data[dst_data[1]]);
+-        for (int j = min_entries; j < ne0; ++j) {
+-            if (src_data[dst_data[j]] < max_value*thresh) {
+-                //printf("    row %ld: turning off expert %d(%d) with value %g\n", i, j, dst_data[j], (double)src_data[dst_data[j]]);
+-                dst_data[j] = -1;
++        if (thresh < 0.0f) {
++            // Adaptive nucleus top-p mode: keep top min_entries unconditionally,
++            // then drop trailing experts once cumulative probability reaches (-thresh) * total_sum.
++            const float target_p = -thresh;
++            float total_sum = 0.0f;
++            for (int64_t j = 0; j < ne0; ++j) {
++                float v = src_data[dst_data[j]];
++                if (v > 0.0f) total_sum += v;
++            }
++            const float cutoff = target_p * total_sum;
++            float cum = 0.0f;
++            for (int64_t j = 0; j < ne0; ++j) {
++                float v = src_data[dst_data[j]];
++                if (j >= min_entries && cum >= cutoff) {
++                    dst_data[j] = -1;
++                } else if (v > 0.0f) {
++                    cum += v;
++                }
++            }
++        } else {
++            float max_value = src_data[dst_data[0]];
++            for (int j = min_entries; j < ne0; ++j) {
++                if (src_data[dst_data[j]] < max_value*thresh) {
++                    dst_data[j] = -1;
++                }
+             }
+         }
+     }
+diff --git a/src/llama-build-context.cpp b/src/llama-build-context.cpp
+index f93b9aa..a9e42f3 100644
+--- a/src/llama-build-context.cpp
++++ b/src/llama-build-context.cpp
+@@ -1923,9 +1923,10 @@ llm_expert_gating_func_type   gating_op,
+         if (grouped_routing && n_tokens > 0) {
+             auto& hparams = lctx.model.hparams;
+             selected_experts = ggml_grouped_topk(ctx, selection_probs, hparams.n_expert_groups, hparams.n_group_used, 2, n_expert_used);
++        } else if (lctx.cparams.min_experts > 0 && lctx.cparams.thresh_experts != 0.0f) {
++            selected_experts = ggml_top_k_thresh(ctx, selection_probs, n_expert_used,
++                    lctx.cparams.min_experts, lctx.cparams.thresh_experts); // [n_expert_used, n_tokens]
+         } else {
+-            //selected_experts = ggml_top_k_thresh(ctx, selection_probs, n_expert_used,
+-            //        lctx.cparams.min_experts, lctx.cparams.thresh_experts); // [n_expert_used, n_tokens]
+             selected_experts = ggml_top_k(ctx, selection_probs, n_expert_used); // [n_expert_used, n_tokens]
+         }
+     }
