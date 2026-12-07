@@ -1,0 +1,54 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "local-llama": {
+      "name": "Local llama-server (Qwen4-35B-A3B)",
+      "package": "@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8080/v1",
+        "apiKey": "local-llama-server"
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4-35B-A3B (Local)",
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "searxng": {
+        "type": "local",
+        "command": ["npx", "-y", "mcp-searxng"],
+        "environment": {
+          "SEARXNG_URL": "http://127.0.0.1:8888"
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "searxng_*",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ],
+  "agents": {
+    "qwen4-local": {
+      "description": "Local Qwen4-35B-A3B agent via llama-server with private SearXNG web search enabled exclusively for this local model",
+      "mode": "primary",
+      "model": "local-llama/qwen4-35b-a3b",
+      "permissions": [
+        {
+          "action": "searxng_*",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    }
+  }
+}
