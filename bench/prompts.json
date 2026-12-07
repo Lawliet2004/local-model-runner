@@ -1,0 +1,20 @@
+[
+  {
+    "id": "code_quicksort",
+    "category": "code",
+    "prompt": "Write a concise, bug-free C++17 function `int binary_search_idx(const std::vector<int>& a, int target)` that returns the index of target or -1 if not found. Output only the code.",
+    "expect_regex": "(binary_search_idx|while|return -1)"
+  },
+  {
+    "id": "math_reasoning",
+    "category": "reasoning",
+    "prompt": "A train travels 180 km at 60 km/h and then 180 km at 90 km/h. What is the average speed for the entire 360 km trip in km/h? Show the final number clearly.",
+    "expect_regex": "\\b72\\b"
+  },
+  {
+    "id": "systems_explainer",
+    "category": "chat",
+    "prompt": "In two sentences, explain why a 4 GB GPU running a Mixture-of-Experts model benefits from caching hot experts in VRAM while streaming cold experts from DDR5.",
+    "expect_regex": "(VRAM|bandwidth|DDR5|expert)"
+  }
+]

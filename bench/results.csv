@@ -1,0 +1,1 @@
+timestamp_utc,config_name,profile,model_file,ctx_size,moe_cache_mib,draft_max,threads,moe_top_p,predicted_per_second,prompt_per_second,mtp_accept_rate,peak_vram_mib,peak_ram_mib,sanity_ok
