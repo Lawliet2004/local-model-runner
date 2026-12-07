@@ -1,0 +1,1 @@
+-ot blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU --moe-cache-mib 1261 --moe-cache-policy classlru --moe-cache-cpu-share 0.25

@@ -1,0 +1,24 @@
+{
+  "architecture": "qwen4exp",
+  "strategy": "moe-cache",
+  "ctx_size": 4096,
+  "kv_type": "q4_0",
+  "budgets_mib": {
+    "vram_limit_mib": 3570,
+    "vram_fixed_backbone_mib": 1810.0,
+    "vram_kv_and_runtime_mib": 367,
+    "vram_hot_experts_cache_mib": 1281,
+    "vram_pinned_expert_layers": [],
+    "vram_total_estimated_mib": 3458.0,
+    "hot_experts_pct_of_routed": 12.7,
+    "ram_cold_experts_mib": 10086.0,
+    "ssd_engram_mib": 0.0,
+    "token_embd_offloaded_to_cpu": false
+  },
+  "override_tensor_rules": [
+    "blk\\.\\d+\\.ffn_(gate|up|down|gate_up)_exps\\.weight=CPU"
+  ],
+  "moe_cache_mib": 1281,
+  "moe_cache_policy": "classlru",
+  "moe_cache_cpu_share": 0.25
+}
