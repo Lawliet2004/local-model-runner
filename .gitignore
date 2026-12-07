@@ -1,0 +1,23 @@
+# Model weights & Engram tables (NEVER commit)
+*.gguf
+*.gguf_file
+*.bin
+*.safetensors
+models/
+
+# Build & local toolchain artifacts
+engine/llama.cpp/
+engine/ik_llama.cpp/
+engine/build/
+.cuda-toolkit/
+.venv/
+__pycache__/
+*.pyc
+*.o
+*.so
+
+# Runtime & temporary benchmark artifacts
+bench/tmp/
+*.log
+/tmp/
+searxng-data/

@@ -1,0 +1,53 @@
+{
+  "probed_at_utc": "2026-12-07T12:47:53.157502+00:00",
+  "cpu": {
+    "model": "AMD Ryzen 5 7535HS with Radeon Graphics",
+    "logical_threads": 12,
+    "is_hybrid_pe": false,
+    "p_core_count": 6,
+    "p_core_ids": "0,2,4,6,8,10",
+    "e_core_ids": "",
+    "isa": {
+      "avx2": true,
+      "avx512": false,
+      "vnni": false,
+      "fma": true,
+      "f16c": true
+    }
+  },
+  "memory": {
+    "total_mib": 15179,
+    "available_mib": 2976,
+    "channel_config": "single-channel (inferred from 40.8 GB/s read, 28.6 GB/s triad)",
+    "stream_triad_gbps": 28.61,
+    "stream_read_gbps": 40.75,
+    "hugepage_size_kb": 2048,
+    "hugepages_total": 0,
+    "hugepages_free": 0,
+    "transparent_hugepage": "always [madvise] never"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 2050",
+    "vram_total_mib": 4096,
+    "vram_free_mib": 3770,
+    "vram_used_mib": 1,
+    "recommended_vram_budget_mib": 3570,
+    "compute_capability": "8.6",
+    "cuda_arch": "86",
+    "driver_version": "595.112.07",
+    "cuda_toolkit_version": "not_installed",
+    "pcie_link_gen_current": "1",
+    "pcie_link_width_current": "8",
+    "pcie_link_gen_max": "4",
+    "pcie_link_width_max": "16",
+    "compositor_occupying_dgpu": false,
+    "compositor_processes": ""
+  },
+  "storage": {
+    "nvme_model": "WD PC SN810 SDCPNRY-512G-1006 nvme",
+    "rand_4k_read_p50_us": 48.6,
+    "rand_4k_read_p95_us": 56.0,
+    "o_direct_supported": true,
+    "io_uring_supported": true
+  }
+}
