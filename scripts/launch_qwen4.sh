@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+HW_JSON="${PROJECT_ROOT}/configs/hardware_profile.json"
+SERVER_BIN="${PROJECT_ROOT}/engine/build/bin/llama-server"
+
+usage() {
+    cat << EOF
+Usage: $0 [--dry-run] <MODEL_PATH> <ENGRAM_PATH|none> [PROFILE]
+
+Profiles:
+  balanced   (default) 8K ctx, MTP K=3, q4_0 KV + FA, --no-mmap --mlock, hot-expert VRAM cache
+  max-speed  8K ctx, MTP K=4, q4_0 KV + FA, --no-mmap --mlock, aggressive VRAM hot-expert cache
+  low-ram    4K ctx, MTP K=3, q4_0 KV + FA, mmap (no mlock) for tight RAM headroom
+  long-ctx   32K ctx, MTP K=3, q4_0 KV + FA, --no-mmap, token_embd spilled to preserve hot experts
+
+Optional environment variables:
+  HOST=127.0.0.1         PORT=8080
+  DFLASH2_MODEL=<path>   Use external DFlash2 draft model (-md) instead of native MTP
+  SPEC_NGRAM=1           Enable lightweight N-gram prompt lookup speculation
+  MOE_TOP_P=0.88         (opt/experimental branch) Adaptive nucleus top-p expert routing
+  MOE_MIN_K=5            (opt/experimental branch) Minimum experts per token for adaptive routing
+  EXTRA_ARGS="..."       Additional llama-server flags
+EOF
+}
+
+DRY_RUN=false
+if [[ "${1:-}" == "--dry-run" ]]; then
+    DRY_RUN=true
+    shift
+fi
+
+if [[ $# -lt 2 ]]; then
+    usage
+    exit 1
+fi
+
+MODEL_PATH="$1"
+ENGRAM_PATH="$2"
+PROFILE="${3:-balanced}"
+
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-8080}"
+
+if [[ "${DRY_RUN}" == "false" ]]; then
+    if [[ ! -x "${SERVER_BIN}" ]]; then
+        echo "[launch_qwen4] ERROR: ${SERVER_BIN} not found. Build engine first (see docs/BUILD.md)." >&2
+        exit 1
+    fi
+    if [[ ! -f "${MODEL_PATH}" ]]; then
+        echo "[launch_qwen4] ERROR: Model file not found: ${MODEL_PATH}" >&2
+        exit 1
+    fi
+    if [[ "${ENGRAM_PATH}" != "none" && ! -f "${ENGRAM_PATH}" ]]; then
+        echo "[launch_qwen4] ERROR: Engram file not found: ${ENGRAM_PATH}" >&2
+        exit 1
+    fi
+fi
+
+# Read detected P-core IDs and thread count from configs/hardware_profile.json
+if [[ ! -f "${HW_JSON}" ]]; then
+    echo "[launch_qwen4] Hardware profile missing; running scripts/probe_hw.sh..."
+    "${PROJECT_ROOT}/scripts/probe_hw.sh"
+fi
+
+P_CORE_IDS="$(jq -r '.cpu.p_core_ids' "${HW_JSON}")"
+P_CORE_COUNT="$(jq -r '.cpu.p_core_count' "${HW_JSON}")"
+VRAM_BUDGET="$(jq -r '.gpu.recommended_vram_budget_mib' "${HW_JSON}")"
+
+# Profile-specific tuning
+CTX_SIZE=8192
+KV_TYPE="q4_0"
+DRAFT_MAX=3
+MEM_FLAGS=(--no-mmap --mlock)
+BATCH_SIZE=512
+UBATCH_SIZE=256
+
+case "${PROFILE}" in
+    balanced)
+        CTX_SIZE=8192
+        DRAFT_MAX=3
+        MEM_FLAGS=(--no-mmap --mlock)
+        ;;
+    max-speed)
+        CTX_SIZE=8192
+        DRAFT_MAX=4
+        MEM_FLAGS=(--no-mmap --mlock)
+        BATCH_SIZE=1024
+        UBATCH_SIZE=512
+        ;;
+    low-ram)
+        CTX_SIZE=4096
+        DRAFT_MAX=3
+        MEM_FLAGS=()
+        BATCH_SIZE=512
+        UBATCH_SIZE=256
+        ;;
+    long-ctx)
+        CTX_SIZE=32768
+        DRAFT_MAX=3
+        MEM_FLAGS=(--no-mmap)
+        BATCH_SIZE=512
+        UBATCH_SIZE=256
+        ;;
+    *)
+        echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
+        usage
+        exit 1
+        ;;
+esac
+
+# Enforce K <= 4 cap to prevent MoE expert-read explosion
+if [[ "${DRAFT_MAX}" -gt 4 ]]; then
+    DRAFT_MAX=4
+fi
+
+# Generate surgical 3-tier -ot map & --moe-cache-mib for the actual model header (or synthetic in dry-run)
+OT_PREFIX="${PROJECT_ROOT}/configs/ot_map_${PROFILE}"
+EXPERT_PROF="${PROJECT_ROOT}/configs/expert_profile.json"
+GEN_CMD=(python3 "${PROJECT_ROOT}/tools/gen_ot_map.py"
+    --hw-profile "${HW_JSON}"
+    --ctx-size "${CTX_SIZE}"
+    --kv-type "${KV_TYPE}"
+    --vram-budget-mib "${VRAM_BUDGET}"
+    --out-prefix "${OT_PREFIX}")
+
+if [[ -f "${MODEL_PATH}" ]]; then
+    GEN_CMD+=(--model "${MODEL_PATH}")
+else
+    GEN_CMD+=(--synthetic-qwen4 IQ2_S)
+fi
+if [[ -f "${EXPERT_PROF}" ]]; then
+    GEN_CMD+=(--expert-profile "${EXPERT_PROF}")
+fi
+
+"${GEN_CMD[@]}" >/dev/null
+
+# Read generated -ot / --moe-cache-* args safely into array
+OT_ARGS=()
+if [[ -f "${OT_PREFIX}.args" ]]; then
+    read -r -a OT_ARGS < "${OT_PREFIX}.args"
+fi
+
+# Speculative decoding flags (native MTP by default, or DFlash2 / N-gram if requested)
+SPEC_ARGS=()
+if [[ -n "${DFLASH2_MODEL:-}" ]]; then
+    SPEC_ARGS+=(-md "${DFLASH2_MODEL}" --draft-max "${DRAFT_MAX}" --draft-min 1)
+elif [[ "${SPEC_NGRAM:-0}" == "1" ]]; then
+    SPEC_ARGS+=(--spec-type ngram-simple --draft-max "${DRAFT_MAX}" --draft-min 1)
+else
+    SPEC_ARGS+=(-mtp --draft-max "${DRAFT_MAX}" --draft-min 1)
+fi
+
+# Tier 3 SSD Engram flags
+ENGRAM_ARGS=()
+if [[ "${ENGRAM_PATH}" != "none" ]]; then
+    ENGRAM_ARGS+=(--ple-file "${ENGRAM_PATH}" --defer-ple)
+fi
+
+# Experimental adaptive top-p routing flags (opt/experimental build only)
+EXP_ARGS=()
+if [[ -n "${MOE_TOP_P:-}" ]]; then
+    EXP_ARGS+=(--moe-top-p "${MOE_TOP_P}")
+fi
+if [[ -n "${MOE_MIN_K:-}" ]]; then
+    EXP_ARGS+=(--moe-min-k "${MOE_MIN_K}")
+fi
+
+# CUDA runtime library path if built against local .cuda-toolkit
+if [[ -d "${PROJECT_ROOT}/.cuda-toolkit" ]]; then
+    CUDA_LIB_DIRS="$(find "${PROJECT_ROOT}/.cuda-toolkit" -type d -name lib 2>/dev/null | tr '\n' ':' | sed 's/:$//')"
+    export LD_LIBRARY_PATH="${CUDA_LIB_DIRS}:${LD_LIBRARY_PATH:-}"
+fi
+
+CMD=(
+    taskset -c "${P_CORE_IDS}"
+    "${SERVER_BIN}"
+    -m "${MODEL_PATH}"
+    --alias qwen4-35b-a3b
+    --host "${HOST}"
+    --port "${PORT}"
+    -ngl 99
+    -t "${P_CORE_COUNT}"
+    -tb "${P_CORE_COUNT}"
+    -c "${CTX_SIZE}"
+    -b "${BATCH_SIZE}"
+    -ub "${UBATCH_SIZE}"
+    -fa
+    -ctk "${KV_TYPE}"
+    -ctv "${KV_TYPE}"
+    -ictk "${KV_TYPE}"
+    "${MEM_FLAGS[@]}"
+    "${OT_ARGS[@]}"
+    "${ENGRAM_ARGS[@]}"
+    "${SPEC_ARGS[@]}"
+    "${EXP_ARGS[@]}"
+)
+
+if [[ -n "${EXTRA_ARGS:-}" ]]; then
+    # shellcheck disable=SC2206
+    EXTRA_ARR=(${EXTRA_ARGS})
+    CMD+=("${EXTRA_ARR[@]}")
+fi
+
+echo "[launch_qwen4] Profile=${PROFILE} | P-cores=${P_CORE_IDS} (${P_CORE_COUNT}T) | API=http://${HOST}:${PORT}/v1 (alias: qwen4-35b-a3b)"
+if [[ "${DRY_RUN}" == "true" ]]; then
+    printf '[dry-run] '
+    printf '%q ' "${CMD[@]}"
+    echo ""
+    exit 0
+fi
+
+exec "${CMD[@]}"
