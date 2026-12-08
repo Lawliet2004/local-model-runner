@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-CHUNK_SIZE = 4 * 1024 * 1024  # 4 MiB per range request
+CHUNK_SIZE = 1 * 1024 * 1024  # 1 MiB per range request for fast checkpointing & high concurrency
 
 
 def get_auth_headers():
