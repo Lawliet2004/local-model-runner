@@ -11,6 +11,7 @@ engine/ik_llama.cpp/
 engine/build/
 .cuda-toolkit/
 .venv/
+.venv-hf/
 __pycache__/
 *.pyc
 *.o
