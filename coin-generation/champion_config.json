@@ -1,0 +1,18 @@
+{
+  "name": "t4_k3_c820_s15_mtprot_q4",
+  "decode_tps": 35.44,
+  "config": {
+    "cache_mib": 820,
+    "threads": 4,
+    "share": 0.15,
+    "spec_args": [
+      "--spec-type",
+      "mtp:n_max=3,n_min=1"
+    ],
+    "extra_ot": [],
+    "extra_flags": [
+      "-mtprot",
+      "q4_0"
+    ]
+  }
+}

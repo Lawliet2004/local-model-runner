@@ -1,0 +1,196 @@
+[
+  {
+    "name": "00_prev_winner_t4_k3_c820",
+    "decode_tps": 34.71,
+    "prompt_tps": 56.7,
+    "mtp_acc": 87.2,
+    "cache_hit": 60.3,
+    "vram": 3651,
+    "ram": 8626,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 820,
+      "threads": 4,
+      "share": 0.15,
+      "spec_args": [
+        "--spec-type",
+        "mtp:n_max=3,n_min=1"
+      ],
+      "extra_ot": [],
+      "extra_flags": []
+    }
+  },
+  {
+    "name": "01_embd_cpu_cache1080",
+    "decode_tps": 0.0,
+    "prompt_tps": 0.0,
+    "mtp_acc": 0.0,
+    "cache_hit": 0.0,
+    "vram": 9999,
+    "ram": 0,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 1080,
+      "threads": 4,
+      "share": 0.15,
+      "spec_args": [
+        "--spec-type",
+        "mtp:n_max=3,n_min=1"
+      ],
+      "extra_ot": [
+        "-ot",
+        "token_embd\\.weight=CPU"
+      ],
+      "extra_flags": []
+    }
+  },
+  {
+    "name": "02_embd_cpu_cache1080_k5",
+    "decode_tps": 0.0,
+    "prompt_tps": 0.0,
+    "vram": 9999,
+    "ram": 0,
+    "sanity": 0,
+    "err": "startup_fail"
+  },
+  {
+    "name": "03_two_stage_ngram_mtp5",
+    "decode_tps": 29.54,
+    "prompt_tps": 52.46,
+    "mtp_acc": 73.3,
+    "cache_hit": 70.0,
+    "vram": 3691,
+    "ram": 8734,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 1080,
+      "threads": 4,
+      "share": 0.15,
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod:n_max=16,n_min=2,ngram_size_n=8",
+        "--spec-type",
+        "mtp:n_max=5,n_min=1"
+      ],
+      "extra_ot": [
+        "-ot",
+        "token_embd\\.weight=CPU"
+      ],
+      "extra_flags": []
+    }
+  },
+  {
+    "name": "04_two_stage_share005",
+    "decode_tps": 27.83,
+    "prompt_tps": 60.46,
+    "mtp_acc": 73.4,
+    "cache_hit": 69.1,
+    "vram": 3691,
+    "ram": 8544,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 1080,
+      "threads": 4,
+      "share": 0.05,
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod:n_max=16,n_min=2,ngram_size_n=8",
+        "--spec-type",
+        "mtp:n_max=5,n_min=1"
+      ],
+      "extra_ot": [
+        "-ot",
+        "token_embd\\.weight=CPU"
+      ],
+      "extra_flags": []
+    }
+  },
+  {
+    "name": "05_two_stage_topp088_k4",
+    "decode_tps": 29.91,
+    "prompt_tps": 51.83,
+    "mtp_acc": 72.0,
+    "cache_hit": 69.5,
+    "vram": 3695,
+    "ram": 8612,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 1080,
+      "threads": 4,
+      "share": 0.05,
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod:n_max=16,n_min=2,ngram_size_n=8",
+        "--spec-type",
+        "mtp:n_max=5,n_min=1"
+      ],
+      "extra_ot": [
+        "-ot",
+        "token_embd\\.weight=CPU"
+      ],
+      "extra_flags": [
+        "--moe-top-p",
+        "0.88",
+        "--moe-min-k",
+        "4"
+      ]
+    }
+  },
+  {
+    "name": "06_two_stage_topp082_k4_k6",
+    "decode_tps": 28.19,
+    "prompt_tps": 55.82,
+    "mtp_acc": 67.5,
+    "cache_hit": 69.7,
+    "vram": 3695,
+    "ram": 9158,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 1080,
+      "threads": 4,
+      "share": 0.05,
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod:n_max=24,n_min=2,ngram_size_n=6",
+        "--spec-type",
+        "mtp:n_max=6,n_min=1"
+      ],
+      "extra_ot": [
+        "-ot",
+        "token_embd\\.weight=CPU"
+      ],
+      "extra_flags": [
+        "--moe-top-p",
+        "0.82",
+        "--moe-min-k",
+        "4"
+      ]
+    }
+  },
+  {
+    "name": "07_two_stage_k6_exact_top8",
+    "decode_tps": 28.24,
+    "prompt_tps": 62.2,
+    "mtp_acc": 65.6,
+    "cache_hit": 70.6,
+    "vram": 3691,
+    "ram": 9203,
+    "sanity": 0,
+    "config": {
+      "cache_mib": 1080,
+      "threads": 4,
+      "share": 0.05,
+      "spec_args": [
+        "--spec-type",
+        "ngram-mod:n_max=24,n_min=2,ngram_size_n=6",
+        "--spec-type",
+        "mtp:n_max=6,n_min=1"
+      ],
+      "extra_ot": [
+        "-ot",
+        "token_embd\\.weight=CPU"
+      ],
+      "extra_flags": []
+    }
+  }
+]

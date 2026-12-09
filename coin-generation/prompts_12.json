@@ -1,0 +1,86 @@
+[
+  {
+    "id": "01_blossom_mountain_lake_3d",
+    "category": "3d_webgl",
+    "ext": "html",
+    "title": "3D Cherry Blossom Tree on Mountain by Lake",
+    "prompt": "Create a single self-contained HTML5 file using Three.js (from https://unpkg.com/three@0.160.0/build/three.min.js) rendering a 3D cherry blossom tree on a rocky mountain overlooking a reflective alpine lake at golden hour, with drifting pink sakura petals, gentle water ripples, and mouse orbit drag. Keep CSS/JS crisp and complete under 2400 tokens. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "02_lighthouse_island_3d",
+    "category": "3d_webgl",
+    "ext": "html",
+    "title": "3D Low-Poly Lighthouse Island",
+    "prompt": "Create a single self-contained HTML5 file using Three.js (from https://unpkg.com/three@0.160.0/build/three.min.js) showing a stylized 3D low-poly island with a striped lighthouse, rotating volumetric light beam, animated undulating ocean waves, and day/night toggle button. Keep code clean and complete under 2400 tokens. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "03_pelican_bicycle_svg",
+    "category": "svg",
+    "ext": "html",
+    "title": "Pelican Riding a Bicycle (SVG Stress Test)",
+    "prompt": "Create a single self-contained HTML5 page centered on a warm cream backdrop containing a detailed, charming, anatomically recognizable inline SVG (viewBox 0 0 800 500) of a pelican riding a vintage bicycle with spoked wheels, pedals, handlebar basket, billowing scarf, and subtle CSS wheel-spin animation. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "04_spinning_hexagon_ball",
+    "category": "physics_canvas",
+    "ext": "html",
+    "title": "Bouncing Ball Inside a Spinning Hexagon",
+    "prompt": "Create a single self-contained HTML5 Canvas physics simulation of a glowing ball bouncing inside a continuously rotating regular hexagon with realistic gravity, wall-normal reflection, angular wall friction, motion trail, and live controls for gravity and spin speed. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "05_solar_system_3d",
+    "category": "3d_webgl",
+    "ext": "html",
+    "title": "3D Interactive Solar System Orrery",
+    "prompt": "Create a single self-contained HTML5 file using Three.js (from https://unpkg.com/three@0.160.0/build/three.min.js) rendering a 3D Solar System orrery with a glowing Sun, 6 orbiting planets (including ringed Saturn), elliptical orbit rings, starfield, mouse drag rotation, and a time-speed slider. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "06_zen_koi_pond",
+    "category": "animation_canvas",
+    "ext": "html",
+    "title": "Japanese Zen Koi Pond Animation",
+    "prompt": "Create a single self-contained HTML5 Canvas interactive animation of a tranquil Japanese Zen koi pond: 5 articulated swimming koi fish with sine-wave tail motion, lily pads, drifting cherry blossom petals, and expanding concentric water ripples wherever the user clicks or moves the mouse. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "07_raymarched_sunset_shader",
+    "category": "shader_webgl",
+    "ext": "html",
+    "title": "WebGL GLSL Sunset Mountain Shader",
+    "prompt": "Create a single self-contained HTML5 WebGL fragment shader (no external libraries) rendering a smooth procedural alpine mountain range reflected in a shimmering twilight lake with a glowing sun, atmospheric fog, and animated water distortion. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "08_isometric_teahouse_svg",
+    "category": "svg",
+    "ext": "html",
+    "title": "Isometric Mountain Teahouse SVG",
+    "prompt": "Create a single self-contained HTML5 page displaying a crisp, architectural multi-layer isometric SVG (viewBox 0 0 800 600) of a Japanese mountain teahouse on a floating cliff with terraced stone steps, warm glowing shoji windows, waterfall, and swaying pine tree. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "09_game_of_life",
+    "category": "interactive_app",
+    "ext": "html",
+    "title": "Conway's Game of Life + Glider Gun",
+    "prompt": "Create a single self-contained HTML5 Canvas Conway's Game of Life app with Play/Pause, Step, Clear, Randomize, preset buttons (Gosper Glider Gun, Pulsar), speed slider, cell drawing with mouse drag, and live generation/population counters. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  },
+  {
+    "id": "10_hard_logic_reasoning",
+    "category": "reasoning",
+    "ext": "md",
+    "title": "Hard Multi-Step Logic & Spatial Puzzle",
+    "prompt": "Solve these three classic benchmark puzzles concisely and show exact final answers: (1) Three switches outside a closed room control three incandescent bulbs inside; you may enter the room once—how do you identify which switch controls which bulb? (2) A bat and a ball cost $1.10 total; the bat costs $1.00 more than the ball; what does the ball cost? (3) Four people must cross a bridge at night with one torch (max 2 at a time, speeds 1, 2, 5, 10 min); what is the minimum total time and exact sequence of crossings?"
+  },
+  {
+    "id": "11_lockfree_spsc_cpp",
+    "category": "systems_code",
+    "ext": "md",
+    "title": "Lock-Free C++20 SPSC Ring Buffer",
+    "prompt": "Write a production-grade, header-only C++20 lock-free Single-Producer Single-Consumer (SPSC) ring buffer `template<typename T, size_t Capacity> class SpscQueue` with power-of-two capacity static_assert, cache-line alignment (`alignas(64)`) to prevent false sharing, exact `memory_order_acquire`/`memory_order_release` semantics, and a short `main()` verifying 100,000 items across two `std::jthread`s."
+  },
+  {
+    "id": "12_webaudio_synth",
+    "category": "interactive_app",
+    "ext": "html",
+    "title": "Web Audio API Polyphonic Synth + Oscilloscope",
+    "prompt": "Create a single self-contained HTML5 Web Audio API synthesizer with a playable 1-octave keyboard (mouse + computer keys A-K), waveform selector (sine/triangle/sawtooth/square), attack/release/cutoff sliders, and a live Canvas oscilloscope visualizer. Output ONLY valid HTML from <!DOCTYPE html> to </html>."
+  }
+]

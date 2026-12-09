@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Low-Poly Island</title>
+<style>*{margin:0;padding:0;overflow:hidden}canvas{display:block}#toggle{position:fixed;top:20px;right:20px;padding:10px 20px;border:none;border-radius:20px;background:#333;color:#fff;cursor:pointer;font-size:14px;z-index:10}</style>
+</head>
+<body>
+<button id="toggle">🌙 Night</button>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,100);
+camera.position.set(8,6,10);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+// Lighting
+const ambient=new THREE.AmbientLight(0xffffff,0.5);
+scene.add(ambient);
+const sun=new THREE.DirectionalLight(0xfff4e0,1.2);
+sun.position.set(5,8,3);scene.add(sun);
+const nightLight=new THREE.PointLight(0xffaa00,0,30);
+nightLight.position.set(0,5,0);scene.add(nightLight);
+
+// Ocean
+const oceanGeo=new THREE.PlaneGeometry(40,40,60,60);
+oceanGeo.rotateX(-Math.PI/2);
+const oceanMat=new THREE.MeshStandardMaterial({color:0x1a6b99,roughness:0.3,metalness:0.2,flatShading:true});
+const ocean=new THREE.Mesh(oceanGeo,oceanMat);
+ocean.position.y=-0.3;scene.add(ocean);
+const oceanPos=oceanGeo.attributes.position;
+
+// Island
+const islandGeo=new THREE.CylinderGeometry(3,4.5,1.2,8);
+const islandMat=new THREE.MeshStandardMaterial({color:0x5a8f3c,roughness:0.9,flatShading:true});
+const island=new THREE.Mesh(islandGeo,islandMat);
+island.position.y=0.3;scene.add(island);
+
+// Sand ring
+const sandGeo=new THREE.CylinderGeometry(4.5,5,0.2,8);
+const sandMat=new THREE.MeshStandardMaterial({color:0xc2b060,roughness:1,flatShading:true});
+const sand=new THREE.Mesh(sandGeo,sandMat);
+sand.position.y=-0.1;scene.add(sand);
+
+// Trees
+function addTree(x,z){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.15,0.8,5),new THREE.MeshStandardMaterial({color:0x8B4513,flatShading:true}));
+  trunk.position.set(x,1.2,z);scene.add(trunk);
+  const leaves=new THREE.Mesh(new THREE.ConeGeometry(0.5,1,5),new THREE.MeshStandardMaterial({color:0x2d7a2d,flatShading:true}));
+  leaves.position.set(x,2,z);scene.add(leaves);
+}
+addTree(-1.5,1);addTree(1.8,-0.8);addTree(-0.8,-1.5);addTree(2,1.2);
+
+// Lighthouse base
+const baseGeo=new THREE.CylinderGeometry(0.4,0.6,3,8);
+const baseMat=new THREE.MeshStandardMaterial({color:0xcccccc,roughness:0.5,flatShading:true});
+const base=new THREE.Mesh(baseGeo,baseMat);
+base.position.set(0.5,2.5,0.5);scene.add(base);
+
+// Stripes
+for(let i=0;i<3;i++){
+  const stripe=new THREE.Mesh(new THREE.CylinderGeometry(0.41,0.41+i*0.06,0.5,8),new THREE.MeshStandardMaterial({color:i%2===0?0xcc2222:0xffffff,flatShading:true}));
+  stripe.position.set(0.5,3.5+i*0.7,0.5);scene.add(stripe);
+}
+
+// Lantern room
+const lantern=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.6,8),new THREE.MeshStandardMaterial({color:0xffffcc,emissive:0xffaa00,emissiveIntensity:1,transparent:true,opacity:0.8}));
+lantern.position.set(0.5,6.2,0.5);scene.add(lantern);
+
+// Light beam
+const beamGeo=new THREE.ConeGeometry(0.3,15,16,1,true);
+const beamMat=new THREE.MeshBasicMaterial({color:0xffdd44,transparent:true,opacity:0.15,side:THREE.DoubleSide});
+const beam=new THREE.Mesh(beamGeo,beamMat);
+beam.position.set(0.5,6.2,0.5);
+beam.rotation.z=Math.PI/2;
+scene.add(beam);
+
+// Sky
+let dayBg=new THREE.Color(0x87ceeb);
+let nightBg=new THREE.Color(0x0a0a2a);
+scene.background=dayBg;
+let isNight=false;
+
+document.getElementById('toggle').addEventListener('click',()=>{
+  isNight=!isNight;
+  document.getElementById('toggle').textContent=isNight?'☀️ Day':'🌙 Night';
+  if(isNight){
+    scene.background=nightBg;
+    ambient.intensity=0.1;
+    sun.intensity=0.1;
+    nightLight.intensity=2;
+    lantern.material.emissiveIntensity=3;
+    beamMat.opacity=0.35;
+  }else{
+    scene.background=dayBg;
+    ambient.intensity=0.5;
+    sun.intensity=1.2;
+    nightLight.intensity=0;
+    lantern.material.emissiveIntensity=0.5;
+    beamMat.opacity=0.08;
+  }
+});
+
+let t=0;
+function animate(){
+  t+=0.02;
+  // Ocean waves
+  for(let i=0;i<oceanPos.count;i++){
+    const x=oceanPos.getX(i),z=oceanPos.getZ(i);
+    oceanPos.setZ(i,Math.sin(x*0.4+t)*0.3+Math.cos(z*0.3+t*0.7)*0.2);
+  }
+  oceanPos.needsUpdate=true;
+  oceanGeo.computeVertexNormals();
+
+  // Rotating beam
+  beam.rotation.y+=0.015;
+  beam.rotation.x=Math.sin(t*0.5)*0.1;
+
+  renderer.render(scene,camera);
+  requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>

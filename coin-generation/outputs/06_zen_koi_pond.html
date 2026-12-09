@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen Koi Pond</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; background: #1a2f3a; }
+canvas { display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="pond"></canvas>
+<script>
+const canvas = document.getElementById('pond');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// --- Utility ---
+function rand(a, b) { return Math.random() * (b - a) + a; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+// --- Water base gradient ---
+function drawWater() {
+  const grad = ctx.createRadialGradient(W*0.5, H*0.5, 0, W*0.5, H*0.5, Math.max(W,H)*0.7);
+  grad.addColorStop(0, '#1a4a5c');
+  grad.addColorStop(0.4, '#163d4e');
+  grad.addColorStop(0.7, '#0f2c38');
+  grad.addColorStop(1, '#091a22');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle animated water shimmer
+  const time = performance.now() * 0.001;
+  ctx.save();
+  ctx.globalAlpha = 0.03;
+  for (let i = 0; i < 5; i++) {
+    const x = W * 0.2 + Math.sin(time * 0.3 + i) * 60;
+    const y = H * 0.3 + Math.cos(time * 0.25 + i * 1.5) * 80;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 150);
+    g.addColorStop(0, '#3a8a9a');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 150, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// --- Ripples ---
+let ripples = [];
+function addRipple(x, y) {
+  ripples.push({ x, y, r: 0, maxR: Math.min(W, H) * 0.25, alpha: 1, time: performance.now() });
+}
+
+function drawRipples() {
+  const now = performance.now();
+  ripples = ripples.filter(rp => {
+    const age = (now - rp.time) / 1000;
+    rp.r = age * 120;
+    rp.alpha = Math.max(0, 1 - age / 3);
+    if (rp.r > rp.maxR || rp.alpha <= 0) return false;
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(180, 220, 240, ${rp.alpha * 0.6})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(180, 220, 240, ${rp.alpha * 0.3})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r * 0.7, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(180, 220, 240, ${rp.alpha * 0.15})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r * 0.4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    return true;
+  });
+}
+
+// --- Lily Pads ---
+let lilyPads = [];
+function initLilyPads() {
+  lilyPads = [];
+  for (let i = 0; i < 7; i++) {
+    lilyPads.push({
+      x: rand(W * 0.1, W * 0.9),
+      y: rand(H * 0.1, H * 0.85),
+      size: rand(30, 60),
+      angle: rand(0, Math.PI * 2),
+      driftX: rand(-0.15, 0.15),
+      driftY: rand(-0.1, 0.1),
+      phase: rand(0, Math.PI * 2)
+    });
+  }
+}
+initLilyPads();
+
+function drawLilyPads(time) {
+  for (const pad of lilyPads) {
+    pad.x += pad.driftX;
+    pad.y += pad.driftY + Math.sin(time * 0.5 + pad.phase) * 0.15;
+    pad.angle += 0.0003;
+
+    // Wrap
+    if (pad.x < -80) pad.x = W + 80;
+    if (pad.x > W + 80) pad.x = -80;
+    if (pad.y < -80) pad.y = H + 80;
+    if (pad.y > H + 80) pad.y = -80;
+
+    ctx.save();
+    ctx.translate(pad.x, pad.y);
+    ctx.rotate(pad.angle);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(3, 3, pad.size, pad.size * 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pad
+    const padGrad = ctx.createRadialGradient(-pad.size*0.1, -pad.size*0.1, 0, 0, 0, pad.size);
+    padGrad.addColorStop(0, '#3a7a3a');
+    padGrad.addColorStop(0.5, '#2d6b2d');
+    padGrad.addColorStop(1, '#1e4a1e');
+    ctx.fillStyle = padGrad;
+
+    ctx.beginPath();
+    const notchAngle = 0.35;
+    ctx.arc(0, 0, pad.size, notchAngle, Math.PI * 2 - notchAngle);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Veins
+    ctx.strokeStyle = 'rgba(50, 100, 50, 0.3)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const a = notchAngle + (Math.PI * 2 - notchAngle * 2) * (i / 7);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * pad.size * 0.85, Math.sin(a) * pad.size * 0.85);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+}
+
+// --- Cherry Blossom Petals ---
+let petals = [];
+function initPetals() {
+  for (let i = 0; i < 25; i++) {
+    petals.push({
+      x: rand(0, W),
+      y: rand(-H * 0.3, H * 0.1),
+      size: rand(4, 9),
+      rot: rand(0, Math.PI * 2),
+      rotSpeed: rand(-0.02, 0.02),
+      vx: rand(0.3, 1.2),
+      vy: rand(0.5, 1.5),
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.4, 0.8)
+    });
+  }
+}
+initPetals();
+
+function drawPetals(time) {
+  for (const p of petals) {
+    p.x += p.vx + Math.sin(time * 0.7 + p.phase) * 0.5;
+    p.y += p.vy + Math.cos(time * 0.4 + p.phase) * 0.3;
+    p.rot += p.rotSpeed;
+
+    if (p.x > W + 20) p.x = -20;
+    if (p.y > H + 20) {
+      p.y = rand(-H * 0.1, 0);
+      p.x = rand(0, W);
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.alpha;
+
+    // Draw a simple petal shape
+    ctx.fillStyle = '#ffb7c5';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size * 0.6, p.size, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Petal detail
+    ctx.fillStyle = 'rgba(255, 180, 195, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(p.size * 0.1, -p.size * 0.1, p.size * 0.3, p.size * 0.5, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+// --- Koi Fish ---
+const KOI_COLORS = [
+  { body: '#ff6b35', fin: '#ff8c42', spots: '#ff4500' },
+  { body: '#ffffff', fin: '#ffcccb', spots: '#ff6b35' },
+  { body: '#ffd700', fin: '#ffaa00', spots: '#ff8c00' },
+  { body: '#ff4444', fin: '#ff6666', spots: '#cc2200' },
+  { body: '#f5f5f0', fin: '#e8e0d0', spots: '#1a1a2e' }
+];
+
+class Koi {
+  constructor() {
+    this.x = rand(W * 0.1, W * 0.9);
+    this.y = rand(H * 0.15, H * 0.85);
+    this.angle = rand(0, Math.PI * 2);
+    this.speed = rand(0.6, 1.8);
+    this.size = rand(25, 42);
+    this.tailPhase = rand(0, Math.PI * 2);
+    this.turnDir = Math.random() > 0.5 ? 1 : -1;
+    this.color1 = KOI_COLORS[Math.floor(rand(0, KOI.length))].body;
+    this.color2 = KOI_COLORS[Math.floor(rand(0, KOI.length))].fin;
+    this.spots = KOI_COLORS[Math.floor(rand(0, KOI.length))].spots;
+    this.wobble = rand(0.5, 1.5);
+    this.targetAngle = this.angle;
+    this.changeTimer = rand(2, 6);
+    this.timer = 0;
+  }
+
+  update(dt) {
+    this.timer += dt;
+    if (this.timer > this.changeTimer) {
+      this.timer = 0;
+      this.timer = 0;
+      this.targetAngle = this.angle + rand(-1.5, 1.5);

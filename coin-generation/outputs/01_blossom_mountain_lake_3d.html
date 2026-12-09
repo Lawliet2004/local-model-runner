@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Cherry Blossom Mountain</title>
+<style>*{margin:0;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(devicePixelRatio);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// Sky gradient
+const skyCanvas=document.createElement('canvas');skyCanvas.width=256;skyCanvas.height=512;
+const sctx=skyCanvas.getContext('2d'),g=sctx.createLinearGradient(0,0,0,512);
+g.addColorStop(0,'#1a0a2e');g.addColorStop(0.3,'#4a1942');g.addColorStop(0.5,'#c85a32');
+g.addColorStop(0.65,'#f0a050');g.addColorStop(0.8,'#ffd700');g.addColorStop(1,'#fff8dc');
+sctx.fillStyle=g;sctx.fillRect(0,0,256,512);
+const skyTex=new THREE.CanvasTexture(skyCanvas);
+scene.background=skyTex;
+
+// Fog
+scene.fog=new THREE.FogExp2(0xd4956a,.015);
+
+// Lighting
+const sun=new THREE.DirectionalLight(0xffd4a0,2.5);
+sun.position.set(80,40,-60);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.near=1;sun.shadow.camera.far=200;
+sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;
+scene.add(sun);
+const ambient=new THREE.AmbientLight(0xffe8d0,.4);scene.add(ambient);
+const hemi=new THREE.HemisphereLight(0xffc890,0x2a1a0a,.6);scene.add(hemi);
+
+// Terrain
+function createTerrain(){
+const geo=new THREE.PlaneGeometry(200,200,64,64);
+const pos=geo.attributes.position;
+for(let i=0;i<pos.count;i++){
+const x=pos.getX(i),y=pos.getY(i);
+let h=Math.sin(x*.08)*Math.cos(y*.06)*8+Math.sin(x*.15+2)*Math.cos(y*.12+1)*4
++Math.exp(-((x-30)*(x-30)+(y-20)*(y-20))*.008)*25
++Math.exp(-((x+40)*(x+40)+(y+30)*(y+30))*.006)*18;
+if(y>10)h+=Math.max(0,(y-10))*1.2;
+pos.setZ(i,h);
+}
+geo.computeVertexNormals();
+const mat=new THREE.MeshStandardMaterial({color:0x5a4a3a,roughness:.9,metalness:.1});
+const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;
+mesh.receiveShadow=true;mesh.castShadow=true;return mesh;
+}
+const terrain=createTerrain();scene.add(terrain);
+
+// Lake
+const lakeGeo=new THREE.PlaneGeometry(120,120,40,40);
+const lakeMat=new THREE.MeshStandardMaterial({color:0x2a4a6a,roughness:.1,metalness:.8,
+transparent:true,opacity:.85});
+const lake=new THREE.Mesh(lakeGeo,lakeMat);
+lake.rotation.x=-Math.PI/2;lake.position.set(0,.5,-30);
+scene.add(lake);
+const lakeBase=lakeGeo.attributes.position.array.slice();
+
+// Rocks
+function addRocks(){
+const rockMat=new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:.95});
+const rockGeo=new THREE.DodecahedronGeometry(1,1);
+for(let i=0;i<40;i++){
+const r=new THREE.Mesh(rockGeo,rockMat);
+const angle=Math.random()*Math.PI*2,dist=15+Math.random()*30;
+r.position.set(Math.cos(angle)*dist,0.5,-20+Math.sin(angle)*dist);
+r.scale.set(.3+Math.random()*.8,.3+Math.random()*.6,.3+Math.random()*.8);
+r.rotation.set(Math.random(),Math.random(),Math.random());
+r.castShadow=true;r.receiveShadow=true;scene.add(r);
+}}
+addRocks();
+
+// Cherry Blossom Tree
+function createTree(){
+const group=new THREE.Group();
+const trunkMat=new THREE.MeshStandardMaterial({color:0x3a2a1a,roughness:.9});
+const blossomMat=new THREE.MeshStandardMaterial({color:0xffb7c5,roughness:.6,metalness:.05});
+const darkBlossomMat=new THREE.MeshStandardMaterial({color:0xe8899a,roughness:.6});
+
+function makeBranch(parent,len,rad,depth,pos,dir){
+if(depth>4)return;
+const geo=new THREE.CylinderGeometry(rad*.6,rad,len,8);
+const mesh=new THREE.Mesh(geo,trunkMat);
+mesh.position.set(0,len/2,0);mesh.castShadow=true;parent.add(mesh);
+const tip=new THREE.Object3D();tip.position.set(0,len,0);parent.add(tip);
+if(depth<3){
+const numBranches=depth===0?3:2;
+for(let i=0;i<numBranches;i++){
+const child=new THREE.Object3D();
+child.position.copy(tip.position);
+child.rotation.z=(Math.random()-.5)*1.2;
+child.rotation.y=Math.random()*Math.PI*2;
+makeBranch(child,len*.6,rad*.6,depth+1,new THREE.Vector3(),dir);
+parent.add(child);
+}
+}
+// Blossoms
+const blossomGeo=new THREE.SphereGeometry(.15,6,4);
+const numBlossoms=depth>=3?Math.floor(8+Math.random()*6):0;
+for(let i=0;i<numBlossoms;i++){
+const mat=Math.random()>.5?blossomMat:darkBlossomMat;
+const b=new THREE.Mesh(blossomGeo,mat);
+b.position.set((Math.random()-.5)*2,len+(Math.random()-.5)*1.5,(Math.random()-.5)*2);
+b.castShadow=true;group.add(b);
+}
+}
+const trunk=new THREE.Object3D();
+makeBranch(trunk,5,.4,0,new THREE.Vector3(),new THREE.Vector3());
+group.add(trunk);
+group.position.set(25,12,-15);
+return group;
+}
+const tree=createTree();scene.add(tree);
+
+// Sakura Petals
+const petals=[];
+const petalGeo=new THREE.PlaneGeometry(.12,.08);
+const petalMat=new THREE.MeshBasicMaterial({color:0xffb7c5,side:THREE.DoubleSide,transparent:true,opacity:.8});
+for(let i=0;i<150;i++){
+const p=new THREE.Mesh(petalGeo,petalMat.clone());
+p.position.set((Math.random()-.5)*60,Math.random()*25+2,(Math.random()-.5)*60);
+p.userData={vx:(Math.random()-.5)*.02,vy:-.008-Math.random()*.005,vz:(Math.random()-.5)*.01,
+rotSpeed:(Math.random()-.5)*.05,phase:Math.random()*Math.PI*2};
+p.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
+petals.push(p);scene.add(p);
+}
+
+// Mouse orbit
+let isDragging=false,prevX=0,prevY=0,theta=Math.PI*.3,phi=Math.PI*.25,dist=45;
+const target=new THREE.Vector3(15,8,-10);
+renderer.domElement.addEventListener('mousedown',e=>{isDragging=true;prevX=e.clientX;prevY=e.clientY;});
+renderer.domElement.addEventListener('mousemove',e=>{
+if(!isDragging)return;
+theta-=(e.clientX-prevX)*.005;phi=Math.max(.1,Math.min(1.4,phi+(e.clientY-prevY)*.005));
+prevX=e.clientX;prevY=e.clientY;
+});
+renderer.domElement.addEventListener('mouseup',()=>isDragging=false);
+renderer.domElement.addEventListener('wheel',e=>{dist=Math.max(10,Math.min(80,dist+e.deltaY*.05));});
+
+function updateCamera(){
+camera.position.x=target.x+dist*Math.cos(theta)*Math.sin(phi);
+camera.position.y=target.y+dist*Math.cos(phi)+5;
+camera.position.z=target.z+dist*Math.sin(theta)*Math.sin(phi);
+camera.lookAt(target);
+}
+updateCamera();
+
+// Animate
+let t=0;
+function animate(){
+t+=.016;
+requestAnimationFrame(animate);
+
+// Water ripples
+const pos=lakeGeo.attributes.position;
+for(let i=0;i<pos.count;i++){
+const x=lakeBase[i*3],y=lakeBase[i*3+1];
+pos.setZ(i,Math.sin(x*.15+t*2)*.15+Math.cos(y*.12+t*1.5)*.1);
+}
+pos.needsUpdate=true;lakeGeo.computeVertexNormals();
+
+// Petals
+for(const p of petals){
+p=p.position;
+p.x+=p.userData.vx+Math.sin(t+p.phase)*.01;
+p.y+=p.userData.vy;
+p.z+=p.userData.vz;
+p.rotation.x+=.02;p.rotation.z+=p.userData.rotSpeed*.5;
+if(p.y<0){p.y=Math.random()*25+5;p.x=(Math.random()-.5)*60;p.z=(Math.random()-.5)*60;}
+}
+
+updateCamera();
+renderer.render(scene,camera);
+}
+animate();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>

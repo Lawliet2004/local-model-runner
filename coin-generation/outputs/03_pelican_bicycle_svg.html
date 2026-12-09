@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pelican on a Vintage Bicycle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #FFF8F0;
+    overflow: hidden;
+  }
+  svg { max-width: 90vw; max-height: 90vh; }
+  .wheel-spoke-group {
+    animation: spin 2s linear infinite;
+    transform-origin: center center;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .pedal-group {
+    animation: pedalSpin 2s linear infinite;
+    transform-origin: center center;
+  }
+  @keyframes pedalSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .scarf {
+    animation: flutter 1.2s ease-in-out infinite alternate;
+    transform-origin: 260px 175px;
+  }
+  @keyframes flutter {
+    0% { transform: rotate(0deg) translateX(0); }
+    100% { transform: rotate(-8deg) translateX(-10px); }
+  }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ground -->
+  <line x1="0" y1="420" x2="800" y2="420" stroke="#C8B89A" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Bicycle Frame -->
+  <g stroke="#5C3D2E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Seat tube -->
+    <line x1="340" y1="280" x2="370" y2="370"/>
+    <!-- Top tube -->
+    <line x1="340" y1="280" x2="490" y2="290"/>
+    <!-- Down tube -->
+    <line x1="370" y1="370" x2="490" y2="290"/>
+    <!-- Chain stay -->
+    <line x1="370" y1="370" x2="580" y2="390"/>
+    <!-- Seat stay -->
+    <line x1="340" y1="280" x2="580" y2="390"/>
+    <!-- Fork -->
+    <line x1="490" y1="290" x2="590" y2="390"/>
+    <!-- Head tube -->
+    <line x1="490" y1="290" x2="510" y2="260"/>
+    <!-- Handlebar -->
+    <path d="M510,260 Q530,250 540,270" stroke-width="3"/>
+    <path d="M510,260 Q490,245 480,265" stroke-width="3"/>
+    <!-- Seat -->
+    <rect x="325" y="272" width="30" height="8" rx="4" fill="#8B4513" stroke="#5C3D2E" stroke-width="2"/>
+  </g>
+
+  <!-- Rear Wheel -->
+  <g>
+    <!-- Tire -->
+    <circle cx="580" cy="390" r="55" fill="none" stroke="#3B2B1F" stroke-width="5"/>
+    <!-- Inner rim -->
+    <circle cx="580" cy="390" r="48" fill="none" stroke="#6B5B4F" stroke-width="1.5"/>
+    <!-- Hub -->
+    <circle cx="580" cy="390" r="6" fill="#5C3D2E" stroke="#3B2B1F" stroke-width="2"/>
+    <!-- Spokes -->
+    <g class="wheel-spoke-group">
+      <line x1="580" y1="384" x2="580" y2="342" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="580" y1="396" x2="580" y2="438" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="574" y1="390" x2="532" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="586" y1="390" x2="628" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="576" y1="384" x2="541" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="584" y1="396" x2="619" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="574" y1="396" x2="539" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="586" y1="384" x2="621" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="577" y1="386" x2="545" y2="354" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="583" y1="394" x2="615" y2="426" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="574" y1="392" x2="536" y2="412" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="586" y1="388" x2="624" y2="368" stroke="#7A6B5E" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <!-- Front Wheel -->
+  <g>
+    <circle cx="590" cy="390" r="55" fill="none" stroke="#3B2B1F" stroke-width="5"/>
+    <circle cx="590" cy="390" r="48" fill="none" stroke="#6B5B4F" stroke-width="1.5"/>
+    <circle cx="590" cy="390" r="6" fill="#5C3D2E" stroke="#3B2B1F" stroke-width="2"/>
+    <g class="wheel-spoke-group">
+      <line x1="590" y1="384" x2="590" y2="342" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="590" y1="396" x2="590" y2="438" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="584" y1="390" x2="542" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="596" y1="390" x2="638" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="586" y1="384" x2="551" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="594" y1="396" x2="629" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="584" y1="396" x2="549" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="596" y1="384" x2="631" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="587" y1="386" x2="555" y2="354" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="593" y1="394" x2="625" y2="426" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="584" y1="392" x2="546" y2="412" stroke="#7A6B5E" stroke-width="1.2"/>
+      <line x1="596" y1="388" x2="634" y2="368" stroke="#7A6B5E" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <!-- Chainring -->
+  <circle cx="370" cy="370" r="18" fill="none" stroke="#3B2B1F" stroke-width="2.5"/>
+  <circle cx="370" cy="370" r="18" fill="#E8D5C4" opacity="0.5"/>
+  <!-- Chainring teeth -->
+  <g stroke="#5C3D2E" stroke-width="1.5" fill="none">
+    <line x1="370" y1="352" x2="370" y2="348"/>
+    <line x1="379" y1="372" x2="382" y2="367"/>
+    <line x1="379" y1="388" x2="382" y2="392"/>
+    <line x1="370" y1="388" x2="370" y2="392"/>
+    <line x1="361" y1="382" x2="54" y2="392"/>
+    <line x1="352" y1="370" x2="348" y2="370"/>
+    <line x1="361" y1="358" x2="358" y2="355"/>
+    <line x1="382" y1="370" x2="634" y2="370"/>
+  </g>
+
+  <!-- Pedals -->
+  <g class="pedal-group">
+    <line
