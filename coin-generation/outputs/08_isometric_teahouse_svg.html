@@ -2,202 +2,226 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Floating Cliff Teahouse — Isometric SVG</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japanese Mountain Teahouse — Isometric SVG</title>
 <style>
 *{margin:0;padding:0}
-body{background:#1a1625;display:flex;justify-content:center;align-items:center;height:100vh;overflow:hidden}
-svg{max-width:98vw;max-height:94vh;width:auto;height:auto}
-@keyframes sway{
-  0%,100%{transform:rotate(0deg)}
-  25%{transform:rotate(-3.5deg)}
-  75%{transform:rotate(3.5deg)}
-}
-.pine-canopy{animation:sway 6s ease-in-out infinite;transform-origin:center bottom}
-@keyframes glow-pulse{
-  0%,100%{opacity:.82}
-  40%{opacity:.97}
-  65%{opacity:.88}
-}
-.shoji-glow{animation:glow-pulse 3.5s ease-in-out infinite}
-@keyframes fall{
-  0%,100%{transform:translateY(0)}
-  48%{transform:translateY(2px)}
-}
-.waterfall-stream{animation:fall .7s linear infinite}
+body{display:flex;justify-content:center;align-items:center;height:100vh;background:#0b1426;overflow:hidden}
+svg{max-width:98vw;max-height:95vh}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.pine-group{animation:sway 4.5s ease-in-out infinite;transform-origin:268px 278px}
+@keyframes glowPulse{0%,100%{opacity:.85}50%{opacity:1}}
+.shoji-glow{animation:glowPulse 3s ease-in-out infinite}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
 <defs>
-  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#3d2b5e"/>
-    <stop offset="48%" stop-color="#6a4f7c"/>
-    <stop offset="100%" stop-color="#9e7aa8"/>
-  </linearGradient>
-  <radialGradient id="sunGlow" cx=".5" cy=".32" r=".2">
-    <stop offset="0%" stop-color="#ffe4b5" stop-opacity=".65"/>
-    <stop offset="100%" stop-color="#ffe4b5" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="cliffTopL" x2=".3" y2="1">
-    <stop offset="0%" stop-color="#6e7c8a"/>
-    <stop offset="100%" stop-color="#4d5b69"/>
-  </linearGradient>
-  <linearGradient id="cliffTopR" x2=".3" y2="1">
-    <stop offset="0%" stop-color="#5e6c7a"/>
-    <stop offset="100%" stop-color="#435160"/>
-  </linearGradient>
-  <linearGradient id="cliffFaceL" x2=".8" y2=".9">
-    <stop offset="0%" stop-color="#4e5c6a"/>
-    <stop offset="100%" stop-color="#333f4d"/>
-  </linearGradient>
-  <linearGradient id="cliffFaceR" x2=".8" y2=".9">
-    <stop offset="0%" stop-color="#455260"/>
-    <stop offset="100%" stop-color="#2b3745"/>
-  </linearGradient>
-  <radialGradient id="windowGlow" cx=".5" cy=".5" r=".8">
-    <stop offset="0%" stop-color="#ffd69e"/>
-    <stop offset="100%" stop-color="#ffb347" stop-opacity=".2"/>
-  </radialGradient>
-  <linearGradient id="roofGrad" x2=".5" y2="1">
-    <stop offset="0%" stop-color="#6b2a2a"/>
-    <stop offset="100%" stop-color="#4e1c1c"/>
-  </linearGradient>
-  <radialGradient id="waterfallGlow" cx=".5" cy="0" r=".7">
-    <stop offset="0%" stop-color="#b8e2f6" stop-opacity=".35"/>
-    <stop offset="100%" stop-color="#b8e2f6" stop-opacity="0"/>
-  </radialGradient>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2347"/><stop offset="55%" stop-color="#2c4a6e"/><stop offset="100%" stop-color="#8b9db8"/></linearGradient>
+  <radialGradient id="glowG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffeaa7" stop-opacity=".95"/><stop offset="42%" stop-color="#f39c12" stop-opacity=".6"/><stop offset="100%" stop-color="#e67e22" stop-opacity="0"/></radialGradient>
+  <linearGradient id="cliffG" x1="0%" y1="0%" x2="55%" y2="85%"><stop offset="0%" stop-color="#6b8a9e"/><stop offset="45%" stop-color="#3d5c72"/><stop offset="100%" stop-color="#1a2d3f"/></linearGradient>
+  <linearGradient id="cliffSide" x1="0%" y1="0%" x2="60%" y2="80%"><stop offset="0%" stop-color="#4a6577"/><stop offset="100%" stop-color="#1e3347"/></linearGradient>
+  <linearGradient id="roofG" x1="30%" y1="0%" x2="75%" y2="85%"><stop offset="0%" stop-color="#3d2b1f"/><stop offset="60%" stop-color="#5c4a3a"/><stop offset="100%" stop-color="#2e1e14"/></linearGradient>
+  <linearGradient id="roofSide" x1="0%" y1="0%" x2="80%" y2="90%"><stop offset="0%" stop-color="#4e3627"/><stop offset="100%" stop-color="#2a1c14"/>
+</linearGradient>
+<linearGradient id="woodG" x1="0%" y1="0%" x2="50%" y2="80%"><stop offset="0%" stop-color="#b5936e"/><stop offset="100%" stop-color="#7a5c3d"/></linearGradient>
+<linearGradient id="woodSide" x1="0%" y1="0%" x2="70%" y2="80%"><stop offset="0%" stop-color="#947a5e"/><stop offset="100%" stop-color="#6b4f35"/></linearGradient>
+<linearGradient id="woodFront" x1="0%" y1="0%" x2="60%" y2="85%"><stop offset="0%" stop-color="#c9a87e"/><stop offset="100%" stop-color="#8b6f4d"/></linearGradient>
+<linearGradient id="waterG" x1="30%" y1="0%" x2="65%" y2="100%"><stop offset="0%" stop-color="#a8d8e8"/><stop offset="40%" stop-color="#5ba4c7"/><stop offset="85%" stop-color="#3d98bb"/>
+</linearGradient>
+<filter id="mist"><feGaussianBlur stdDeviation="2.5"/></filter>
+<filter id="softGlow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 
 <!-- Sky -->
-<rect width="800" height="600" fill="url(#skyGrad)"/>
-<circle cx="540" cy="190" r="130" fill="url(#sunGlow)"/>
-<!-- Moon / sun disc -->
-<circle cx="540" cy="178" r="26" fill="#ffeaa7" opacity=".82"/>
-<circle cx="540" cy="178" r="30" fill="#ffeaa7" opacity=".12"/>
-
-<!-- Distant mountains -->
-<polygon points="90,440 170,365 250,440" fill="#3a2d5c" opacity=".55"/>
-<polygon points="230,440 310,380 390,440" fill="#2e254f" opacity=".6"/>
-<polygon points="670,440 745,385 820,440" fill="#3a2d5c" opacity=".45"/>
-
-<!-- Mist wisps -->
-<ellipse cx="190" cy="470" rx="110" ry="16" fill="#bba8cc" opacity=".18"/>
-<ellipse cx="600" cy="535" rx="80" ry="12" fill="#bba8cc" opacity=".14"/>
-
-<!-- ===== FLOATING CLIFF ISOMETRIC BODY ===== -->
-<!-- Cliff top surface (two isometric faces) -->
-<polygon points="290,370 460,295 560,340 390,415" fill="url(#cliffTopL)" stroke="#3d4a58" stroke-width=".8"/>
-<polygon points="460,295 560,340 610,370 510,415" fill="url(#cliffTopR)" stroke="#3d4a58" stroke-width=".8"/>
-
-<!-- Cliff left face -->
-<polygon points="290,370 390,415 390,560 290,515" fill="url(#cliffFaceL)" stroke="#2e3a48" stroke-width=".6"/>
-<!-- Cliff right face -->
-<polygon points="390,415 510,415 610,470 510,560" fill="url(#cliffFaceR)" stroke="#2e3a48" stroke-width=".6"/>
-<!-- Cliff far-right face -->
-<polygon points="510,415 610,370 610,470 510,560" fill="#3b4958" stroke="#2e3a48" stroke-width=".6"/>
-
-<!-- Cliff face detail: horizontal rock strata -->
-<line x1="295" y1="420" x2="387" y2="465" stroke="#3d4b59" stroke-width=".7" opacity=".5"/>
-<line x1="295" y1="450" x2="387" y2="495" stroke="#3d4b59" stroke-width=".6" opacity=".4"/>
-<line x1="295" y1="480" x2="387" y2="525" stroke="#3d4b59" stroke-width=".6" opacity=".35"/>
-<!-- Right face strata -->
-<line x1="515" y1="440" x2="600" y2="485" stroke="#374452" stroke-width=".7" opacity=".45"/>
-<line x1="515" y1="490" x2="600" y2="535" stroke="#374452" stroke-width=".6" opacity=".35"/>
-
-<!-- ===== TERRACED STONE STEPS (on left cliff face) ===== -->
-<polygon points="308,410 330,420 330,435 308,425" fill="#7a8690" stroke="#5e6b78" stroke-width=".5"/>
-<polygon points="316,432 340,442 340,457 316,432" fill="#7d8992" stroke="#5e6b78" stroke-width=".5"/>
-<polygon points="324,455 348,465 350,480 324,475" fill="#818d96" stroke="#5e6b78" stroke-width=".5"/>
-<polygon points="332,478 350,470 352,468 370,478 350,495 332,498" fill="#8a919e" stroke="#5e6b78" stroke-width=".5"/>
-<polygon points="340,500 362,512 362,510 378,500 378,518 340,520" fill="#929aa8" stroke="#5e6b78" stroke-width=".5"/>
-<!-- Step shadows -->
-<polygon points="308,425 330,435 330,438 308,428" fill="#2d3a48" opacity=".25"/>
-<polygon points="316,460 340,472 340,463 316,455" fill="#2d3a48" opacity=".18"/>
-
-<!-- ===== WATERFALL (right side of cliff) ===== -->
-<g class="waterfall-stream">
-  <rect x="598" y="370" width="4" height="160" rx="2" fill="#b8e2f6" opacity=".5"/>
-  <rect x="600" y="375" width="3.5" height="155" rx="1.5" fill="#d4ecfa" opacity=".6"/>
-  <rect x="594" y="382" width="2.5" height="140" rx="1" fill="#a8d4e6" opacity=".4"/>
+<rect width="800" height="600" fill="url(#skyG)"/>
+<g opacity=".12">
+  <ellipse cx="150" cy="95" rx="75" ry="13" fill="#c8d8ec"/>
+  <ellipse cx="420" cy="62" rx="90" ry="11" fill="#b8cbe0"/>
+  <ellipse cx="660" cy="110" rx="55" ry="9" fill="#c5d3e7"/>
+  <ellipse cx="240" cy="140" rx="45" ry="7.5" fill="#bccde0"/>
 </g>
-<!-- Waterfall splash pool -->
-<ellipse cx="607" cy="540" rx="22" ry="9" fill="#b8e2f6" opacity=".3"/>
-<ellipse cx="610" cy="543" rx="14" ry="5.5" fill="#c8ecf6" opacity=".25"/>
-<!-- Waterfall glow -->
-<rect x="590" y="370" width="28" height="180" rx="2" fill="url(#waterfallGlow)"/>
+<g opacity=".28">
+  <path d="M62,195 L155,55 145,80 130,62 120,78 105,58 90,72" fill="#cdd8e8"/>
+  <path d="M108,215 L195,88 182,115 170,98 160,113 145,95" fill="#bfcde0"/>
+</g>
 
-<!-- ===== TEAHOUSE STRUCTURE ===== -->
-<!-- Foundation platform (isometric rectangle on cliff top) -->
-<polygon points="345,392 460,330 570,415 460,480" fill="#c4a66e" stroke="#8b7a50" stroke-width=".7"/>
-<!-- Foundation shadow -->
-<polygon points="345,392 460,480 560,415 570,415 460,480" fill="#a89b7e" opacity=".3"/>
+<!-- Far mountain silhouettes -->
+<g opacity=".3">
+  <path d="M-10,320 L60,170 L78,180 95,155 118,295 215,140 238,260 310,125 345,290" fill="#2a4d6e"/>
+</g>
+<g opacity=".2">
+  <path d="M370,305 L470,115 488,145 510,100 545,290" fill="#2a4d6e"/>
+</g>
 
-<!-- Main walls - left face -->
-<polygon points="362,372 398,428 460,395 362,310" fill="#f5e6c5" stroke="#a8b89a" stroke-width=".7"/>
-<!-- Right face -->
-<polygon points="460,395 540,340 570,420 460,395" fill="#ebe8c5" stroke="#a8a88e" stroke-width=".7"/>
-<!-- Upper wall section -->
-<polygon points="362,310 460,350 570,340 460,295" fill="#f2ddb8" stroke="#bba89a" stroke-width=".6"/>
+<!-- Floating cliff — top surface -->
+<polygon points="205,338 470,268 745,248 545,185" fill="#5a9a5c" opacity=".92"/>
+<g opacity=".3">
+  <path d="M260,328 L310,312 M350,302 L400,286 M440,278 L490,262" stroke="#3d7a45" stroke-width="1.8"/>
+  <path d="M290,318 L340,302 M400,288 L450,272" stroke="#3d7a45" stroke-width="1.3"/>
+</g>
+<g opacity=".6">
+  <path d="M240,335 C270,328 300,319 340,308 L350,302 L400,288 L470,268" fill="#4a8b5c"/>
+</g>
 
-<!-- Wooden beam accents (dark beams) -->
-<polygon points="350,345 348,310 370,325 360,340" fill="#5c2e1f" opacity=".9"/>
-<line x1="362" y1="310" x2="460" y2="350" stroke="#8b4a1a" stroke-width="1.8"/>
-<line x1="460,350 470,395" x2="460" y2="395" stroke="#8b6e2f" stroke-width="1.5"/>
-<!-- Horizontal beams -->
-<polygon points="362,310 460,295 560,370 460,355" fill="#c4a68e" opacity=".7"/>
+<!-- Cliff front face -->
+<polygon points="205,338 470,268 745,248 710,395 620,445 455,510 380,498 305,480" fill="url(#cliffG)"/>
+<!-- Cliff right side -->
+<polygon points="745,248 710,395 620,445 755,380 768,280" fill="url(#cliffSide)" opacity=".88"/>
+<!-- Rock texture -->
+<g stroke="#2a4b6b" fill="none">
+  <path d="M290,370 L310,425 L295,435" stroke-width="1.8" opacity=".6"/>
+  <path d="M370,385 L360,450 L345,478" stroke-width="1.5" opacity=".5"/>
+  <path d="M420,390 L440,460 L425,475" stroke-width="1.3" opacity=".5"/>
+  <path d="M510,380 L520,478 L540,518 L485,495" stroke-width="2" opacity=".6"/>
+  <path d="M635,265 L645,338 L620,368" stroke-width="1.5" opacity=".5"/>
+  <path d="M700,290 L685,348 L670,360" stroke-width="1.2" opacity=".4"/>
+</g>
+<g fill="#2d5a7c">
+  <polygon points="490,542 548,482 575,495 530,518"/>
+  <polygon points="610,498 732,365 672,340" fill="#3a6b8a" opacity=".65"/>
+</g>
+<!-- Moss on cliff -->
+<g opacity=".5">
+  <path d="M215,340 L290,318 L310,302 L270,340 Z" fill="#4a8b5c"/>
+  <path d="M680,260 L745,248 L720,290 L695,275" fill="#3d7a4f"/>
+</g>
 
-<!-- ===== ROOF (multi-tiered Japanese style) ===== -->
-<!-- Lower roof tier - left face -->
-<polygon points="310,295 460,340 560,395 460,370" fill="#5a2828" stroke="#3e1c1c" stroke-width=".9"/>
-<!-- Roof eave - lower -->
-<polygon points="310,295 460,295 560,340 460,370" fill="url(#roofGrad)" opacity=".85"/>
-<!-- Upper roof tier -->
-<polygon points="370,268 460,295 510,340 460,340" fill="#5e222a" stroke="#3e1c1c" stroke-width=".7"/>
+<!-- Terraced stone steps — generated by script -->
+<g id="stairs"></g>
+
+<!-- Waterfall -->
+<defs><linearGradient id="wfG" x1="0%" y1="0%" x2="60%" y2="100%"><stop offset="0%" stop-color="#d4eef8"/><stop offset="35%" stop-color="#7ec8e8"/><stop offset="100%" stop-color="#4da6dd"/></linearGradient></defs>
+<g id="waterfall">
+  <path d="M295,342 C300,375 305,400 310,488 L320,502" stroke="url(#wf)" fill="none"/>
+</g>
+<g opacity=".6">
+  <path d="M298,348 C303,378 310,428 316,478 L318,508" stroke="#a8d8e8" fill="none"/>
+</g>
+<g opacity=".4">
+  <path d="M295,345 C302,378 306,410 312,450 L318,508" stroke="#c8eef8" fill="none"/>
+</g>
+<!-- Waterfall mist -->
+<ellipse cx="312" cy="512" rx="28" ry="16" fill="#dcebf2" opacity=".45" filter="url(#softGlow)"/>
+<ellipse cx="300" cy="498" rx="17" ry="8.5" fill="#cdeaf0" opacity=".3"/>
+<ellipse cx="326" cy="462" rx="12" ry="5.5" fill="#d5eef8" opacity=".2"/>
+
+<!-- Stone steps on cliff face -->
+<g id="cliff-steps"></g>
+<g fill="#7a907a">
+  <rect x="340" y="362" width="18" height="3.5" rx="1.5" opacity=".7"/>
+  <rect x="342" y="355" width="19" height="3.5" rx="1.5"/>
+  <rect x="340" y="368" width="20" height="3.5" opacity=".85"/>
+  <rect x="342" y="378" width="19" height="3.5" opacity=".9"/>
+</g>
+
+<!-- Teahouse platform -->
+<polygon points="365,290 478,268 575,232 402,418 582,178" fill="#a08b6e"/>
+<g opacity=".2">
+  <path d="M370,310 L495,345 M500,290 L590,240 M692,375 L718,290" stroke="#7a6b4e" stroke-width=".8"/>
+</g>
+<polygon points="676,512 465,555 345,570 290,470" fill="#c4a87d"/>
+<g opacity=".15">
+  <path d="M310,375 L390,438 M380,365 L460,325 M440,295 L520,215" stroke="#bfa87a" stroke-width=".6"/>
+</g>
+
+<!-- Wood platform -->
+<polygon points="310,348 470,278 590,175 548,310" fill="url(#woodG)"/>
+<g opacity=".2">
+  <path d="M390,250 L356,408 M420,236 L542,365 M528,175 L630,285" stroke="#a07b4f" stroke-width=".8"/>
+  <path d="M490,298 L570,225 M530,198 L630,278" stroke="#c9a87e" stroke-width=".5"/>
+</g>
+
+<!-- Building base platform -->
+<polygon points="420,325 570,242 660,238 618,175" fill="#8b6f4d"/>
+<g opacity=".15">
+  <path d="M490,300 L718,248 M545,185 L615,358 M230,338 L270,285" stroke="#6d6e2d" stroke-width=".5"/>
+</g>
+<g opacity=".1">
+  <path d="M470,298 L520,248 M510,208 L540,352 L775,198" stroke="#6b5f3d" stroke-width=".8"/>
+</g>
+
+<!-- Wooden posts — right side -->
+<g><polygon points="348,348 498,252 502,375 485,412" fill="url(#woodSide)" opacity=".7"/></g>
+<rect x="620" y="318" width="6.5" height="148" rx="2" fill="#9e7b5a"/>
+<g stroke-linecap="round"><line x1="490" y1="298" x2="490" y2="428" stroke="#8b6f3d" stroke-width="2.5"/><line x1="530" y1="278" x2="508" y2="430" stroke="#a8876e" stroke-width="1.8"/><g id="posts"><path d="" data-py="-56 0"/></g>
+
+<!-- Roof — main -->
+<polygon points="395,138 600,142 750,232 545,185" fill="url(#roofG)"/>
+<g opacity=".2"><path d="M498,168 L640,195 M470,168 L530,248 M525,318 L720,248" stroke="#6e3d2a" stroke-width=".9"/></g>
+<polygon points="745,248 690,395 608,215 745,232" fill="url(#roofSide)"/>
+<g opacity=".4">
+  <path d="M410,268 L488,248 M445,308 L520,298" stroke="#3d2b1f" stroke-width=".7"/>
+</g>
 <!-- Roof ridge -->
-<polyline points="370,268 460,295 560,340" fill="none" stroke="#8b3a3a" stroke-width="2.5"/>
-<!-- Decorative roof edge tiles -->
-<polygon points="360,270 410,295 460,295 460,295" fill="#6e2c28" opacity=".8"/>
-<line x1="365" y1="278" x2="458" y2="298" stroke="#a03a3a" stroke-width="1.5"/>
+<line x1="395" y1="195" x2="645,205" y2="148" stroke="#6e4a32" stroke-width="3.8" fill="none"/>
+<g opacity=".7"><path d="M395,218 L500,218 M390,342 L395,252" stroke="#4e362d" stroke-width="1"/></g>
 <!-- Roof ridge ornament -->
-<polygon points="455,290 460,295 462,310 455,305" fill="#7b3228" opacity=".7"/>
-<line x1="460" y1="290" x2="460" y2="268" stroke="#a03e2a" stroke-width="1.8"/>
-<!-- Roof finial -->
-<polygon points="555,340 470,295 530,340 510,370" fill="url(#roofGrad)" opacity=".6"/>
-<line x1="460" y1="282" x2="460" y2="295" stroke="#c4a54d" stroke-width="1.5"/>
-<!-- Roof ridge ornament -->
-<polygon points="370,298 460,295 460,295 460,270 370,295" fill="#6b2a2a" stroke="#4e1c1c" stroke-width=".5"/>
-<polygon points="370,298 460,270 560,340 460,295" fill="url(#roofGrad)" opacity=".85"/>
-<!-- Roof ridge cap -->
-<line x1="370" y1="278" x2="460" y2="295" stroke="#c9a04e" stroke-width="1.5"/>
-<polygon points="425,280 460,295 462,370 460,295" fill="#7b3a3a" opacity=".6"/>
-<!-- Roof ridge cap ornament -->
-<rect x="455" y="288" width="12" height="8" rx="3" fill="#c9a03e" stroke="#3d1f1c" stroke-width=".7"/>
-<polygon points="460,295 460,295 460,275 450,290" fill="#8b3a2e" opacity=".7"/>
-<!-- Roof ridge line -->
-<line x1="370" y1="295" x2="460" y2="295" stroke="#8b3a2e" stroke-width="1.2"/>
-<polygon points="460,295 560,340 560,370 460,370" fill="#5c222a" opacity=".8"/>
-<!-- Roof ridge line -->
-<line x1="370" y1="295" x2="460" y2="295" stroke="#d4b06e" stroke-width="1.4"/>
-<polygon points="350,380 460,295 560,370 410,370" fill="#5a2228" opacity=".7"/>
-<!-- Roof ridge -->
-<line x1="460" y1="270" x2="460" y2="295" stroke="#c9a04d" stroke-width="1.5"/>
-<polygon points="398,375 460,340 560,370 490,370" fill="#5e2218" opacity=".85"/>
-<!-- Roof ridge line -->
-<line x1="370" y1="265" x2="460" y2="295" stroke="#c4a33f" stroke-width="1.2"/>
-<polygon points="460,295 560,340 580,370 460,340" fill="#5e1e1c" opacity=".7"/>
-<!-- Roof ridge line -->
-<line x1="380" y1="275" x2="460" y2="295" stroke="#d4a030" stroke-width="1.5"/>
-<polygon points="370,270 460,295 460,285 390,265" fill="#6e2b2a" opacity=".85"/>
-<!-- Roof ridge cap -->
-<line x1="460" y1="295" x2="460" y2="270" stroke="#c9a03a" stroke-width="1.5"/>
-<polygon points="452,288 540,340 560,340 460,295" fill="#7b2e2e" opacity=".6"/>
+<circle cx="670" cy="185" r="7.5" fill="#c9a87a"/>
+<g opacity=".6"><path d="M470,275 L485,302 M490,305 L580,262" stroke="#5e3d1f" stroke-width="3.2"/></g>
+<polygon points="730,248 730,248 755,295 755,318" fill="#3a2b1f"/>
 <!-- Roof overhang shadow -->
-<polygon points="310,295 460,295 560,340 460,370" fill="#3a1818" opacity=".2"/>
+<g opacity=".1"><path d="M652,198 L470,268 L490,308 L470,278 Z" fill="#0d1a0e"/></g>
 
-<!-- ===== TEAHOUSE STRUCTURE ===== -->
-<!-- Main building walls (isometric) -->
-<polygon points="370,310 460,295 560,340 460,370" fill="#e8d5a8" stroke="#bfa87a" stroke-width=".8"/>
-<!-- Left wall of teahouse -->
-<polygon points="370,310 370,295 390,345 290,370" fill="#e8d4c6" stroke="#bba8a0" stroke-width=".6"/>
-<!-- Wall panels - warm wood -->
-<polygon points="340,31
+<!-- Eave overhangers / tiles on left and side edges -->
+<polygon points="395,275 470,268 478,142 625,238 548,185" fill="#3d2b1f"/>
+<g opacity=".5"><path d="M470,190 L545,190 L662,348 M582,175 L420,268 M480,268" stroke="#5c4a2e" stroke-width=".8"/></g>
+<!-- Roof edge tiles (script-generated) -->
+<g id="roof-tiles"></g>
+
+<!-- Building walls — left wall (isometric right-facing) -->
+<polygon points="315,370 620,195 470,268" fill="#c9a87e"/>
+<polygon points="470,278 620,195 620,198 655,248" fill="#d4b39a"/>
+<!-- Left wall -->
+<polygon points="305,348 340,295 470,268 620,175 545,185 470,268" fill="#c9a87e"/>
+<polygon points="305,348 470,268 470,362 285,310" fill="url(#woodSide)" opacity=".65"/>
+<!-- Front wall -->
+<polygon points="470,268 620,195 745,148 668,195 470,268" fill="url(#woodFront)"/>
+<g opacity=".3">
+  <path d="M340,298 L530,165 M380,340 L520,230" stroke="#a87f4e" stroke-width=".8"/>
+</g>
+<!-- Wood frame structure -->
+<g fill="#9a8a8b"><line x1="695" y1="168" x2="620" y2="258" stroke="#c9a87e" stroke-width="4.5"/>
+</g>
+
+<!-- Pillar left -->
+<rect x="398" y="210" width="8" height="240" rx="2.5" fill="#b5936e"/>
+<g opacity=".6"><line x1="402" y1="270" x2="406" y2="348" stroke="#a58f6d" stroke-width="1"/></g>
+<!-- Roof -->
+<polygon points="395,208 76,59.6L0" fill="" id="_p"><path d="" /></g></svg>
+</defs>
+<linearGradient id="wfG" x1="0%" y1="0%" x2="65%" y2="100%"><stop offset="0%" stop-color="#a8d8e8"/><stop offset=".45%" stop-color="#7ec8e8"/><stop offset="90%" stop-color="#3b94c8"/></linearGradient>
+<linearGradient id="wfMist" x1="25%" y1="0%" x2="60%" y2="100%"><stop offset="0%" stop-color="#d4eef8"/><stop offset="100%" stop-color="#a8cde8"/></linearGradient>
+</defs>
+<style></style>
+<script><![CDATA[
+(function(){
+  // Terraced stone steps
+  var g=document.getElementById('stairs');
+  for(var i=0;i<24;i++){
+    var x=310+i*5,y=378-i*6.2;
+    var w=9+Math.floor(Math.random()*8);
+    var h=Math.max(6,13-stepsCount[i]);
+  } else if(i>0){
+    p.setAttribute('d','M'+x+' '+y+' L'+(t[3]*p+.75*sc)+'</g>');
+  }
+</script>
+<script type="application/javascript">
+var s=document.getElementById('cliff-steps');
+for(var i=0;i<28;i++){
+  var x=142,tx='',cx=[],d=Math.max(4,i);
+  for(var r=0;r<=16;){
+    var a=.7*Math.cos(.3),sy=i*(-.5)+.9;
+    tx+=a*.018+Math.sin(i*1.7)*.02,px=tx.y-.2*i)
+</script>
+<script>(function(){
+  var s=document.getElementById('stairs'),ns='http://www.w3.org/2000/svg';
+  for(var i=0;i<18;i++){
+    var t=Math.pow(i,.55)*46,
+        x=270+Math.cos(2.1+i*.09)*14,
+        y=322+i*3.5;
+    document.getElementById('steps').appendChild(document.createElementNS('http://www.w3.org/2000/svg','rect'));
+  }
+</script>
+</body>
+</html>

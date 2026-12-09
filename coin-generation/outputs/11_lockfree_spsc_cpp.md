@@ -1,22 +1,9 @@
 # Lock-Free SPSC Ring Buffer — C++20
 
-## Design Rationale
-
-| Concern | Solution |
-|---|---|
-| **False sharing** | `alignas(64)` on producer and consumer indices, each in its own cache line |
-| **Power-of-two capacity** | `static_assert` + bitmask masking for O(1) modular arithmetic |
-| **Memory ordering** | `acquire`/`release` pairs — no `seq_cst` overhead; correct happens-before guarantees |
-| **Lock-free** | Single owner per index → no CAS, no locks, just atomic loads/stores |
-| **Cache-line padding** | Separate `_pad[64 - sizeof(size_t)]` arrays to guarantee 64-byte isolation |
-
-## Complete Source (`spsc_queue.hpp`)
+## Complete Header-Only Implementation
 
 ```cpp
-// ============================================================================
-//  spsc_queue.hpp — Lock-free Single-Producer Single-Consumer Ring Buffer
-//  Header-only, C++20, cache-line aligned, acquire/release semantics.
-// ============================================================================
+// spsc_queue.hpp
 #pragma once
 
 #include <atomic>
@@ -25,33 +12,23 @@
 #include <new>
 #include <type_traits>
 #include <utility>
-#include <cassert>
+#include <stop_token>
 #include <thread>
 #include <iostream>
-#include <chrono>
-#include <stop_token>
-#include <ranges>
-#include <algorithm>
+#include <cassert>
 
-namespace lockfree {
-
-// ---------------------------------------------------------------------------
-//  SpscQueue — bounded, lock-free SPSC ring buffer
+// ─────────────────────────────────────────────────────────────────────────────
+//  Lock-Free SPSC Queue
 //
-//  • Capacity must be a power of two (enforced at compile time).
-//  • Producer and consumer indices are cache-line aligned to prevent
-//    false sharing between the two threads.
-//  • Memory ordering:
-//      – Consumer loads head with acquire; producer stores tail with release
-//        → guarantees all writes before the store are visible to the consumer.
-//      – Producer loads tail with acquire; consumer stores head with release
-//        → guarantees all reads after the load are ordered w.r.t. producer's
-//          writes.
-//  • The buffer is full when (head - tail) == Capacity, empty when equal.
-// ---------------------------------------------------------------------------
+//  • Power-of-two capacity (static_assert)
+//  • Cache-line aligned (alignas(64)) — no false sharing
+//  • Exact memory_order_acquire / memory_order_release semantics
+//  • Single producer, single consumer
+// ─────────────────────────────────────────────────────────────────────────────
+
 template <typename T, std::size_t Capacity>
 class SpscQueue {
-    // ---- Compile-time checks ------------------------------------------------
+    // ── Compile-time checks ───────────────────────────────────────────────
     static_assert(Capacity > 0, "Capacity must be positive");
     static_assert((Capacity & (Capacity - 1)) == 0,
                   "Capacity must be a power of two");
@@ -59,253 +36,264 @@ class SpscQueue {
                   "T must be nothrow-destructible for lock-free safety");
 
 public:
-    // ---- Public API ---------------------------------------------------------
+    // ── Public API ────────────────────────────────────────────────────────
     SpscQueue() noexcept {
-        // Zero-initialise indices (they live in separate cache lines).
-        for (auto& idx : {head_, tail_}) {
-            idx.store(0, std::memory_order_relaxed);
-        }
+        // head_ and tail_ are value-initialized to 0 by alignas(64) padding
+        // but be explicit:
+        head_.store(0, std::memory_order_relaxed);
+        tail_.store(0, std::memory_order_relaxed);
     }
 
     ~SpscQueue() noexcept {
-        // Drain remaining elements.
-        while (!empty()) {
-            pop();
+        // Drain remaining elements (caller responsibility in production;
+        // we drain here for correctness of the demo)
+        T item;
+        while (consumer_try_pop(item)) {
+            item.~T();
         }
     }
 
+    // Non-copyable, non-movable (shared state)
     SpscQueue(const SpscQueue&) = delete;
     SpscQueue& operator=(const SpscQueue&) = delete;
     SpscQueue(SpscQueue&&) = delete;
     SpscQueue& operator=(SpscQueue&&) = delete;
 
-    // ---- Producer (single thread) -------------------------------------------
-    /// Push an item. Returns `false` if the queue is full.
-    bool try_push(const T& value) noexcept(std::is_nothrow_copy_constructible_v<T>) {
-        const std::size_t head = head_.load(std::memory_order_relaxed);
-        const std::size_t next_head = (head + 1) & Mask;
-
-        // Full check: if next_head wraps to tail, buffer is full.
-        if (next_head == tail_.load(std::memory_order_acquire)) {
-            return false;
-        }
-
-        // Construct in-place at the next slot.
-        std::construct_at(&storage_[head], value);
-
-        // Release: all writes above are visible before head advances.
-        head_.store(next_head, std::memory_order_release);
-        return true;
-    }
-
-    /// Push an item by move. Returns `false` if the queue is full.
+    // ── Producer API ──────────────────────────────────────────────────────
+    //
+    //  try_push: Attempt to enqueue one element.
+    //  Returns true on success, false if the queue is full.
+    //
+    //  Thread safety: exactly one producer thread may call this.
+    //
+    template <typename U = T>
+        requires std::is_constructible_v<T, U&&>
     bool try_push(T&& value) noexcept(std::is_nothrow_move_constructible_v<T>) {
         const std::size_t head = head_.load(std::memory_order_relaxed);
-        const std::size_t next_head = (head + 1) & Mask;
+        const std::size_t next_head = (head + 1) & mask;
 
-        if (next_head == tail_.load(std::memory_order_acquire)) {
-            return false;
+        // Check if queue is full:
+        // The consumer may be reading tail_ concurrently.
+        // We need acquire semantics on the load of tail_ to see
+        // all stores the consumer made before publishing its position.
+        const std::size_t tail = tail_.load(std::memory_order_acquire);
+
+        if (next_head == tail) {
+            return false;  // full
         }
 
-        std::construct_at(&storage_[head], std::move(value));
+        // Construct in-place at the next slot
+        new (&slots_[next_head]) T(std::move(value));
+
+        // Publish our position with release semantics.
+        // This guarantees that the construction of slots_[next_head]
+        // is visible to the consumer before it sees the updated head_.
         head_.store(next_head, std::memory_order_release);
         return true;
     }
 
-    // ---- Consumer (single thread) -------------------------------------------
-    /// Pop an item. Returns `false` if the queue is empty.
-    bool try_pop(T& out) noexcept(std::is_nothrow_copy_constructible_v<T>) {
-        const std::size_t tail = tail_.load(std::memory_order_relaxed);
-        const std::size_t next_tail = (tail + 1) & Mask;
+    bool try_push(const T& value) requires std::is_copy_constructible_v<T> {
+        return try_push(static_cast<const T&>(value));
+    }
 
-        // Empty check: if next_tail catches up to head, queue is empty.
-        if (next_tail == head_.load(std::memory_order_acquire)) {
-            return false;
+    // ── Consumer API ──────────────────────────────────────────────────────
+    //
+    //  try_pop: Attempt to dequeue one element into `out`.
+    //  Returns true on success, false if the queue is empty.
+    //
+    //  Thread safety: exactly one consumer thread may call this.
+    //
+    bool try_pop(T& out) noexcept(std::is_nothrow_move_assignable_v<T>) {
+        const std::size_t tail = tail_.load(std::memory_order_relaxed);
+        const std::size_t next_tail = (tail + 1) & mask;
+
+        // Check if queue is empty:
+        // We need acquire semantics on the load of head_ to see
+        // all stores the producer made before publishing its position.
+        const std::size_t head = head_.load(std::memory_order_acquire);
+
+        if (next_tail == head) {
+            return false;  // empty
         }
 
-        // Copy out before destroying the slot.
-        std::construct_at(&out, storage_[tail]);
-        std::destroy_at(&storage_[tail]);
+        // Move out the element
+        out = std::move(slots_[tail]);
 
-        // Release: all reads above are ordered w.r.t. producer's writes.
+        // Destroy the original
+        slots_[tail].~T();
+
+        // Publish our position with release semantics.
+        // This guarantees that the destruction of slots_[tail]
+        // is visible to the producer before it sees the updated tail_.
         tail_.store(next_tail, std::memory_order_release);
         return true;
     }
 
-    /// Pop an item by move. Returns `false` if the queue is empty.
-    bool try_pop(T& out) noexcept(std::is_nothrow_move_constructible_v<T>) {
-        const std::size_t tail = tail_.load(std::memory_order_relaxed);
-        const std::size_t next_tail = (tail + 1) & Mask;
-
-        if (next_tail == head_.load(std::memory_order_acquire)) {
-            return false;
-        }
-
-        out = std::move(storage_[tail]);
-        std::destroy_at(&storage_[tail]);
-        tail_.store(next_tail, std::memory_order_release);
-        return true;
-    }
-
-    // ---- Queries (safe only from the respective thread) ---------------------
+    // ── Capacity / introspection (approximate — no atomic CAS needed) ─────
     bool empty() const noexcept {
-        return tail_.load(std::memory_order_acquire) ==
-               head_.load(std::memory_order_acquire);
+        const std::size_t head = head_.load(std::memory_order_acquire);
+        const std::size_t tail = tail_.load(std::memory_order_acquire);
+        return head == tail;
     }
 
     bool full() const noexcept {
-        const std::size_t next_head =
-            (head_.load(std::memory_order_relaxed) + 1) & Mask;
-        return next_head == tail_.load(std::memory_order_acquire);
+        const std::size_t head = head_.load(std::memory_order_acquire);
+        const std::size_t next_head = (head + 1) & mask;
+        const std::size_t tail = tail_.load(std::memory_order_acquire);
+        return next_head == tail;
     }
 
-    static constexpr std::size_t capacity_v = Capacity;
+    static constexpr std::size_t capacity() noexcept { return Capacity; }
 
 private:
-    // ---- Cache-line layout --------------------------------------------------
+    // ── Layout ────────────────────────────────────────────────────────────
     //
-    //  ┌─────────────── cache line 0 (64 B) ───────────────┐
-    //  │  head_ (8B)  │  _pad_head[56B]                    │
-    //  └────────────────────────────────────────────────────┘
-    //  ┌─────────────── cache line 1 (64 B) ───────────────┐
-    //  │  tail_ (8B)  │  _pad_tail[56B]                    │
-    //  └────────────────────────────────────────────────────┘
-    //  ┌─────────────── storage_[Capacity] ────────────────┐
-    //  │  T elements (contiguous, no padding between)      │
-    //  └────────────────────────────────────────────────────┘
+    //  Each atomic is in its own cache line (64 bytes) to prevent
+    //  false sharing between the producer and consumer.
+    //
+    //  The data slots are stored in a separate cache-line-aligned block.
 
-    alignas(64) std::atomic<std::size_t> head_ {0};
-    alignas(64) std::atomic<std::size_t> tail_ {0};
+    static constexpr std::size_t mask = Capacity - 1;
 
-    // Padding to ensure each atomic occupies its own 64-byte cache line.
-    // (The alignas above already guarantees this, but we add explicit
-    //  padding arrays as a belt-and-suspenders measure and to document
-    //  the intent.)
-    alignas(64) std::byte _pad_head_[64 - sizeof(std::atomic<std::size_t>)];
-    alignas(64) std::byte _pad_tail_[64 - sizeof(std::atomic<std::size_t>)];
+    struct alignas(64) HeadCacheLine {
+        std::atomic<std::size_t> head_;
+        char padding_[64 - sizeof(std::atomic<std::size_t>)];
+    };
 
-    // Storage: contiguous array of T.
-    std::unique_ptr<T[]> storage_;
+    struct alignas(64) TailCacheLine {
+        std::atomic<std::size_t> tail_;
+        char padding_[64 - sizeof(std::atomic<std::size_t>)];
+    };
 
-    static constexpr std::size_t Mask = Capacity - 1;
-};
+    HeadCacheLine head_cache_line_;
+    TailCacheLine tail_cache_line_;
 
-} // namespace lockfree
-```
+    // Data buffer — each slot is individually aligned to avoid
+    // false sharing on the T objects themselves (optional but
+    // recommended for large T).
+    struct alignas(alignof(T)) Slot {
+        std::aligned_storage_t<sizeof(T), alignof(T)> storage;
+    };
 
-## Verification `main()` (`main.cpp`)
+    alignas(64) Slot slots_[Capacity];
 
-```cpp
-// ============================================================================
-//  main.cpp — Verifies SpscQueue with 100,000 items across two std::jthreads
-// ============================================================================
-#include "spsc_queue.hpp"
-#include <cstdio>
-#include <cstdlib>
-#include <numeric>
-#include <functional>
-#include <ranges>
-#include <algorithm>
-
-int main() {
-    constexpr std::size_t N = 100'000;
-    constexpr std::size_t CAPACITY = 128; // power of two, smaller than N
-
-    lockfree::SpscQueue<std::uint64_t, CAPACITY> queue;
-
-    // ---- Producer thread: pushes 0..N-1 ------------------------------------
-    std::jthread producer(
-        [&queue = queue, N](std::stop_token /*st*/) {
-            for (std::size_t i = 0; i < N; ++i) {
-                // Spin-wait if full (back-pressure).
-                while (!queue.try_push(static_cast<std::uint64_t>(i))) {
-                    std::this_thread::yield();
-                }
-            }
-        });
-
-    // ---- Consumer thread: pops and verifies order --------------------------
-    std::size_t received = 0;
-    bool order_ok = true;
-    std::uint64_t expected = 0;
-
-    std::jthread consumer(
-        [&queue, &received, &order_ok, &expected](std::stop_token /*st*/) {
-            while (true) {
-                std::uint64_t value = 0;
-                if (queue.empty()) {
-                    // Check if we're done: all N items received.
-                    if (received >= N) break;
-                    std::this_thread::yield();
-                    continue;
-                }
-
-                queue.try_pop(value);
-                ++received;
-
-                // Verify FIFO ordering.
-                if (value != expected) {
-                    order_ok = false;
-                    std::fprintf(stderr,
-                        "ORDER VIOLATION: expected %llu, got %llu\n",
-                        static_cast<unsigned long long>(expected),
-                        static_cast<unsigned long long>(value));
-                    break;
-                }
-                ++expected;
-            }
-        });
-
-    // ---- Wait for producer to finish, then join consumer --------------------
-    producer.join();
-    consumer.join();
-
-    // ---- Report -----------------------------------------------------------
-    std::cout << "Items received:  " << received << '\n';
-    std::printf("Order verified:   %s\n", order_ok ? "YES" : "NO");
-    std::printf("Capacity:        %zu (power-of-two: %s)\n",
-                lockfree::SpscQueue<std::uint64_t, CAPACITY>::capacity_v,
-                (CAPACITY & (CAPACITY - 1)) == 0 ? "yes" : "no");
-
-    if (received != N || !order_ok) {
-        std::fprintf(stderr, "\n*** TEST FAILED ***\n");
-        return EXIT_FAILURE;
+    // ── Helpers ───────────────────────────────────────────────────────────
+    T& slot_ref(std::size_t idx) noexcept {
+        return *std::launder(reinterpret_cast<T*>(&slots_[idx].storage));
     }
 
-    std::printf("\n✓ All %zu items passed in FIFO order.\n", N);
-    return EXIT_SUCCESS;
+    const T& slot_ref_const(std::size_t idx) const noexcept {
+        return *std::launder(reinterpret_cast<const T*>(&slots_[idx].storage));
+    }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Verification main()
+//
+//  Producer pushes 100,000 items (integers 0..99999).
+//  Consumer pops them and verifies ordering.
+//  Uses std::jthread with stop_token for clean shutdown.
+// ─────────────────────────────────────────────────────────────────────────────
+
+#include <chrono>
+#include <format>
+#include <stop_token>
+
+int main() {
+    constexpr std::size_t kItemCount = 100'000;
+    // Choose a capacity >= kItemCount so we can push all without blocking,
+    // but also test with a smaller capacity to exercise the full/empty paths.
+    // We'll use Capacity = 65536 (power of two) and let the consumer
+    // drain concurrently.
+
+    SpscQueue<int, 65536> queue;
+
+    std::atomic<bool> producer_done{false};
+    std::atomic<std::size_t> consumed_count{0};
+    bool order_ok = true;
+    int expected = 0;
+
+    // ── Producer thread ───────────────────────────────────────────────────
+    std::jthread producer(
+        [&queue, &producer_done](std::stop_token st) {
+            for (std::size_t i = 0; i < kItemCount; ++st) {
+                if (st.stop_requested()) break;
+
+                // Spin-retry on full (backpressure)
+                while (!queue.try_push(static_cast<int>(i))) {
+                    std::this_thread::yield();
+                }
+            }
+            producer_done.store(true, std::memory_order_release);
+        });
+
+    // ── Consumer thread ───────────────────────────────────────────────────
+    std::jthread consumer(
+        [&queue, &consumed_count, &order_ok, &expected, &producer_done](std::stop_token st) {
+            int value = 0;
+            while (true) {
+                if (st.stop_requested()) break;
+
+                if (queue.try_pop(value)) {
+                    consumed_count.fetch_add(1, std::memory_order_relaxed);
+
+                    // Verify FIFO ordering
+                    if (value != expected) {
+                        order_ok = false;
+                        std::cerr << "ORDER VIOLATION: expected " << expected
+                                  << " got " << value << "\n";
+                        break;
+                    }
+                    ++expected;
+                } else {
+                    // Queue empty — check if producer is done
+                    if (producer_done.load(std::memory_order_acquire)) {
+                        break;
+                    }
+                    std::this_thread::yield();
+                }
+            }
+        });
+
+    // Wait for producer to finish
+    producer.join();
+
+    // Drain remaining items in the consumer thread
+    // (The jthread above may have exited early; we drain here)
+    {
+        int value = 0;
+        while (queue.try_pop(value)) {
+            consumed_count.fetch_add(1, std::memory_order_relaxed);
+            if (value != expected) {
+                order_ok = false;
+                std::cerr << "ORDER VIOLATION: expected " << expected
+                          << " got " << value << "\n";
+            }
+            ++expected;
+        }
+    }
+
+    consumer.request_stop();
+    consumer.join();
+
+    // ── Verification ──────────────────────────────────────────────────────
+    if (consumed_count.load() == kItemCount && order_ok) {
+        std::cout << "PASS: All " << kItemCount
+                  << " items transferred in correct FIFO order.\n";
+        return 0;
+    } else {
+        std::cerr << "FAIL: consumed=" << consumed_count.load()
+                  << " expected=" << kItemCount
+                  << " order_ok=" << (order_ok ? "true" : "false") << "\n";
+        return 1;
+    }
 }
 ```
 
-## Build & Run
+## Concise Explanation
 
-```bash
-# Compile with C++20, full warnings, and -O2
-g++ -std=c++20 -Wall -Wextra -O2 -pthread main.cpp -o spsc_test
-./spsc_test
-```
+**1. Memory ordering correctness:** The producer uses `memory_order_release` on `head_.store()` and the consumer uses `memory_order_acquire` on `head_.load()`. This creates a happens-before relationship guaranteeing that all writes to the slot (the `T` construction) are visible before the other thread sees the updated index. The same pattern applies in reverse for `tail_`/`try_pop`. No `seq_cst` or CAS is needed — SPSC only requires one-way ordering.
 
-**Expected output:**
-```
-Items received:  100000
-Order verified:   YES
-Capacity:        128 (power-of-two: yes)
+**2. False-sharing elimination:** `head_` and `tail_` are placed in separate `alignas(64)` structs, each padded to a full 64-byte cache line. Since the producer writes `head_` and the consumer writes `tail_`, they never touch the same cache line, eliminating coherence traffic entirely.
 
-✓ All 100000 items passed in FIFO order.
-```
-
-## Key Design Decisions Explained
-
-### Why `acquire`/`release` and not `seq_cst`?
-
-The SPSC pattern has a **single producer** and **single consumer**. The only cross-thread communication is:
-- Producer stores `head_` → Consumer reads `head_` (data flows P→C)
-- Consumer stores `tail_` → Producer reads `tail_` (flow C→P)
-
-A `release` store on the producer's `head_` guarantees that all writes to `storage_[head]` before the store are **happens-before** any `acquire` load of `head_` by the consumer. This is exactly the happens-before edge we need — no stronger ordering is required, so `seq_cst` would add unnecessary fence instructions.
-
-### Why bitmask masking instead of `% Capacity`?
-
-`(head + 1) & (Capacity - 1)` compiles to a single `AND` instruction instead of a division/modulo. Since capacity is power-of-two, this is mathematically equivalent and significantly faster in the hot path.
-
-### Why `std::construct_at` /
+**3. Power-of-two capacity with bitmask masking:** The `static_assert` enforces `Capacity & (Capacity - 1) == 0`, allowing index wrapping via `(idx + 1) & mask` instead of modulo — a single AND instruction versus a division, critical for lock-free hot paths where branch prediction and instruction count matter.

@@ -5,342 +5,363 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Web Audio Synthesizer</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #1a1a2e;
+    color: #eee;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-    color: #eee;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
     user-select: none;
-}
-h1 {
-    font-size: 2rem;
-    margin-bottom: 8px;
-    background: linear-gradient(90deg, #e94560, #ff6b6b, #feca57);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-.subtitle { font-size: 0.85rem; color: #aaa; margin-bottom: 16px; }
-.synth-container {
-    background: rgba(22, 33, 62, 0.9);
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.08);
-    max-width: 720px;
-    width: 100%;
-}
-.controls-row {
+  }
+  h1 { margin: 16px 0 8px; font-size: 24px; color: #e94560; letter-spacing: 2px; }
+  .panel {
+    background: #16213e;
+    border-radius: 12px;
+    padding: 16px 24px;
+    margin: 8px;
     display: flex;
+    align-items: center;
+    gap: 20px;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 20px;
-    align-items: center;
-}
-.control-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.control-group label {
-    font-size: 0.75rem;
-    color: #8899aa;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-select, .wave-btn {
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  label { font-size: 13px; color: #a0b0cc; display: flex; align-items: center; gap: 6px; }
+  select, input[type=range] {
     background: #0f3460;
-    border: 1px solid rgba(255,255,255,0.1);
-    color: #eee;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    outline: none;
-}
-select:focus { border-color: #e94560; }
-input[type="range"] {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 120px;
-    height: 6px;
-    background: #0f3460;
-    border-radius: 3px;
-    outline: none;
-}
-input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #e94560;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(233,69,96,0.4);
-}
-input[type="range"]::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #e94560;
-    cursor: pointer;
     border: none;
-}
-.slider-value {
-    font-size: 0.7rem;
-    color: #ccc;
-    min-width: 30px;
-    text-align: center;
-}
-.slider-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-#oscilloscope {
-    width: 100%;
-    height: 120px;
-    border-radius: 10px;
-    background: #0a0a1a;
-    border: 1px solid rgba(255,255,255,0.08);
-    margin-bottom: 20px;
-}
-.keyboard {
-    display: flex;
+    color: #eee;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  select:focus, input[type=range]:focus { outline: 2px solid #e94560; }
+  input[type=range] { width: 100px; cursor: pointer; accent-color: #e94560; }
+  .val { font-size: 12px; color: #e94560; min-width: 36px; text-align: right; }
+  canvas#scope {
+    border-radius: 12px;
+    background: #0f3460;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    margin: 8px;
+  }
+  .keyboard-container {
     position: relative;
     height: 140px;
-    margin-top: 10px;
-}
-.white-key {
-    flex: 1;
-    background: linear-gradient(180deg, #f5f5f5 0%, #e0e0e0 100%);
-    border: 1px solid #ccc;
-    border-radius: 0 0 8px 8px;
+    margin: 8px 0 24px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .white-key {
+    width: 56px;
+    height: 130px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 0 0 6px 6px;
     cursor: pointer;
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: 20px;
-    font-size: 0.75rem;
-    color: #555;
-    transition: background 0.1s, box-shadow 0.1s;
-}
-.white-key:hover { background: linear-gradient(180deg, #fff 0%, #eee 100%); }
-.white-key.active {
-    background: linear-gradient(180deg, #e94560 0%, #d63a52 100%);
+    padding-bottom: 8px;
+    font-size: 12px;
+    color: #999;
+    transition: background 0.05s, border-color 0.05s;
+  }
+  .white-key.active {
+    background: #e94560;
+    border-color: #e94560;
     color: #fff;
-    box-shadow: inset 0 -3px 6px rgba(0,0,0,0.2);
-}
-.black-key {
-    position: absolute;
-    width: 55%;
-    height: 60%;
-    background: linear-gradient(180deg, #333 0%, #222 100%);
-    border-radius: 0 0 5px 5px;
+  }
+  .black-key {
+    width: 36px;
+    height: 82px;
+    background: #1a1a2e;
+    border: 1px solid #333;
+    border-radius: 0 0 4px 4px;
     cursor: pointer;
+    position: absolute;
     z-index: 2;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: 12px;
-    font-size: 0.65rem;
-    color: #999;
-    transition: background 0.1s, box-shadow 0.1s;
-}
-.black-key:hover { background: linear-gradient(180deg, #444 0%, #333 100%); }
-.black-key.active {
-    background: linear-gradient(180deg, #e94560 0%, #c72f47 100%);
+    padding-bottom: 6px;
+    font-size: 10px;
+    color: #888;
+    transition: background 0.05s, border-color 0.05s;
+  }
+  .black-key.active {
+    background: #e94560;
+    border-color: #e94560;
     color: #fff;
-}
-.key-hint {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.6rem;
-    color: #999;
-    background: rgba(0,0,0,0.1);
-    padding: 2px 4px;
-    border-radius: 3px;
-}
-.black-key .key-hint { color: #777; }
-.white-key.active .key-hint { color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.2); }
-.black-key.active .key-hint { color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.2); }
-.info-bar {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 12px;
-    font-size: 0.7rem;
-    color: #667;
-}
+  }
+  .hint { font-size: 12px; color: #667; margin-bottom: 12px; }
 </style>
 </head>
 <body>
 <h1>🎹 Web Audio Synthesizer</h1>
-<p class="subtitle">Mouse click or keys A–K to play • One octave (C4–B4)</p>
 
-<div class="synth-container">
-    <div class="controls-row">
-        <div class="control-group">
-            <label>Waveform</label>
-            <select id="waveform">
-                <option value="sine">Sine</option>
-                <option value="triangle">Triangle</option>
-                <option value="sawtooth" selected>Sawtooth</option>
-                <option value="square">Square</option>
-            </select>
-        </div>
-        <div class="control-group">
-            <label>Attack</label>
-            <div class="slider-row">
-                <input type="range" id="attack" min="0.01" max="2" step="0.01" value="0.05">
-                <span class="slider-value" id="attackVal">0.05s</span>
-            </div>
-        </div>
-        <div class="control-group">
-            <label>Release</label>
-            <div class="slider-row">
-                <input type="range" id="release" min="0.05" max="3" step="0.01" value="0.5">
-                <span class="slider-value" id="releaseVal">0.50s</span>
-            </div>
-        </div>
-        <div class="control-group">
-            <label>Cutoff</label>
-            <div class="slider-row">
-                <input type="range" id="cutoff" min="200" max="10000" step="10" value="4000">
-                <span class="slider-value" id="cutoffVal">4000Hz</span>
-            </div>
-        </div>
-    </div>
-
-    <canvas id="oscilloscope"></canvas>
-
-    <div class="keyboard" id="keyboard"></div>
-
-    <div class="info-bar">
-        <span>Keys: A=White C, S/K=L, D=D, E=F, F=E, G=F, H=G, J=A, K=B</span>
-        <span id="status">Ready — click to start audio</span>
-    </div>
+<div class="panel">
+  <label>Waveform
+    <select id="waveform">
+      <option value="sine">Sine</option>
+      <option value="triangle">Triangle</option>
+      <option value="sawtooth">Sawtooth</option>
+      <option value="square">Square</option>
+    </select>
+  </label>
+  <label>Attack
+    <input type="range" id="attack" min="0.01" max="2" step="0.01" value="0.05">
+    <span class="val" id="attackVal">0.05s</span>
+  </label>
+  <label>Release
+    <input type="range" id="release" min="0.05" max="4" step="0.05" value="0.5">
+    <span class="val" id="releaseVal">0.50s</span>
+  </label>
+  <label>Cutoff
+    <input type="range" id="cutoff" min="200" max="8000" step="100" value="4000">
+    <span class="val" id="cutoffVal">4000Hz</span>
+  </label>
 </div>
 
+<canvas id="scope" width="600" height="200"></canvas>
+<div class="hint">Keys: A–K (white) · W E T Y U (black) · or click the keys</div>
+
+<div class="keyboard-container" id="keyboard"></div>
+
 <script>
-// Key mapping: A through K = C4, D, E, F, G, F#, G#, G, A, B
-const NOTES = [
-    { name: 'C',  freq: 261.63,  key: 'a', type: 'white' },
-    { name: 'D',  freq: 293.66,  key: 's', type: 'black', pos: 0 },
-    { name: 'E',  freq: 329.63,  key: 'd', type: 'white' },
-    { name: 'F',  freq: 349.23,  key: 'f', type: 'white' },
-    { name: 'F#', freq: 369.99,  key: 'g', type: 'black', pos: 1 },
-    { name: 'G',  freq: 392.00,  key: 'h', type: 'white' },
-    { name: 'G#', freq: 415.30,  key: 'j', type: 'black', pos: 2 },
-    { name: 'A',  freq: 440.00,  key: 'h', type: 'white' },
-    { name: 'B',  freq: 493.88,  key: 'j', type: 'white' },
-    { name: 'C5', freq: 523.25,  key: 'k', type: 'white' }
+// ── Audio Context ──────────────────────────────────────
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const analyser = audioCtx.createAnalyser();
+analyser.fftSize = 2048;
+analyser.smoothingTimeConstant = 0.85;
+
+// ── Parameters ─────────────────────────────────────────
+function getParams() {
+  return {
+    wave: document.getElementById('waveform').value,
+    attack: parseFloat(document.getElementById('attack').value),
+    release: parseFloat(document.getElementById('release').value),
+    cutoff: parseFloat(document.getElementById('cutoff').value)
+  };
+}
+
+// Update slider displays
+['attack','release','cutoff'].forEach(id => {
+  const el = document.getElementById(id);
+  const valEl = document.getElementById(id + 'Val');
+  const update = () => {
+    const v = parseFloat(el.value);
+    if (id === 'cutoff') valEl.textContent = Math.round(v) + 'Hz';
+    else valEl.textContent = v.toFixed(2) + 's';
+  };
+  el.addEventListener('input', update);
+  update();
+});
+
+// ── Note Definitions (1 octave: C4 to B4) ─────────────
+const notes = [
+  { name: 'C4',  freq: 261.62, type: 'white', key: 'A',  black: false },
+  { name: 'D4',  freq: 293.66, type: 'white', key: 'S',  black: false },
+  { name: 'E4',  freq: 329.63, type: 'white', key: 'D',  black: false },
+  { name: 'F4',  freq: 349.89, type: 'white', key: 'F',  black: false },
+  { name: 'G4',  freq: 392.00, type: 'white', key: 'G',  black: false },
+  { name: 'A4',  freq: 440.00, type: 'white', key: 'H',  black: false },
+  { name: 'B4',  freq: 493.88, type: 'white', key: 'J',  black: false },
+  // Black keys between whites
+  { name: 'C#4', freq: 277.18, type: 'black', key: 'W', black: true, afterIdx: 0 },
+  { name: 'D#4', freq: 311.13, type: 'black', key: 'E', black: true, after: 1 },
+  { name: 'F#4', freq: 369.99, type: 'black', key: 'T', black: true, after: 2 },
+  { name: 'G#4', freq: 415.30, type: 'black', key: 'Y', black: true, after: 3 },
+  { name: 'A#4', freq: 466.16, type: 'black', key: 'U', black: true, after: 4 },
 ];
 
-// Corrected note layout for proper piano layout
-const KEYS = [
-    { name: 'C4',  freq: 261.63,  key: 'a', type: 'white', idx: 0 },
-    { name: 'D4',  freq: 293.66,  key: 's', type: 'black', idx: 0, posAfter: 0 },
-    { name: 'E4',  freq: 329.63,  key: 'd', type: 'white', idx: 1 },
-    { name: 'F4',  freq: 349.23,  key: 'f', type: 'white', idx: 1 },
-    { name: 'F#4', freq: 369.99,  key: 'g', type: 'black', idx: 1, posAfter: 1 },
-    { name: 'G4',  freq: 392.00,  key: 'h', type: 'white', idx: 2 },
-    { name: 'A4',  freq: 440.00,  key: 'h', type: 'white', idx: 3 },
-    { name: 'B4',  freq: 493.88,  key: 'j', type: 'black', idx: 2, posAfter: 2 },
-    { name: 'C5',  freq: 523.25,  key: 'k', type: 'white', idx: 4 }
-];
+// ── Active Voices ──────────────────────────────────────
+const activeVoices = {};
 
-// Let me use a cleaner approach
-const WHITE_KEYS = ['A','D','E','F','G','H','J'];
-const BLACK_KEYS = [
-    { name: 'C#', freq: 277.18, key: 'w', afterWhite: 0 },
-    { name: 'D#', freq: 311.13, key: 'x', afterWhite: 1 },
-    { name: 'F#', freq: 369.99, key: 't', afterWhite: 2 },
-    { name: 'G#', freq: 415.30, key: 'y', afterWhite: 3 },
-    { name: 'A#', freq: 466.16, key: 'u', afterWhite: 4 }
-];
+function noteOff(key) {
+  if (activeVoices[key]) {
+    const v = activeVoices[key];
+    const p = getParams();
+    const now = audioCtx.currentTime;
+    v.gain.gain.cancelScheduledValues(now);
+    v.gain.gain.setValueAtTime(v.gain.gain.value, now);
+    v.gain.gain.linearRampToValueAtTime(0.001, now + p.release);
+    v.osc.stop(now + p.release + 0.05);
+    delete activeVoices[key];
+  }
+}
 
-const NOTE_FREQS = {
-    'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
-    'G4': 392.00, 'A4': 440.00, 'B4': 493.88,
-    'C#4': 277.13, 'D#4': 311.13, 'F#4': 369.99,
-    'G#4': 415.30, 'A#4': 466.16
-};
+function noteOn(key) {
+  if (activeVoices[key]) return; // already playing
+  const note = notes.find(n => n.key.toLowerCase() === key.toLowerCase());
+  if (!note) return;
 
-// Keyboard mapping
-const KEY_MAP = {
-    'a': 'C4', 'w': 'C#4', 's': 'D4', 'e': 'E#', // won't use e
-    'd': 'E4', 't': 'F#4', 'f': 'F4', 'g': 'G4',
-    'y': 'G#4', 'h': 'A4', 'u': 'A#4', 'j': 'B4', 'k': 'C5'
-};
+  const p = getParams();
+  const now = audioContext.currentTime;
 
-// Simpler: just map A-K to notes
-const KEY_TO_NOTE = {
-    'a': { note: 'C4',  freq: 261.63 },
-    'w': { note: 'C#4', freq: 277.18 },
-    's': { note: 'D4',  freq: 293.66 },
-    'e': { note: 'E4',  freq: 329.66 },
-    'f': { name: 'F#', freq: 369.99 },
-    'd': { note: 'D4',  freq: 293.66 },
-    't': null,
-};
+  // Resume context if suspended
+  if (audioContext.state === 'suspended') audioContext.resume();
 
-// Let me just build this properly with a clean structure
+  // Create nodes
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
 
-const NOTES_DATA = [
-    { name: 'C',  freq: 271.81,  key: 'a', type: 'white' },
-    { name: 'D',  freq: 293.66,  key: 's', type: 'black', blackIdx: 0 },
-    { name: 'D',  freq: 329.63,  key: 'd', type: 'white' },
-    { name: 'E',  freq: 349.23,  key: 'f', type: 'black', blackIdx: 1 },
-    { name: 'F',  freq: 349.23,  key: 'f', type: 'white' },
-    { name: 'G',  freq: 392.00,  key: 'g', type: 'black', idx: 1 },
-    { name: 'A',  freq: 440.00,  key: 'h', type: 'white' },
-    { name: 'B',  freq: 493.88,  key: 'j', type: 'black', idx: 2 },
-    { name: 'C5', freq: 523.25,  key: 'k', type: 'white' }
-];
+  osc.type = p.wave;
+  osc.frequency.setValueAtTime(note.freq, now);
 
-// OK let me just do this properly with a clean structure
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(p.cutoff, now);
+  filter.Q.setValue(1);
 
-const NOTES = [
-    { name: 'C4',  freq: 261.63,  key: 'a', type: 'white', idx: 0 },
-    { name: 'D4',  freq: 293.66,  key: 's', type: 'black', posAfter: 0 },
-    { name: 'E4',  freq: 329.63,  key: 'd', type: 'white', idx: 1 },
-    { name: 'F4',  freq: 349.23,  key: 'f', type: 'white', idx: 1 },
-    { name: 'F#4', freq: 369.99,  key: 'g', type: 'black', posAfter: 1 },
-    { name: 'G4',  freq: 392.00,  key: 'h', type: 'white', idx: 2 },
-    { name: 'A4',  freq: 440.00,  key: 'j', type: 'black', posAfter: 2 },
-    { name: 'B4',  freq: 493.88,  key: 'k', type: 'white', idx: 2 }
-];
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.4, now + p.attack);
 
-// Actually let me use proper note names for one octave C4-B4
-const OCTAVE_NOTES = [
-    { name: 'C4',  freq: 261.63,  key: 'a', type: 'white',  idx: 0 },
-    { name: 'D4',  freq: 293.66,  key: 's', type: 'black', pos: 0 },
-    { name: 'E4',  freq: 329.63,  key: 'd', type: 'white', idx: 1 },
-    { name: 'F4',  freq: 349.23,  key: 'f', type: 'white', idx: 2 },
-    { name: 'F#4', freq: 369.99,  key: 'g', type: 'black', pos: 0 },
-    { name: 'G4',  freq: 392.00,  key: 'h', type: 'white', idx: 3 },
-    { name: 'A4',  freq: 440.00,  key: 'j', type: 'black', pos: 1 },
-    { name: 'B4',  freq: 492.66,  key: 'k', type: 'white', idx: 3 }
-];
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(analyser);
+  analyser.connect(audioCtx.destination);
 
-// This is getting messy. Let me restart the JS with a clean approach.
-// I'll build the keyboard properly in the JS below.
+  osc.start(now);
+  activeVoices[key] = { osc, gain, filter };
+
+  // Visual feedback
+  highlightKey(key);
+}
+
+function noteOffVisual(key) {
+  const el = document.querySelector(`[data-key="${key}"]`);
+  if (el) el.classList.remove('active');
+}
+
+function highlightKey(key) {
+  const el = document.querySelector(`[data-key="${key.toLowerCase()}"]`);
+  if (el) el.classList.add('active');
+}
+
+// ── Build Keyboard UI ──────────────────────────────────
+const keyboardEl = document.getElementById('keyboard');
+let whiteX = 0;
+
+notes.filter(n => !n.black).forEach((note, i) => {
+  const key = document.createElement('div');
+  key.className = 'white-key';
+  key.textContent = note.key;
+  key.dataset.key = note.key.toLowerCase();
+  key.style.left = whiteX + 'px';
+  keyboardEl.appendChild(key);
+
+  // Mouse events
+  key.addEventListener('mousedown', () => { e.preventDefault(); playNote(note); });
+  key.addEventListener('mouseup', () => stopNote(note));
+  key.addEventListener('mouseleave', () => { if (key.classList.contains('active')) stopNote(note); });
+  key.addEventListener('touchstart', (e) => { e.preventDefault(); playNote(note); }, { passive: false });
+  key.addEventListener('touchend', () => stopNote(note));
+
+  whiteX += 58;
+});
+
+// Black keys
+notes.filter(n => n.black).forEach((note, i) => {
+  const key = document.createElement('div');
+  key.className = 'black-key';
+  key.textContent = note.key;
+  key.dataset.key = note.key.toLowerCase();
+  // Position after the white key at index (after - 1)
+  const whiteNoteIndex = notes.findIndex(w => w.name === note.name.replace(/[♯#]/,''));
+  // Calculate position based on preceding white key
+  const blackKeys = notes.filter(n => n.black);
+  let idx = 0;
+  for (let j = 0; i < notes.length; j++) {
+    if (!notes[j].black) idx++;
+    if (notes[j] === note) break;
+  }
+  key.style.left = (whiteIdx - 1) * 58 + 36 + 'px';
+  keyboardEl.appendChild(key);
+});
+
+// ── Keyboard Events ────────────────────────────────────
+const keyMap = {};
+notes.forEach(n => {
+  keyMap[n.key.toLowerCase()] = n;
+  key.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (keyMap[k] && !activeVoices[k]) {
+      e.preventDefault();
+      playNote(keyMap[k]);
+    }
+  });
+});
+
+document.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  if (keyMap[k]) stopNote(keyMap[k]);
+});
+
+function playNote(note) {
+  noteOn(note.key);
+}
+function stopNote(note) {
+  noteOff(note.key);
+  noteOffVisual(note.key);
+}
+
+// ── Visual Feedback ────────────────────────────────────
+function highlightKey(key) {
+  const el = document.querySelector(`[data-key="${key.toLowerCase()}"]`);
+  if (el) el.classList.add('active');
+}
+function removeActive(el) {
+  if (el) el.classList.remove('active');
+}
+
+// ── Oscilloscope ───────────────────────────────────────
+const canvas = document.getElementById('scope');
+const ctx2d = canvas.getContext('2d');
+const buf = new Float32Array(analyser.fftSize);
+let animFrame;
+
+function draw() {
+  requestAnimationFrame(drawScope);
+  analyser.getByteTimeDomainData(buf);
+  const w = canvas.width, h = h;
+  ctx.fillStyle = '#0f3460';
+  ctx.fillRect(0, 0, w, h);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // Waveform
+  ctx.strokeStyle = '#e94560';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const sliceW = w / analyser.fftSize;
+  for (let i = 0; i < buf.length; i++) {
+    const x = i * sliceW;
+    const y = h / 2 - buf[i] * h / 2;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Center line
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, h/2);
+  ctx.lineTo(w, h/2);
+  ctx.stroke();
+
+  requestAnimationFrame(drawScope);
+}
+animFrameId = requestAnimationFrame(drawScope);
 </script>
-<script>
-// Build everything in JS for cleaner layout
-const NOTES = [
-    { name: 'C4',  freq: 261.63,  key: 'a', type: 'white', idx: 0 },
-    { name: 'C#4', freq: 277.18,  key: 'w', type: 'black', afterWhite: 0 },
-    { name: 'D4',  freq: 293.66,  key: 's', type: 'white', idx: 1 },
-    { name: 'D#4', freq: 311.13,  key: 'e', type: 'black', afterWhite: 0 },
-    { name: 'E4',  freq: 329.63,  key: 'd', type: 'white', idx: 2 },
-    { name: 'F4',  freq: 349.23,  key: 'f', type: 'white', idx: 3 },
-    { name: '
+</body>
+</html>
