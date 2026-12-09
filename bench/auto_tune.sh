@@ -30,13 +30,13 @@ P_CORE_IDS="$(jq -r '.cpu.p_core_ids' "${HW_JSON}")"
 P_CORE_COUNT="$(jq -r '.cpu.p_core_count' "${HW_JSON}")"
 PORT="${AUTOTUNE_PORT:-8091}"
 
-CACHE_SWEEP=(1024 1260 1480 1640)
+CACHE_SWEEP=(650 750 820)
 DRAFT_SWEEP=(2 3 4)
 THREAD_SWEEP=("${P_CORE_COUNT}" "$((P_CORE_COUNT > 4 ? P_CORE_COUNT - 2 : P_CORE_COUNT))")
 TOPP_SWEEP=(1.0 0.92 0.88 0.85)
 
 HAS_ADAPTIVE_TOPP=false
-if [[ -x "${SERVER_BIN}" ]] && "${SERVER_BIN}" --help 2>&1 | grep -q -- "--moe-top-p"; then
+if [[ -x "${SERVER_BIN}" ]] && ("${SERVER_BIN}" --help 2>&1 || true) | grep -F -- "--moe-top-p" >/dev/null 2>&1; then
     HAS_ADAPTIVE_TOPP=true
 fi
 
@@ -53,15 +53,18 @@ if [[ -d "${PROJECT_ROOT}/.cuda-toolkit" ]]; then
 fi
 
 # Coordinate descent: optimize one axis at a time, keeping only verified speedups (sanity_ok==1 & vram<=3750)
-BEST_CACHE=1260
-BEST_K=3
+BEST_CACHE=850
+BEST_K=4
 BEST_THREADS="${P_CORE_COUNT}"
 BEST_TOPP="1.0"
 BEST_TPS="0.0"
 
+export NO_PROXY="127.0.0.1,localhost"
+export no_proxy="127.0.0.1,localhost"
+
 eval_candidate() {
     local cache="$1" k="$2" threads="$3" topp="$4" label="$5"
-    local extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib "${cache}" --moe-cache-policy classlru --moe-cache-cpu-share 0.25 -mtp --draft-max "${k}" --draft-min 1)
+    local extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib "${cache}" --moe-cache-policy classlru --moe-cache-cpu-share 0.25 --spec-type "mtp:n_max=${k},n_min=1")
     if [[ "${topp}" != "1.0" ]]; then
         if [[ "${HAS_ADAPTIVE_TOPP}" == "false" ]]; then
             echo "0.0,0.0,0.0,0,0,0"
@@ -75,13 +78,13 @@ eval_candidate() {
     local log_file="${SCRIPT_DIR}/tmp_autotune.log"
     taskset -c "${P_CORE_IDS}" "${SERVER_BIN}" \
         -m "${MODEL_PATH}" --alias qwen4-35b-a3b --host 127.0.0.1 --port "${PORT}" \
-        -ngl 99 -t "${threads}" -tb "${threads}" -c 8192 -fa -ctk q4_0 -ctv q4_0 -ictk q4_0 \
-        --no-mmap "${engram_args[@]}" "${extra[@]}" >"${log_file}" 2>&1 &
+        -ngl 99 -t "${threads}" -tb "${threads}" -c 8192 -fa on -ctk q4_0 -ctv q4_0 -ictk q4_0 \
+        "${engram_args[@]}" "${extra[@]}" >"${log_file}" 2>&1 &
     local pid=$!
 
     local ready=false
     for _ in $(seq 1 90); do
-        if curl -sf "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
+        if curl --noproxy '*' -sf "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
             ready=true; break
         fi
         kill -0 "${pid}" 2>/dev/null || break
@@ -98,27 +101,30 @@ eval_candidate() {
 import json, re, subprocess, sys, urllib.request
 port, prompts, pid = int(sys.argv[1]), json.loads(open(sys.argv[2]).read()), int(sys.argv[3])
 preds, pps, peak_vram, ok = [], [], 0, 1
-for item in prompts[:2]:
-    payload = json.dumps({
-        "model": "qwen4-35b-a3b",
-        "messages": [{"role": "user", "content": item["prompt"]}],
-        "temperature": 0.0, "seed": 42, "max_tokens": 96, "cache_prompt": False
-    }).encode()
-    req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=payload, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=240) as r:
-        d = json.loads(r.read().decode())
-    try:
-        v = int(subprocess.check_output(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], text=True).strip().splitlines()[0])
-        peak_vram = max(peak_vram, v)
-    except Exception:
-        pass
-    t = d.get("timings", {})
-    preds.append(float(t.get("predicted_per_second", 0.0)))
-    pps.append(float(t.get("prompt_per_second", 0.0)))
-    txt = d.get("choices", [{}])[0].get("message", {}).get("content", "")
-    if not txt.strip() or not re.search(item["expect_regex"], txt, re.IGNORECASE):
-        ok = 0
-print(f"{sum(preds)/len(preds):.2f},{sum(pps)/len(pps):.2f},0.0,{peak_vram},0,{ok}")
+try:
+    for item in prompts:
+        payload = json.dumps({
+            "model": "qwen4-35b-a3b",
+            "messages": [{"role": "user", "content": item["prompt"]}],
+            "temperature": 0.0, "seed": 42, "max_tokens": 160, "cache_prompt": False
+        }).encode()
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=payload, headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=240) as r:
+            d = json.loads(r.read().decode())
+        try:
+            v = int(subprocess.check_output(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], text=True).strip().splitlines()[0])
+            peak_vram = max(peak_vram, v)
+        except Exception:
+            pass
+        t = d.get("timings", {})
+        preds.append(float(t.get("predicted_per_second", 0.0)))
+        pps.append(float(t.get("prompt_per_second", 0.0)))
+        txt = d.get("choices", [{}])[0].get("message", {}).get("content", "")
+        if not txt.strip() or not re.search(item["expect_regex"], txt, re.IGNORECASE):
+            ok = 0
+    print(f"{sum(preds)/len(preds):.2f},{sum(pps)/len(pps):.2f},0.0,{peak_vram},0,{ok}")
+except Exception:
+    print("0.0,0.0,0.0,9999,0,0")
 PYEOF
 )"
     kill "${pid}" 2>/dev/null || true

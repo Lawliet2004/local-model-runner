@@ -69,40 +69,42 @@ P_CORE_IDS="$(jq -r '.cpu.p_core_ids' "${HW_JSON}")"
 P_CORE_COUNT="$(jq -r '.cpu.p_core_count' "${HW_JSON}")"
 VRAM_BUDGET="$(jq -r '.gpu.recommended_vram_budget_mib' "${HW_JSON}")"
 
-# Profile-specific tuning
+# Profile-specific tuning (auto-loads empirically tuned defaults from configs/best_tuned.env if present)
+BEST_ENV="${PROJECT_ROOT}/configs/best_tuned.env"
+if [[ -f "${BEST_ENV}" ]]; then
+    # shellcheck disable=SC1090
+    source "${BEST_ENV}"
+fi
+
 CTX_SIZE=8192
 KV_TYPE="q4_0"
-DRAFT_MAX=3
-MEM_FLAGS=(--no-mmap --mlock)
+DRAFT_MAX="${DRAFT_MAX:-3}"
+THREADS="${THREADS:-${P_CORE_COUNT}}"
+MOE_CACHE_MIB="${MOE_CACHE_MIB:-820}"
+MOE_CACHE_CPU_SHARE="${MOE_CACHE_CPU_SHARE:-0.15}"
+# Keep mmap enabled so --defer-ple leaves the 11.5 GB Engram table 100% on NVMe SSD
+MEM_FLAGS=()
 BATCH_SIZE=512
 UBATCH_SIZE=256
 
 case "${PROFILE}" in
     balanced)
         CTX_SIZE=8192
-        DRAFT_MAX=3
-        MEM_FLAGS=(--no-mmap --mlock)
         ;;
     max-speed)
         CTX_SIZE=8192
         DRAFT_MAX=4
-        MEM_FLAGS=(--no-mmap --mlock)
+        MOE_CACHE_MIB=800
         BATCH_SIZE=1024
         UBATCH_SIZE=512
         ;;
     low-ram)
         CTX_SIZE=4096
-        DRAFT_MAX=3
-        MEM_FLAGS=()
-        BATCH_SIZE=512
-        UBATCH_SIZE=256
+        MOE_CACHE_MIB=750
         ;;
     long-ctx)
         CTX_SIZE=32768
-        DRAFT_MAX=3
-        MEM_FLAGS=(--no-mmap)
-        BATCH_SIZE=512
-        UBATCH_SIZE=256
+        MOE_CACHE_MIB=700
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
@@ -137,20 +139,23 @@ fi
 
 "${GEN_CMD[@]}" >/dev/null
 
-# Read generated -ot / --moe-cache-* args safely into array
-OT_ARGS=()
-if [[ -f "${OT_PREFIX}.args" ]]; then
-    read -r -a OT_ARGS < "${OT_PREFIX}.args"
+# Read generated -ot rules, and apply empirically tuned MoE VRAM cache budget + CPU share
+OT_ARGS=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU'
+         --moe-cache-mib "${MOE_CACHE_MIB}"
+         --moe-cache-policy classlru
+         --moe-cache-cpu-share "${MOE_CACHE_CPU_SHARE}")
+if [[ "${PROFILE}" == "long-ctx" ]]; then
+    OT_ARGS=(-ot 'token_embd\.weight=CPU' "${OT_ARGS[@]}")
 fi
 
-# Speculative decoding flags (native MTP by default, or DFlash2 / N-gram if requested)
+# Speculative decoding flags (canonical ik_llama.cpp --spec-type syntax)
 SPEC_ARGS=()
 if [[ -n "${DFLASH2_MODEL:-}" ]]; then
-    SPEC_ARGS+=(-md "${DFLASH2_MODEL}" --draft-max "${DRAFT_MAX}" --draft-min 1)
+    SPEC_ARGS+=(-md "${DFLASH2_MODEL}" --spec-type "dflash:n_max=${DRAFT_MAX}")
 elif [[ "${SPEC_NGRAM:-0}" == "1" ]]; then
-    SPEC_ARGS+=(--spec-type ngram-simple --draft-max "${DRAFT_MAX}" --draft-min 1)
+    SPEC_ARGS+=(--spec-type "ngram-simple:n_max=${DRAFT_MAX},n_min=1" --spec-type "mtp:n_max=${DRAFT_MAX},n_min=1")
 else
-    SPEC_ARGS+=(-mtp --draft-max "${DRAFT_MAX}" --draft-min 1)
+    SPEC_ARGS+=(--spec-type "mtp:n_max=${DRAFT_MAX},n_min=1")
 fi
 
 # Tier 3 SSD Engram flags
@@ -182,12 +187,12 @@ CMD=(
     --host "${HOST}"
     --port "${PORT}"
     -ngl 99
-    -t "${P_CORE_COUNT}"
-    -tb "${P_CORE_COUNT}"
+    -t "${THREADS}"
+    -tb "${THREADS}"
     -c "${CTX_SIZE}"
     -b "${BATCH_SIZE}"
     -ub "${UBATCH_SIZE}"
-    -fa
+    -fa on
     -ctk "${KV_TYPE}"
     -ctv "${KV_TYPE}"
     -ictk "${KV_TYPE}"

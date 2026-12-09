@@ -1,1 +1,17 @@
 timestamp_utc,config_name,profile,model_file,ctx_size,moe_cache_mib,draft_max,threads,moe_top_p,predicted_per_second,prompt_per_second,mtp_accept_rate,peak_vram_mib,peak_ram_mib,sanity_ok
+2026-12-09T08:19:32Z,baseline,bench,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,0,0,6,1.0,20.34,46.25,0.0,2315,7777,1
+2026-12-09T08:20:01Z,hot-experts,bench,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,1200,0,6,1.0,28.60,66.15,0.0,3565,8579,1
+2026-12-09T08:21:10Z,mtp-k3,bench,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,850,3,6,1.0,31.30,49.47,0.0,3681,9083,1
+2026-12-09T08:21:38Z,mtp-k4,bench,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,850,4,6,1.0,34.26,74.58,0.0,3767,8696,1
+2026-12-09T08:22:33Z,sweep_cache_750,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,750,4,6,1.0,28.75,52.88,0.0,3667,0,1
+2026-12-09T08:22:52Z,sweep_cache_850,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,850,4,6,1.0,28.49,46.70,0.0,3739,0,1
+2026-12-09T08:23:12Z,sweep_cache_920,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,920,4,6,1.0,
+2026-12-09T08:24:16Z,sweep_cache_650,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,650,4,6,1.0,25.40,46.69,0.0,3569,0,1
+2026-12-09T08:24:48Z,sweep_cache_750,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,750,4,6,1.0,23.27,52.04,0.0,3667,0,1
+2026-12-09T08:25:16Z,sweep_cache_820,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,4,6,1.0,28.54,53.23,0.0,3739,0,1
+2026-12-09T08:25:43Z,sweep_k_2,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,2,6,1.0,24.59,49.38,0.0,3555,0,1
+2026-12-09T08:26:08Z,sweep_k_3,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,3,6,1.0,31.02,68.40,0.0,3649,0,1
+2026-12-09T08:26:32Z,sweep_k_4,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,4,6,1.0,29.43,74.14,0.0,3739,0,1
+2026-12-09T08:27:03Z,sweep_t_6,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,3,6,1.0,24.25,51.94,0.0,3649,0,1
+2026-12-09T08:27:30Z,sweep_t_4,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,3,4,1.0,34.78,58.15,0.0,3651,0,1
+2026-12-09T08:27:57Z,sweep_topp_1.0,auto_tune,Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf,8192,820,3,4,1.0,30.64,49.94,0.0,3651,0,1

@@ -11,7 +11,7 @@ RESULTS_CSV="${SCRIPT_DIR}/results.csv"
 DRY_RUN=false
 CONFIGS="baseline,hot-experts,mtp-k3,mtp-k4,adaptive-topk"
 PORT="${BENCH_PORT:-8089}"
-MAX_TOKENS="${BENCH_MAX_TOKENS:-128}"
+MAX_TOKENS="${BENCH_MAX_TOKENS:-192}"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -39,11 +39,14 @@ if [[ -d "${PROJECT_ROOT}/.cuda-toolkit" ]]; then
     export LD_LIBRARY_PATH="${CUDA_LIB_DIRS}:${LD_LIBRARY_PATH:-}"
 fi
 
-# Check if binary supports experimental --moe-top-p
+# Check if binary supports experimental --moe-top-p (llama-server --help may exit non-zero)
 HAS_ADAPTIVE_TOPP=false
-if [[ -x "${SERVER_BIN}" ]] && "${SERVER_BIN}" --help 2>&1 | grep -q -- "--moe-top-p"; then
+if [[ -x "${SERVER_BIN}" ]] && ("${SERVER_BIN}" --help 2>&1 || true) | grep -F -- "--moe-top-p" >/dev/null 2>&1; then
     HAS_ADAPTIVE_TOPP=true
 fi
+
+export NO_PROXY="127.0.0.1,localhost"
+export no_proxy="127.0.0.1,localhost"
 
 run_config() {
     local cfg="$1"
@@ -56,32 +59,32 @@ run_config() {
         baseline)
             moe_cache=0
             draft_max=0
-            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' -no-mtp)
+            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU')
             ;;
         hot-experts)
-            moe_cache=1300
+            moe_cache=1200
             draft_max=0
-            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 1300 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 -no-mtp)
+            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 1200 --moe-cache-policy classlru --moe-cache-cpu-share 0.25)
             ;;
         mtp-k3)
-            moe_cache=1300
+            moe_cache=850
             draft_max=3
-            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 1300 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 -mtp --draft-max 3 --draft-min 1)
+            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 850 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 --spec-type mtp:n_max=3,n_min=1)
             ;;
         mtp-k4)
-            moe_cache=1300
+            moe_cache=850
             draft_max=4
-            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 1300 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 -mtp --draft-max 4 --draft-min 1)
+            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 850 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 --spec-type mtp:n_max=4,n_min=1)
             ;;
         adaptive-topk)
             if [[ "${HAS_ADAPTIVE_TOPP}" == "false" && "${DRY_RUN}" == "false" ]]; then
                 echo "[bench] Skipping adaptive-topk (compile opt/experimental branch to enable --moe-top-p)"
                 return 0
             fi
-            moe_cache=1300
-            draft_max=3
+            moe_cache=750
+            draft_max=4
             moe_top_p="0.88"
-            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 1300 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 -mtp --draft-max 3 --draft-min 1 --moe-top-p 0.88 --moe-min-k 5)
+            extra=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU' --moe-cache-mib 750 --moe-cache-policy classlru --moe-cache-cpu-share 0.25 --spec-type mtp:n_max=4,n_min=1 --moe-top-p 0.88 --moe-min-k 5)
             ;;
         *)
             echo "[bench] Unknown config: ${cfg}" >&2
@@ -105,11 +108,10 @@ run_config() {
         -t "${P_CORE_COUNT}"
         -tb "${P_CORE_COUNT}"
         -c 8192
-        -fa
+        -fa on
         -ctk q4_0
         -ctv q4_0
         -ictk q4_0
-        --no-mmap
         "${engram_args[@]}"
         "${extra[@]}"
     )
@@ -128,7 +130,7 @@ run_config() {
     # Wait for health endpoint
     local ready=false
     for _ in $(seq 1 120); do
-        if curl -sf "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
+        if curl --noproxy '*' -sf "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
             ready=true
             break
         fi
@@ -209,9 +211,10 @@ except Exception:
 mtp_accept = 0.0
 try:
     txt = open(log_file, errors="replace").read()
-    m = re.findall(r"accept(?:ed|ance)[^0-9]*([0-9]+(?:\.[0-9]+)?)\s*%", txt, re.IGNORECASE)
+    m = re.findall(r"draft acceptance rate\s*=\s*([0-9]+(?:\.[0-9]+)?)", txt, re.IGNORECASE)
     if m:
-        mtp_accept = float(m[-1])
+        vals = [float(x) * 100.0 for x in m]
+        mtp_accept = sum(vals) / len(vals)
 except Exception:
     pass
 
