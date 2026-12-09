@@ -76,11 +76,11 @@ if [[ -f "${BEST_ENV}" ]]; then
     source "${BEST_ENV}"
 fi
 
-CTX_SIZE=8192
+CTX_SIZE=16384
 KV_TYPE="q4_0"
 DRAFT_MAX="${DRAFT_MAX:-3}"
 THREADS="${THREADS:-${P_CORE_COUNT}}"
-MOE_CACHE_MIB="${MOE_CACHE_MIB:-820}"
+MOE_CACHE_MIB="${MOE_CACHE_MIB:-740}"
 MOE_CACHE_CPU_SHARE="${MOE_CACHE_CPU_SHARE:-0.15}"
 # Keep mmap enabled so --defer-ple leaves the 11.5 GB Engram table 100% on NVMe SSD
 MEM_FLAGS=()
@@ -89,22 +89,23 @@ UBATCH_SIZE=256
 
 case "${PROFILE}" in
     balanced)
-        CTX_SIZE=8192
+        CTX_SIZE=16384
+        MOE_CACHE_MIB=740
         ;;
     max-speed)
         CTX_SIZE=8192
-        DRAFT_MAX=4
-        MOE_CACHE_MIB=800
+        DRAFT_MAX=3
+        MOE_CACHE_MIB=820
         BATCH_SIZE=1024
         UBATCH_SIZE=512
         ;;
     low-ram)
-        CTX_SIZE=4096
+        CTX_SIZE=8192
         MOE_CACHE_MIB=750
         ;;
     long-ctx)
         CTX_SIZE=32768
-        MOE_CACHE_MIB=700
+        MOE_CACHE_MIB=580
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
@@ -155,7 +156,7 @@ if [[ -n "${DFLASH2_MODEL:-}" ]]; then
 elif [[ "${SPEC_NGRAM:-0}" == "1" ]]; then
     SPEC_ARGS+=(--spec-type "ngram-simple:n_max=${DRAFT_MAX},n_min=1" --spec-type "mtp:n_max=${DRAFT_MAX},n_min=1")
 else
-    SPEC_ARGS+=(--spec-type "mtp:n_max=${DRAFT_MAX},n_min=1")
+    SPEC_ARGS+=(--spec-type "mtp:n_max=${DRAFT_MAX},n_min=1" -mtprot q4_0)
 fi
 
 # Tier 3 SSD Engram flags

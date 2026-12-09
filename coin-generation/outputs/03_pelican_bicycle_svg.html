@@ -2,134 +2,215 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pelican on a Vintage Bicycle</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     min-height: 100vh;
-    background: #FFF8F0;
-    overflow: hidden;
+    background-color: #FFF8F0;
   }
-  svg { max-width: 90vw; max-height: 90vh; }
-  .wheel-spoke-group {
+  svg {
+    max-width: 90vw;
+    height: auto;
+  }
+  .wheel-spin {
     animation: spin 2s linear infinite;
-    transform-origin: center center;
+    transform-origin: center;
   }
   @keyframes spin {
     from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .pedal-group {
-    animation: pedalSpin 2s linear infinite;
-    transform-origin: center center;
-  }
-  @keyframes pedalSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .scarf {
-    animation: flutter 1.2s ease-in-out infinite alternate;
-    transform-origin: 260px 175px;
-  }
-  @keyframes flutter {
-    0% { transform: rotate(0deg) translateX(0); }
-    100% { transform: rotate(-8deg) translateX(-10px); }
+    to   { transform: rotate(360deg); }
   }
 </style>
 </head>
 <body>
 <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
-  <!-- Ground -->
-  <line x1="0" y1="420" x2="800" y2="420" stroke="#C8B89A" stroke-width="2" stroke-linecap="round"/>
 
-  <!-- Bicycle Frame -->
-  <g stroke="#5C3D2E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Seat tube -->
-    <line x1="340" y1="280" x2="370" y2="370"/>
-    <!-- Top tube -->
-    <line x1="340" y1="280" x2="490" y2="290"/>
-    <!-- Down tube -->
-    <line x1="370" y1="370" x2="490" y2="290"/>
-    <!-- Chain stay -->
-    <line x1="370" y1="370" x2="580" y2="390"/>
-    <!-- Seat stay -->
-    <line x1="340" y1="280" x2="580" y2="390"/>
-    <!-- Fork -->
-    <line x1="490" y1="290" x2="590" y2="390"/>
-    <!-- Head tube -->
-    <line x1="490" y1="290" x2="510" y2="260"/>
-    <!-- Handlebar -->
-    <path d="M510,260 Q530,250 540,270" stroke-width="3"/>
-    <path d="M510,260 Q490,245 480,265" stroke-width="3"/>
-    <!-- Seat -->
-    <rect x="325" y="272" width="30" height="8" rx="4" fill="#8B4513" stroke="#5C3D2E" stroke-width="2"/>
-  </g>
+  <!-- Ground line -->
+  <line x1="40" y1="460" x2="760" y2="460" stroke="#C9B99A" stroke-width="2.5"/>
+  <!-- Small grass tufts -->
+  <path d="M80,460 Q83,445 86,460" fill="none" stroke="#7BAE5C" stroke-width="1.5"/>
+  <path d="M200,460 Q203,448 206,460" fill="none" stroke="#7BAE5C" stroke-width="1.5"/>
+  <path d="M450,460 Q453,450 456,460" fill="none" stroke="#7BAE5C" stroke-width="1.5"/>
+  <path d="M620,460 Q623,449 626,460" fill="none" stroke="#7BAE5C" stroke-width="1.5"/>
+  <path d="M700,460 Q703,452 706,460" fill="none" stroke="#7BAE5C" stroke-width="1.5"/>
 
-  <!-- Rear Wheel -->
-  <g>
-    <!-- Tire -->
-    <circle cx="580" cy="390" r="55" fill="none" stroke="#3B2B1F" stroke-width="5"/>
-    <!-- Inner rim -->
-    <circle cx="580" cy="390" r="48" fill="none" stroke="#6B5B4F" stroke-width="1.5"/>
-    <!-- Hub -->
-    <circle cx="580" cy="390" r="6" fill="#5C3D2E" stroke="#3B2B1F" stroke-width="2"/>
+  <!-- Rear wheel -->
+  <g class="wheel-spin">
+    <circle cx="280" cy="420" r="65" fill="none" stroke="#3A2B1D" stroke-width="4"/>
+    <circle cx="280" cy="420" r="58" fill="none" stroke="#3A2B1D" stroke-width="1.5"/>
     <!-- Spokes -->
-    <g class="wheel-spoke-group">
-      <line x1="580" y1="384" x2="580" y2="342" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="580" y1="396" x2="580" y2="438" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="574" y1="390" x2="532" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="586" y1="390" x2="628" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="576" y1="384" x2="541" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="584" y1="396" x2="619" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="574" y1="396" x2="539" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="586" y1="384" x2="621" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="577" y1="386" x2="545" y2="354" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="583" y1="394" x2="615" y2="426" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="574" y1="392" x2="536" y2="412" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="586" y1="388" x2="624" y2="368" stroke="#7A6B5E" stroke-width="1.2"/>
-    </g>
+    <line x1="280" y1="362" x2="280" y2="478" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="215" y1="420" x2="345" y2="420" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="238" y1="379" x2="322" y2="461" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="322" y1="379" x2="238" y2="461" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="250" y1="385" x2="310" y2="455" stroke="#6B5A4E" stroke-width="0.9"/>
+    <line x1="310" y1="385" x2="250" y2="455" stroke="#6B5A4E" stroke-width="0.9"/>
+    <!-- Hub -->
+    <circle cx="280" cy="420" r="7" fill="#C49A3F"/>
   </g>
 
-  <!-- Front Wheel -->
+  <!-- Front wheel -->
+  <g class="wheel-spin">
+    <circle cx="560" cy="420" r="65" fill="none" stroke="#3A2B1D" stroke-width="4"/>
+    <circle cx="560" cy="420" r="58" fill="none" stroke="#3A2B1D" stroke-width="1.5"/>
+    <!-- Spokes -->
+    <line x1="560" y1="362" x2="560" y2="478" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="495" y1="420" x2="625" y2="420" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="518" y1="379" x2="602" y2="461" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="602" y1="379" x2="518" y2="461" stroke="#6B5A4E" stroke-width="1.2"/>
+    <line x1="530" y1="385" x2="590" y2="455" stroke="#6B5A4E" stroke-width="0.9"/>
+    <line x1="590" y1="385" x2="530" y2="455" stroke="#6B5A4E" stroke-width="0.9"/>
+    <!-- Hub -->
+    <circle cx="560" cy="420" r="7" fill="#C49A3F"/>
+  </g>
+
+  <!-- Bicycle frame -->
+  <path d="M280,420 L370,310 L490,310 L560,420 Z" stroke="#B5451A" stroke-width="5" fill="none"/>
+  <!-- Top tube -->
+  <line x1="370" y1="310" x2="490" y2="310" stroke="#B5451A" stroke-width="5"/>
+  <!-- Down tube -->
+  <line x1="370,310 L460,420" stroke="#B5451A" stroke-width="5"/>
+  <!-- Seat tube -->
+  <line x1="370,310 L380,395" stroke="#B5451A" stroke-width="5"/>
+  <!-- Chain stay (rear) -->
+  <line x1="280,420 L380,395" stroke="#B5451A" stroke-width="4.5"/>
+  <!-- Seat post and saddle -->
+  <line x1="370,310 L365,275" stroke="#3A2B1D" stroke-width="3"/>
+  <path d="M348,275 Q365,268 390,275 Q375,280 348,275 Z" fill="#2C1E10" stroke="#1A1006" stroke-width="1.5"/>
+  <!-- Head tube -->
+  <line x1="490,310 L505,275" stroke="#B5451A" stroke-width="5"/>
+  <!-- Handlebar stem -->
+  <line x1="505,275 L510,260" stroke="#3A2B1D" stroke-width="3.5"/>
+  <!-- Handlebars -->
+  <path d="M498,260 Q510,248 522,260" fill="none" stroke="#C4972E" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Left grip -->
+  <circle cx="498" cy="260" r="4" fill="#1A1006"/>
+  <!-- Right grip -->
+  <circle cx="522" cy="260" r="4" fill="#1A1006"/>
+
+  <!-- Chainring and crank arm -->
   <g>
-    <circle cx="590" cy="390" r="55" fill="none" stroke="#3B2B1F" stroke-width="5"/>
-    <circle cx="590" cy="390" r="48" fill="none" stroke="#6B5B4F" stroke-width="1.5"/>
-    <circle cx="590" cy="390" r="6" fill="#5C3D2E" stroke="#3B2B1F" stroke-width="2"/>
-    <g class="wheel-spoke-group">
-      <line x1="590" y1="384" x2="590" y2="342" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="590" y1="396" x2="590" y2="438" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="584" y1="390" x2="542" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="596" y1="390" x2="638" y2="390" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="586" y1="384" x2="551" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="594" y1="396" x2="629" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="584" y1="396" x2="549" y2="431" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="596" y1="384" x2="631" y2="349" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="587" y1="386" x2="555" y2="354" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="593" y1="394" x2="625" y2="426" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="584" y1="392" x2="546" y2="412" stroke="#7A6B5E" stroke-width="1.2"/>
-      <line x1="596" y1="388" x2="634" y2="368" stroke="#7A6B5E" stroke-width="1.2"/>
-    </g>
+    <line x1="380,395 L420,375" stroke="#3A2B1D" stroke-width="4.5"/>
+    <circle cx="380" cy="395" r="16" fill="none" stroke="#3A2B1D" stroke-width="2.5"/>
+    <!-- Pedal -->
+    <rect x="417,372" width="18" height="6" rx="2" fill="#3A2B1D"/>
+  </line>
   </g>
 
-  <!-- Chainring -->
-  <circle cx="370" cy="370" r="18" fill="none" stroke="#3B2B1F" stroke-width="2.5"/>
-  <circle cx="370" cy="370" r="18" fill="#E8D5C4" opacity="0.5"/>
-  <!-- Chainring teeth -->
-  <g stroke="#5C3D2E" stroke-width="1.5" fill="none">
-    <line x1="370" y1="352" x2="370" y2="348"/>
-    <line x1="379" y1="372" x2="382" y2="367"/>
-    <line x1="379" y1="388" x2="382" y2="392"/>
-    <line x1="370" y1="388" x2="370" y2="392"/>
-    <line x1="361" y1="382" x2="54" y2="392"/>
-    <line x1="352" y1="370" x2="348" y2="370"/>
-    <line x1="361" y1="358" x2="358" y2="355"/>
-    <line x1="382" y1="370" x2="634" y2="370"/>
+  <!-- Rear chainring -->
+  <circle cx="280" cy="420" r="10" fill="none" stroke="#5C473E" stroke-width="2"/>
+  <!-- Chain (simplified) -->
+  <path d="M296,420 Q340,435 380,411 L396,412" fill="none" stroke="#5C473E" stroke-width="1.8"/>
+
+  <!-- Handlebar basket -->
+  <path d="M490,260 Q500,245 520,245 L540,245 Q548,245 537,260 Z" fill="#D4A85C" stroke="#B8873E" stroke-width="1.5"/>
+  <path d="M490,260 L537,260 Q540,270 530,275 L500,275 Z" fill="#D4A85C" stroke="#B8883E" stroke-width="1.2"/>
+  <!-- Basket weave lines -->
+  <line x1="496,260 L498,275" stroke="#C49A3F" stroke-width="0.8"/>
+  <line x1="500,260 L504,275" stroke="#C49A3F" stroke-width="0.8"/>
+  <line x1="504,260 L508,275" stroke="#C49A3F" stroke-width="0.8"/>
+  <!-- Basket contents: a small fish -->
+  <path d="M505,252 Q510,248 518,260 L504,260 Z" fill="#7BAE5C" opacity="0.7"/>
+
+  <!-- Pelican body -->
+  <g>
+    <!-- Body (seated on saddle) -->
+    <path d="M390,310 Q380,290 365,240 Q355,215 370,200 Q385,185 410,175
+             L420,175 Q440,165 460,190
+             Q470,220 465,310 Z"
+          fill="#F5EDEB" stroke="#C8A98E" stroke-width="2"/>
+    <!-- Wing detail -->
+    <path d="M395,260 Q410,230 430,210 L450,195
+             M410,270 Q425,245 450,225"
+          fill="none" stroke="#D8CDBA" stroke-width="1.8"/>
+    <!-- Wing feather lines -->
+    <path d="M430,290 L460,270 M410,285 L435,265 M395,300 Q420,305 435,285"
+          fill="none" stroke="#DCCFBF" stroke-width="1.2"/>
+    <!-- Tail feathers -->
+    <path d="M370,240 L395,260 M370,240 L385,270 M370,240 L365,275"
+          fill="none" stroke="#C8A88E" stroke-width="1.5"/>
+    <path d="M395,260 Q350,280 340,290 M395,260 L370,295 L385,285 Z"
+          fill="#E8DCCF" stroke="#C8A98E" stroke-width="1.5"/>
+    <!-- Tail fan -->
+    <path d="M340,290 Q360,270 370,260 L355,265 Z" fill="#DCCFBF" opacity="0.8"/>
+    <line x1="355,265 L348,290 M358,270 Q360,275 345,280" stroke="#C5A98E" stroke-width="1.2" fill="none"/>
+    <!-- Neck -->
+    <path d="M420,175 L470,160 L480,175" fill="none" stroke="#DCCBAF" stroke-width="3"/>
+    <path d="M420,175 Q435,195 460,180 L480,175
+             M420,175 Q440,200 460,175"
+          fill="#F2EDEB" stroke="#D4C0A3" stroke-width="2.5"/>
+    <!-- Head -->
+    <path d="M480,175 L490,165 Q470,160 500,170
+             Q495,185 480,175 Z" fill="#F2EAE3" stroke="#D4B8A3" stroke-width="2"/>
+    <!-- Eye -->
+    <circle cx="488,168" r="5.5" fill="#FFFDF9"/>
+    <circle cx="487,169" r="4.5" fill="#1E1E0F"/>
+    <circle cx="483,167" r="2.2" fill="#FFFFFF" opacity="0.8"/>
+    <!-- Bill -->
+    <path d="M490,170 L545,185 Q510,195 500,210
+             Q468,230 490,175 Z" fill="#F2C9A0" stroke="#D4A36B" stroke-width="2"/>
+    <!-- Bill tip hook -->
+    <path d="M545,185 L530,175 Q540,180 530,190 Z" fill="#E8C7AA" stroke="#D4A67A" stroke-width="1.2"/>
+    <!-- Bill line -->
+    <line x1="490,175 L530,185" stroke="#DDB88F" stroke-width="1.2"/>
+    <!-- Eye -->
+    <circle cx="462,175" r="7" fill="#FFF8E8"/>
+    <circle cx="469,175" r="4.5" fill="#1A0D03"/>
+    <circle cx="461,173" r="2" fill="#FFFFFF" opacity="0.6"/>
+    <!-- Eye ring -->
+    <circle cx="462,175" r="9" fill="none" stroke="#E8C9A0" stroke-width="1.5"/>
   </g>
 
-  <!-- Pedals -->
-  <g class="pedal-group">
-    <line
+  <!-- Pelican legs (pedaling) -->
+  <path d="M380,310 L420,360 L470,375" fill="none" stroke="#E8C9A8" stroke-width="4.5"/>
+  <line x1="390,295 L410,340 Q470,370 420,360" stroke="#DCCBAF" stroke-width="3.5" fill="none"/>
+  <!-- Feet on pedals -->
+  <path d="M418,375 L490,420 L560,420 M490,420 L560,375 Q530,395 460,395"
+        fill="#F0CFAE" stroke="#DAA87A" stroke-width="1.8"/>
+  <!-- Feet on pedals -->
+  <path d="M420,375 L425,375 Q455,365 420,390 Z" fill="#FCE0D8" stroke="#E8C4A1" stroke-width="2"/>
+  <!-- Left foot on pedal -->
+  <path d="M420,375 L410,375 Q460,370 460,390 Z" fill="#FCEACD" stroke="#E8C9A8" stroke-width="1.5"/>
+  <!-- Feet on pedals -->
+  <path d="M420,375 L415,420 Q430,365 460,395 Z" fill="#FCEBD8" stroke="#DDBA8C" stroke-width="1.8"/>
+  <!-- Webbed feet -->
+  <path d="M470,375 L420,375 Q440,365 460,390 Z" fill="#FCEBCD" stroke="#E0A85C" stroke-width="1.5"/>
+  <!-- Pedal -->
+  <rect x="418,372 L438,370 Q420,370 460,420 Z" fill="#FCE9D6" stroke="#E8CFAA" stroke-width="1.5"/>
+  <!-- Webbed foot -->
+  <path d="M490,165 L530,175 Q530,180 490,260 Z" fill="#F7DFE3" opacity="0.4"/>
+
+  <!-- Scarf (billowing) -->
+  <path d="M420,175 Q460,155 L480,150 Q530,190 480,165
+           C530,175 530,195 480,165
+           Q420,195 430,220
+           L480,175"
+          fill="none"/>
+  <!-- Scarf -->
+  <path d="M470,175 C530,160 560,140 Q520,195 520,195
+           L580,148
+           M490,260 Q480,230 530,275
+             C540,240 560,210
+             C535,195 540,275
+              L540,260
+            " fill="#D94F2B" opacity="0.8"/>
+  <!-- Scarf flowing back -->
+  <path d="M510,260 Q490,185 480,235
+           C520,175 560,195
+           Q540,240 560,230
+             L580,180
+            Q600,195 548,248
+              Z" fill="#E8A73F" opacity="0.6"/>
+  <!-- Scarf knot -->
+  <circle cx="470,272" r="10" fill="#D44B2C"/>
+</g>
+<!-- Pelican body on saddle -->
+<g transform="translate(0,-5)">
+    <!-- Body (oval) -->
+    <path d="M365,285 Q390,270 395,215
+             L440,180
+              C
