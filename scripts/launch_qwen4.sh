@@ -11,13 +11,14 @@ usage() {
 Usage: $0 [--dry-run] <MODEL_PATH> <ENGRAM_PATH|none> [PROFILE]
 
 Profiles:
-  balanced   (default) 32K ctx, MTP K=3, q4_0 KV + FA, -b 512 -ub 256, 680 MiB hot-expert VRAM cache
-  max-speed  8K ctx, MTP K=3, q4_0 KV + FA, 820 MiB aggressive hot-expert VRAM cache
-  low-ram    8K ctx, MTP K=3, q4_0 KV + FA, mmap + SSD Engram for tight RAM headroom
-  long-ctx   64K (65536) ctx, MTP K=3, q4_0 KV + FA, -b 512 -ub 256, 560 MiB hot-expert VRAM cache (~32 tok/s)
+  balanced   (default) 32K ctx, q8_0 KV + f16 sparse indexer, MTP K=3 (q8_0), reasoning=low, 520 MiB MoE VRAM cache
+  max-speed  8K ctx, q8_0 KV + f16 sparse indexer, MTP K=3 (q8_0), 740 MiB MoE VRAM cache
+  low-ram    8K ctx, q8_0 KV + f16 sparse indexer, mmap + SSD Engram for tight RAM headroom
+  long-ctx   64K (65536) ctx, q4_0 KV + q8_0 sparse indexer, MTP K=3 (q8_0), reasoning=low, 480 MiB MoE VRAM cache
 
 Optional environment variables:
-  HOST=127.0.0.1         PORT=8080
+  HOST=127.0.0.1         PORT=8081
+  REASONING_EFFORT=low   Qwen4 reasoning effort: off | low | high | xhigh (default: low)
   DFLASH2_MODEL=<path>   Use external DFlash2 draft model (-md) instead of native MTP
   SPEC_NGRAM=1           Enable lightweight N-gram prompt lookup speculation
   MOE_TOP_P=0.88         (opt/experimental branch) Adaptive nucleus top-p expert routing
@@ -42,7 +43,9 @@ ENGRAM_PATH="$2"
 PROFILE="${3:-balanced}"
 
 HOST="${HOST:-127.0.0.1}"
-PORT="${PORT:-8080}"
+PORT="${PORT:-8081}"
+REASONING_EFFORT="${REASONING_EFFORT:-low}"
+REASONING_BUDGET="${REASONING_BUDGET:-2048}"
 
 if [[ "${DRY_RUN}" == "false" ]]; then
     if [[ ! -x "${SERVER_BIN}" ]]; then
@@ -76,11 +79,13 @@ if [[ -f "${BEST_ENV}" ]]; then
     source "${BEST_ENV}"
 fi
 
-CTX_SIZE=16384
-KV_TYPE="q4_0"
+CTX_SIZE=32768
+KV_TYPE="q8_0"
+ICTK_TYPE="f16"
+MTPROT_TYPE="q8_0"
 DRAFT_MAX="${DRAFT_MAX:-3}"
 THREADS="${THREADS:-${P_CORE_COUNT}}"
-MOE_CACHE_MIB="${MOE_CACHE_MIB:-740}"
+MOE_CACHE_MIB="${MOE_CACHE_MIB:-520}"
 MOE_CACHE_CPU_SHARE="${MOE_CACHE_CPU_SHARE:-0.15}"
 # Keep mmap enabled so --defer-ple leaves the 11.5 GB Engram table 100% on NVMe SSD
 MEM_FLAGS=()
@@ -90,22 +95,30 @@ UBATCH_SIZE=256
 case "${PROFILE}" in
     balanced)
         CTX_SIZE=32768
-        MOE_CACHE_MIB=680
+        KV_TYPE="q8_0"
+        ICTK_TYPE="f16"
+        MOE_CACHE_MIB=340
         ;;
     max-speed)
         CTX_SIZE=8192
+        KV_TYPE="q8_0"
+        ICTK_TYPE="f16"
         DRAFT_MAX=3
-        MOE_CACHE_MIB=820
+        MOE_CACHE_MIB=680
         BATCH_SIZE=1024
         UBATCH_SIZE=512
         ;;
     low-ram)
         CTX_SIZE=8192
-        MOE_CACHE_MIB=750
+        KV_TYPE="q8_0"
+        ICTK_TYPE="f16"
+        MOE_CACHE_MIB=620
         ;;
     long-ctx)
         CTX_SIZE=65536
-        MOE_CACHE_MIB=560
+        KV_TYPE="q4_0"
+        ICTK_TYPE="q8_0"
+        MOE_CACHE_MIB=360
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
@@ -156,7 +169,7 @@ if [[ -n "${DFLASH2_MODEL:-}" ]]; then
 elif [[ "${SPEC_NGRAM:-0}" == "1" ]]; then
     SPEC_ARGS+=(--spec-type "ngram-simple:n_max=${DRAFT_MAX},n_min=1" --spec-type "mtp:n_max=${DRAFT_MAX},n_min=1")
 else
-    SPEC_ARGS+=(--spec-type "mtp:n_max=${DRAFT_MAX},n_min=1" -mtprot q4_0)
+    SPEC_ARGS+=(--spec-type "mtp:n_max=${DRAFT_MAX},n_min=1" -mtprot "${MTPROT_TYPE}")
 fi
 
 # Tier 3 SSD Engram flags
@@ -188,6 +201,13 @@ CMD=(
     --host "${HOST}"
     --port "${PORT}"
     --jinja
+    --reasoning-effort "${REASONING_EFFORT}"
+    --reasoning-budget "${REASONING_BUDGET}"
+    --temp 0.6
+    --top-p 0.95
+    --min-p 0.05
+    --repeat-penalty 1.08
+    --repeat-last-n 256
     --ctx-checkpoints 4
     --cache-ram 512
     -ngl 99
@@ -199,7 +219,7 @@ CMD=(
     -fa on
     -ctk "${KV_TYPE}"
     -ctv "${KV_TYPE}"
-    -ictk "${KV_TYPE}"
+    -ictk "${ICTK_TYPE}"
     "${MEM_FLAGS[@]}"
     "${OT_ARGS[@]}"
     "${ENGRAM_ARGS[@]}"

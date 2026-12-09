@@ -1,159 +1,271 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zen Koi Pond — Interactive Canvas</title>
+<meta charset="utf-8">
+<title>Zen Koi Pond</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #071d24; }
-  canvas { display: block; cursor: pointer; }
-  #hint {
-    position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%);
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
-    color: rgba(255,236,244,0.85);
-    font-size: 17px; letter-spacing: 4px;
-    text-shadow: 0 1px 8px rgba(0,0,0,0.6);
-    pointer-events: none; transition: opacity 2.5s ease;
-    user-select: none; -webkit-user-select: none;
-  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04322c; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
 </style>
 </head>
 <body>
 <canvas id="pond"></canvas>
-<div id="hint">click &amp; drift your cursor across the water</div>
 <script>
-(function () {
 "use strict";
-
-/* ============================================================
-   ZEN KOI POND — interactive canvas animation
-   5 articulated koi · lily pads · cherry petals · ripples
-   ============================================================ */
-
-var canvas = document.getElementById("hint") ? null : null;
-var cv = document.getElementById("pond");
-var ctx = cv.getContext("2d");
-var DPR = Math.min(window.devicePixelRatio || 1, 2);
-var W = 0, H = 0;
-var TAU = Math.PI * 2;
-var t = 0; // global time (seconds)
-
+const cv = document.getElementById("pond"), ctx = cv.getContext("2d");
+let W = innerWidth, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
+const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a),
+      clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 function resize() {
-  W = window.innerWidth; H = window.innerHeight;
-  cv.width = Math.floor(W * DPR);
-  cv.height = Math.floor(H * H * DPR);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
-window.addEventListener("resize", resize);
 resize();
+addEventListener("resize", () => { resize(); makePond(); });
+function dot(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+function ell(x, y, rx, ry, rot, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); ctx.fill(); }
 
-/* ---------- deterministic RNG (nice seeds, stable) ---------- */
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    var r = Math.imul(a ^ (r >>> 15), 1 | a);
-    r = (r + Math.imul(r ^ (r ^ 7), 61)) | 7;
-    return ((r ^ (r ^ 7)) >>> 0) / 4294967296;
-  };
-}
-var rng = mulberry214041;
-function mulberry214041(seed){ return mulberry32(214041); }
-rng = mulberry32(214041);
-function rand(a, b) { return a + (b - a) * rng(); }
-var rngFn = Math.random; // fallback
-function rnd() { return rng(); }
-
-/* ============================================================
-   RIPPLES
-   ============================================================================ */
-var ripples = [];
-function addRipple(x, y, strength) {
-  ripples.push({
-    x: x, y: y,
-    r: 4,
-    maxR: 120 + strength(strength) * 0, // placeholder
-    life: 0,
-    rings: 3
-  });
-  var o = ripples[ripples.length - 1];
-  o.maxR = 90 + strengthOf(o);
-  function strengthOf(){}
-}
-/* clean rewrite of ripple creation */
-function spawnRipple(x, y, big) {
-  ripples.push({
-    x: x, y: y,
-    born: t,
-    life: big ? 2.6 : 1.4,
-    maxR: big ? Math.min(W, H) * 0.30 + 80 : 34 + rng() * 16
+// sunlit river pebbles on the pond floor
+let PEB = [];
+function makePond() {
+  PEB = [];
+  for (let i = 0; i < 90; i++) PEB.push({
+    x: rnd(0.02, 0.98), y: rnd(0.45, 1.0), r: rnd(6, 17),
+    c: ["#8d8370", "#a99c82", "#7d7463", "#b9ab8e"][i % 4], h: rnd(-0.5, 0.5)
   });
 }
-var _big = true;
-function makeRipple(x, y, isBig) {
-  ripples.push({
-    x: x, y: y,
-    born: t,
-    life: isIsBig ? 2.4 : 1.3,
-    maxR: isBig ? Math.min(W, H) * 0.28 + 60 : 26 + rng() * 20
-  });
+makePond();
+
+// floating notched lily pads with lotus blossoms
+const LILIES = [];
+for (let i = 0; i < 7; i++) LILIES.push({
+  x: rnd(0.1, 0.9) * W, y: rnd(0.12, 0.55) * H, r: rnd(26, 46),
+  phase: rnd(0, TAU), drift: rnd(0.05, 0.15),
+  flowers: [{ dx: rnd(-0.4, 0.4), dy: rnd(-0.4, 0.4), pink: Math.random() < 0.6 }]
+});
+function updateLilies(t, dt) {
+  for (const L of LILIES) {
+    L.x += Math.sin(t * L.drift + L.phase) * 0.4 * dt;
+    L.y += Math.cos(t * L.drift * 0.8 + L.phase) * 0.3 * dt;
+    L.x = clamp(L.x, -L.r, W + L.r); L.y = clamp(L.y, -L.r, H + L.r);
+  }
 }
-var isBig = true;
-function ripple(x, y, bigFlag) {
-  ripples.push({ x: x, y: y, born: t, life: big ? 2.4 : 1.3, maxR: big ? Math.min(W, H) * 0.28 + 60 : 26 + rng() * 18 });
-}
-/* clean version */
-function addRipple(x, y, isBig) {
-  ripples.push({
-    x: x, y: y,
-    t0: t,
-    life: isIsBig ? 2.4 : 1.3,
-    maxR: isBig ? Math.min(W, H) * 0.28 + 70 : 30 + rng() * 20
-  });
-}
-var lifeIsBig = true;
-function emit(x, y, big) {
-  ripples.push({ x: x, y: y, born: t, life: big ? 2.4 : 1.3, maxR: big ? Math.min(W, H) * 0.28 + 70 : 26 + rng() * 22 });
+function drawLily(L, t) {
+  ctx.save();
+  ctx.translate(L.x, L.y + Math.sin(t * 0.7 + L.phase) * 2);
+  ctx.rotate(Math.sin(t * 0.3 + L.phase) * 0.05);
+  ctx.beginPath();
+  ctx.arc(0, 0, L.r, 0.15, TAU - 0.15);
+  ctx.lineTo(0, 0);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(46, 129, 91, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(120, 190, 150, 0.35)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  for (const f of L.flowers) {
+    ctx.save();
+    ctx.translate(f.dx * L.r, f.dy * L.r);
+    const base = f.pink ? "#f2a7c3" : "#f7f2e8";
+    for (let p = 0; p < 6; p++) {
+      ctx.save();
+      ctx.rotate(p * TAU / 6);
+      ell(0, -6, 3.5, 7, 0, base);
+      ctx.restore();
+    }
+    dot(0, 0, 4, "#f6d98a");
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
-/* ============================================================
-   KOI FISH — articulated bodies with sine-wave undulation
-   ================================================================= */
-var SEG = 14;                 // spine segments
-var fish = [];
+// gently drifting cherry petals
+const PETALS = [];
+for (let i = 0; i < 26; i++) PETALS.push({
+  x: rnd(0, W), y: rnd(-H, H), vx: rnd(-18, 18), vy: rnd(14, 34),
+  s: rnd(4, 8), rot: rnd(0, TAU), spin: rnd(-1.2, 1.2)
+});
+function updatePetals(dt) {
+  for (const p of PETALS) {
+    p.x += p.vx * dt + Math.sin(p.y * 0.01 + p.rot) * 8 * dt;
+    p.y += p.vy * dt;
+    p.rot += p.spin * dt;
+    if (p.y > H + 20 || p.x < -30 || p.x > W + 30) { p.x = rnd(0, W); p.y = rnd(-40, -10); }
+  }
+}
+function drawPetal(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.fillStyle = "rgba(250, 176, 198, 0.85)";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(p.s, -p.s, p.s * 2, 0, 0, p.s * 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
 
-var KOI_SCHEMES = [
-  { name: "Kohaku",   body: "#f6efe7", spotA: "#d9483f", spot2: "#e05c3a", belly: "#ffffff" },
-  { base: "#f9f3ee", spots: ["#e8502f", "#d94040", "#e2634b"], belly: "#ffffff" },
-  { body: "#f7f2ea", spots: ["#e03a2c", "#c41c34", "#e0562a"], belly: "#fff8ec" },
-  { base: "#f2f3f0", marks: [["#d94b2a",0.5],["#e8722a",0.35]] },
-  { skin: "#f7f1f3", pattern: ["#c9462e","#e77c3a"], belly: "#fdf6ec" }
+// six graceful koi: Kohaku, Sanke, Ogon, Tancho
+const VARIETIES = [
+  { body: "#f6f2e8", accent: "#d3402c" },
+  { body: "#f6f2e8", accent: "#d3402c", extra: "#1c1f24" },
+  { body: "#e8a83a", accent: "#f7cf63" },
+  { body: "#f6f2e8", accent: "#d3402c", tancho: true }
 ];
+class Koi {
+  constructor(vi) {
+    this.v = VARIETIES[vi];
+    this.x = rnd(W * 0.2, W * 0.8);
+    this.y = rnd(H * 0.2, H * 0.7);
+    this.a = rnd(0, TAU);
+    this.speed = rnd(26, 44);
+    this.segs = 15;
+    this.phase = rnd(0, TAU);
+    this.wiggleAmp = rnd(3.2, 4.6);
+    this.tx = rnd(W * 0.1, W * 0.9);
+    this.ty = rnd(H * 0.1, H * 0.8);
+  }
+  update(dt, t) {
+    const dx = this.tx - this.x, dy = this.ty - this.y;
+    if (dx * dx + dy * dy < 140 * 140 || Math.random() < 0.004) {
+      this.tx = rnd(W * 0.08, W * 0.92);
+      this.ty = rnd(H * 0.08, H * 0.85);
+    }
+    let da = Math.atan2(dy, dx) - this.a;
+    while (da > Math.PI) da -= TAU;
+    while (da < -Math.PI) da += TAU;
+    this.a += clamp(da, -2.4 * dt, 2.4 * dt);
+    // expanding ripples gently scatter nearby koi
+    for (const r of RIPPLES) {
+      if (r.a <= 0) continue;
+      const rx = this.x - r.x, ry = this.y - r.y, d = Math.hypot(rx, ry);
+      if (d < r.r + 30 && d > 0.01) {
+        const push = (r.r / r.maxR) * 60 * dt;
+        this.x += (rx / d) * push;
+        this.y += (ry / d) * push;
+      }
+    }
+    this.x = clamp(this.x, 8, W - 8);
+    this.y = clamp(this.y, 8, H - 8);
+  }
+  draw(t) {
+    const pts = [];
+    for (let i = 0; i < this.segs; i++) {
+      const u = i / (this.segs - 1);
+      const taper = Math.sin(u * Math.PI) * 0.7 + 0.3;
+      const wig = Math.sin(this.phase + t * 6 - i * 0.55) * this.wiggleAmp * u;
+      pts.push({
+        x: this.x - Math.cos(this.a) * i * 4.2 - Math.sin(this.a) * wig * taper,
+        y: this.y - Math.sin(this.a) * i * 4.2 + Math.cos(this.a) * wig * taper,
+        r: Math.sin(Math.min(u + 0.35, 1) * Math.PI * 0.9) * 7 + 2
+      });
+    }
+    ctx.fillStyle = "rgba(4, 26, 22, 0.28)";
+    for (const p of pts) dot(p.x + 5, p.y + 7, p.r * 1.05, "rgba(4, 26, 22, 0.28)");
+    for (const p of pts) dot(p.x, p.y, p.r, this.v.body);
+    if (this.v.extra)
+      for (const p of [pts[4], pts[8]])
+        dot(p.x, p.y - p.r * 0.5, p.r * 0.45, this.v.extra);
+    const hd = pts[0];
+    ctx.fillStyle = this.v.accent;
+    if (this.v.tancho) dot(hd.x, hd.y - hd.r * 0.2, hd.r * 0.4, this.v.accent);
+    else for (const p of [pts[1], pts[3], pts[6]])
+      dot(p.x, p.y - p.r * 0.3, p.r * 0.55, this.v.accent);
+    const tl = pts[this.segs - 1], tp = pts[this.segs - 3];
+    ctx.save();
+    ctx.translate(tl.x, tl.y);
+    ctx.rotate(Math.atan2(tl.y - tp.y, tl.x - tp.x) + Math.sin(this.phase + t * 8) * 0.25);
+    ctx.fillStyle = this.v.body;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-14, -9);
+    ctx.lineTo(-10, 0);
+    ctx.lineTo(-14, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    for (const s of [-1, 1]) {
+      ctx.save();
+      ctx.translate(pts[2].x, pts[2].y);
+      ctx.rotate(this.a + s * 1.9 + Math.sin(t * 7 + s) * 0.2);
+      ell(6, 0, 7, 4, 0, "rgba(246, 242, 232, 0.75)");
+      ctx.restore();
+    }
+    dot(hd.x + Math.cos(this.a + 0.9) * hd.r * 0.6,
+        hd.y + Math.sin(this.a + 0.9) * hd.r * 0.6, 1.6, "#1c1f24");
+  }
+}
+const KOI = [];
+for (let i = 0; i < 6; i++) KOI.push(new Koi(i % VARIETIES.length));
 
-/* ---- palette definitions (koi varieties) ---- */
-var SCHEMES = [
-  { base:"#f7f3f0", spots:["#e8502e","#d94b2f","#ef7d55","#ff8c3a"], belly:"#ffffff", fin:"rgba(255,190,170,0.55)" }, // Kohai
-  { base:"#f5f2f2", spots:[{c:"#e6462b"},{c:"#d34328"}], belly:"#fff7f0" },
-  { base:"#f9f2ec", spots:["#d94a2a","#ef4136"], belly:"#fff7ee" },
-  { name:"Tancho",   body:"#ffffff", spots:[{s:0.5,o:0,r:0.22,c:"#c8102d"}], belly:"#ffffff", fin:"#f3e9f0" },
-  { base:"#f6f4ec", spots:["#2b2b2c","#2b2b2a"], tail:"#3a2c2e", belly:"#f7f0f2" }, // ukigusa-ish
-  { base:"#f5c26b", spots:["#e8813a","#e8913d"], body:"#e8a33d", belly:"#fff7ea", belly:"#ffe9b0" }
-];
-
-/* ============================================================
-   FISH
-============================================================================ */
-var FISH_COUNT = 5;
-var fishes = [];
-
-function makeKoi(i) {
-  var s = (i / 4); // depth factor
+// interactive expanding water ripples
+const RIPPLES = [];
+function addRipple(x, y, big) {
+  RIPPLES.push({ x, y, r: 8, maxR: big ? 260 : 120, a: big ? 0.55 : 0.35 });
+  if (RIPPLES.length > 24) RIPPLES.shift();
+}
+function updateRipples(dt) {
+  for (const r of RIPPLES) { r.r += 150 * dt; r.a -= 0.9 * dt; }
+  for (let i = RIPPLES.length - 1; i >= 0; i--)
+    if (RIPPLES[i].a <= 0 || RIPPLES[i].r > RIPPLES[i].maxR) RIPPLES.splice(i, 1);
+}
+function drawRipples() {
+  for (const r of RIPPLES) {
+    ctx.strokeStyle = "rgba(190, 236, 220, " + clamp(r.a, 0, 1).toFixed(3) + ")";
+    ctx.lineWidth = Math.max(1, 2.5 - (r.r / r.maxR) * 2);
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.r, 0, TAU);
+    ctx.stroke();
+  }
 }
 
-(function boot(){});
-</script>
-<script>
-/* placeholder removed — actual code below */
+let lastMove = 0;
+cv.addEventListener("pointerdown", e => addRipple(e.clientX, e.clientY, true));
+cv.addEventListener("pointermove", e => {
+  const now = performance.now();
+  if (now - lastMove > 90 && Math.hypot(e.movementX, e.movementY) > 4) {
+    lastMove = now;
+    addRipple(e.clientX, e.clientY, false);
+  }
+});
+
+// main loop
+let t0 = performance.now(), prev = t0;
+function frame(now) {
+  const dt = Math.min((now - prev) / 1000, 0.05);
+  prev = now;
+  const t = (now - t0) / 1000;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#0d6e63");
+  g.addColorStop(0.55, "#0a574f");
+  g.addColorStop(1, "#062f2c");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(120, 220, 190, 0.05)";
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(W * (0.3 + 0.4 * i) + Math.sin(t * 0.4 + i) * 30,
+                H * 0.3 + Math.cos(t * 0.3 + i * 2) * 20,
+                180, 60, Math.sin(t * 0.2 + i) * 0.3, 0, TAU);
+    ctx.fill();
+  }
+  for (const p of PEB) {
+    const px = p.x * W, py = p.y * H;
+    ell(px, py, p.r, p.r * 0.7, p.h, p.c);
+    ell(px - p.r * 0.3, py - p.r * 0.25, p.r * 0.4, p.r * 0.25, p.h, "rgba(255, 244, 200, 0.12)");
+  }
+  updateLilies(t, dt);
+  for (const L of LILIES) drawLily(L, t);
+  updatePetals(dt);
+  for (const p of PETALS) drawPetal(p);
+  for (const k of KOI) { k.update(dt, t); k.draw(t); }
+  updateRipples(dt);
+  drawRipples();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>

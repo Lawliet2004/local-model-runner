@@ -5,15 +5,15 @@
       "name": "Local llama-server (Qwen4-35B-A3B)",
       "package": "@ai-sdk/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:8080/v1",
+        "baseURL": "http://127.0.0.1:8081/v1",
         "apiKey": "local-llama-server"
       },
       "models": {
         "qwen4-35b-a3b": {
           "name": "Qwen4-35B-A3B (Local)",
           "limit": {
-            "context": 32768,
-            "output": 8192
+            "context": 65536,
+            "output": 16384
           }
         }
       }

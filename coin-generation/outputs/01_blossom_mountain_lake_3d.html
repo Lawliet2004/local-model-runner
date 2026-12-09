@@ -1,127 +1,250 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Sakura Lake — Golden Hour</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blossom Mountain Lake</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#000}
-  canvas{display:block;cursor:grab}
-  canvas:active{cursor:grabbing}
-  #ui{position:fixed;left:18px;top:18px;color:#fff;font:600 13px/1.5 "Segoe UI",sans-serif;
-      text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none;opacity:.85}
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1226; }
+  canvas { display: block; }
+  #hint { position: fixed; left: 14px; bottom: 14px; z-index: 2; color: rgba(255,226,196,.75);
+          font: 13px/1.4 system-ui, sans-serif; pointer-events: none; user-select: none; }
 </style>
+</head>
+<body>
+<div id="hint">drag to orbit &middot; scroll to zoom</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// Load Three.js from unpkg; fall back to cdnjs r128 if unavailable
-(function(){
-  var s=document.createElement('script');
-  s.src='https://unpkg.com/three@0.160.0/build/three.min.js';
-  s.onerror=function(){
-    var f=document.createElement('script');
-    f.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    f.onload=boot; document.head.appendChild(f);
-  };
-  s.onload=boot;
-  document.head.appendChild(s);
-})();
-function boot(){
-  const scene=new THREE.Scene();
-  scene.fog=new THREE.Fog(0xf0a06b,70,260);
-  const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,600);
-  const renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.setSize(innerWidth,innerHeight);
-  document.body.appendChild(renderer.domElement);
+'use strict';
 
-  // Golden-hour sky dome
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(400,32,16),
-    new THREE.ShaderMaterial({side:THREE.BackSide,
-      uniforms:{top:{value:new THREE.Color(0x7fa8d4)},mid:{value:new THREE.Color(0xf9b87a)},bot:{value:new THREE.Color(0xffd9a0)}},
-      vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'varying vec3 vP;uniform float h;'
-    }));
-  sky.material.fragmentShader=`varying vec3 vP;uniform float h;
-    void main(){float y=vP.y/length(vP);
-      vec3 c=mix(vec3(1.,.86,.62),vec3(.97,.72,.55),smoothstep(-.05,.25,y));
-      c=mix(c,vec3(.42,.62,.8),smoothstep(.15,.9,y));
-      gl_FragColor=vec4(c,1.);}`;
+/* ---------- renderer, scene, warm sunset fog ---------- */
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xf2a97e, 55, 300);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 700);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+/* ---------- gradient sky dome ---------- */
+(function makeSky() {
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 256;
+  const g = c.getContext('2d').createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0.00, '#2b1c45');
+  g.addColorStop(0.40, '#8e4a63');
+  g.addColorStop(0.62, '#d4625a');
+  g.addColorStop(0.80, '#ff8f5e');
+  g.addColorStop(1.00, '#ffd9a3');
+  c.getContext('2d').fillStyle = g;
+  c.getContext('2d').fillRect(0, 0, 4, 256);
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(420, 32, 32),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.BackSide, fog: false })
+  );
   scene.add(sky);
+})();
 
-  // Lights — warm golden hour
-  const sun=new THREE.DirectionalLight(0xffb06a,1.6); sun.position.set(60,28,-40); scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xffd9a8,0x3a4b6a,.7));
-  const rim=new THREE.DirectionalLight(0xffc99a,.5); sun.position.set(-120,10,-30); scene.add(sun);
-  const amb=new THREE.AmbientLight(0x6a5a8a,.25); scene.add(amb);
+/* ---------- glowing sun low on the horizon ---------- */
+const sun = new THREE.Mesh(new THREE.SphereGeometry(16, 32, 32),
+  new THREE.MeshBasicMaterial({ color: 0xffd27f, fog: false }));
+sun.position.set(-140, 45, -210);
+scene.add(sun);
+const halo = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.22, fog: false }));
+halo.position.copy(sun.position);
+scene.add(halo);
 
-  // Rocky mountain plateau (noise-displaced terrain)
-  function noise(x,z){return Math.sin(z*.7+x*.9)*.6+Math.sin(x*2.3-z*1.3)*.5;}
-  const land=new THREE.Mesh(new THREE.PlaneGeometry(120,120,80,80),
-    new THREE.MeshStandardMaterial({color:0x4a4a44,roughness:.95,flatShading:true}));
-  land.rotation.x=-Math.PI/2;
-  const p=land.geometry.attributes.position;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),y=land.geometry.parameters.height? z=-land:land.geometry.parameters.width?0:0;}
-  // (rebuild positions manually below)
-  scene.add(land);
-  const pos=land.geometry.attributes.position;
-  for(let i=0;i<pos.count;i++){
-    const x=pos.getX(i),z=pos.getY(i);
-    let h=Math.max(0,noise(x*.15,z*.15)*8+3.5-(Math.hypot(x,z))*.12);
-    if(Math.hypot(x-8,z-10)<14)h+=6*(1-(x-8)**2+z-10)**0; // cliff bump near tree
-    h=Math.max(h,0);
-    pos.setXYZ(i,x,h,z);
+/* ---------- layered snow-capped mountains ---------- */
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x5d5468, flatShading: true });
+const snowMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, flatShading: true });
+function mountain(x, z, h, r) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), rockMat);
+  body.position.y = h / 2;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.35, h * 0.3, 6), snowMat);
+  cap.position.y = h - h * 0.18;
+  g.add(body);
+  g.add(cap);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+mountain(0, -130, 120, 40);
+mountain(-60, -70, 70, 26);
+mountain(30, -90, 95, 34);
+mountain(90, -40, 55, 22);
+mountain(-110, 20, 80, 30);
+mountain(60, 60, 62, 24);
+mountain(-40, 80, 48, 19);
+
+/* ---------- lights: warm low sun + sky bounce ---------- */
+scene.add(new THREE.HemisphereLight(0xffc9a0, 0x3b3428, 0.6));
+const sunLight = new THREE.DirectionalLight(0xffa860, 1.2);
+sunLight.position.set(90, 40, -130);
+sunLight.castShadow = true;
+sunLight.shadow.camera.left = -40;
+sunLight.shadow.camera.right = 40;
+sunLight.shadow.camera.top = 40;
+sunLight.shadow.camera.bottom = -40;
+sunLight.shadow.camera.near = 1;
+sunLight.shadow.camera.far = 300;
+sunLight.shadow.mapSize.set(1024, 1024);
+sunLight.shadow.bias = -0.0004;
+scene.add(sunLight);
+
+/* ---------- rocky shore ring around the lake ---------- */
+const shore = new THREE.Mesh(
+  new THREE.RingGeometry(24, 52, 96),
+  new THREE.MeshStandardMaterial({ color: 0x6d5f4c, roughness: 1 })
+);
+shore.rotation.x = -Math.PI / 2;
+shore.position.y = 0.03;
+shore.receiveShadow = true;
+scene.add(shore);
+
+const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+const rockMat2 = new THREE.MeshStandardMaterial({ color: 0x7c736a, flatShading: true });
+for (let i = 0; i < 16; i++) {
+  const r = 28 + Math.random() * 18;
+  const a = Math.random() * Math.PI * 2;
+  const m = new THREE.Mesh(rockGeo, rockMat2);
+  const s = 0.6 + Math.random() * 1.4;
+  m.position.set(Math.cos(a) * r, 0.2 + Math.random() * 0.5, Math.sin(a) * r);
+  m.rotation.set(Math.random(), Math.random(), Math.random());
+  m.scale.set(s, s * 0.8, s);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  scene.add(m);
+}
+
+/* ---------- cherry blossom tree on the shore ---------- */
+const tree = new THREE.Group();
+tree.position.set(21, 0, 16);
+scene.add(tree);
+const barkMat = new THREE.MeshStandardMaterial({ color: 0x5a4032, roughness: 1 });
+const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.5, 8, 10), barkMat);
+trunk.position.y = 4;
+trunk.castShadow = true;
+tree.add(trunk);
+for (let i = 0; i < 4; i++) {
+  const pivot = new THREE.Group();
+  pivot.position.set(0, 7.2, 0);
+  pivot.rotation.y = i * Math.PI / 2 + 0.4;
+  const br = new THREE.Mesh(new THREE.ConeGeometry(0.5, 5, 6), barkMat);
+  br.position.set(1.8, 1.6, 0);
+  br.rotation.z = -1.0;
+  br.castShadow = true;
+  pivot.add(br);
+  tree.add(pivot);
+}
+const blossomMats = [0xffb3c6, 0xf79ab5, 0xffc9d6].map(c =>
+  new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
+for (let i = 0; i < 7; i++) {
+  const blob = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.6 + Math.random() * 0.9, 1),
+    blossomMats[i % 3]);
+  const a = Math.random() * Math.PI * 2;
+  blob.position.set(Math.cos(a) * (2.2 + Math.random() * 1.4),
+                    7.5 + Math.random() * 3.5,
+                    Math.sin(a) * (2.2 + Math.random() * 1.4));
+  blob.castShadow = true;
+  tree.add(blob);
+}
+
+/* ---------- glowing sunset lake with animated shimmer ---------- */
+const waterGeo = new THREE.CircleGeometry(27, 80);
+const waterMat = new THREE.MeshPhongMaterial({
+  color: 0x35608a, emissive: 0x5c2a10, emissiveIntensity: 0.35,
+  shininess: 130, transparent: true, opacity: 0.92
+});
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.rotation.x = -Math.PI / 2;
+water.position.y = 0.06;
+water.receiveShadow = true;
+scene.add(water);
+function animateWater(t) {
+  const pos = waterGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const d = Math.hypot(x, y) / 27;
+    pos.setZ(i,
+      Math.sin(d * 14 + t * 1.7) * 0.14 * d +
+      Math.cos((x + y) * 0.35 + t * 2.3) * 0.08 * d);
   }
-  land.geometry.computeVertexNormals();
+  pos.needsUpdate = true;
+  waterGeo.computeVertexNormals();
+}
 
-  // Lake — animated ripple plane
-  const lake=new THREE.Mesh(new THREE.PlaneGeometry(90,90,64,64),
-    new THREE.MeshStandardMaterial({color:0x2e5f8a,roughness:.12,metalness:.6}));
-  lake.rotation.x=-Math.PI/2; lake.position.set(-30,-.5,10); scene.add(lake);
-  const lp=land.geometry===undefined?lake.geometry.attributes.position:lake.geometry.attributes.position;
-  const base=[];for(let i=0;i<lp.count;i++)lp.push({x:lp.getX(i),y:lp.getY(i)});
-  const lakeBase=new Float32Array(lp.length/2*2);
-
-  // Cherry blossom tree — recursive branches + instanced blossoms
-  const bark=new THREE.MeshStandardMaterial({color:0x4a3232,roughness:.9});
-  const tree=new THREE.Group();
-  function branch(parent,len,r,depth,x,y,z){
-    const g=new THREE.CylinderGeometry(r*.7,r,l,8);
-    const m=new THREE.Mesh(g,bark);
-    m.position.set(0,.5,0); parent.add(m);
-    if(depth===0){
-      // blossom cluster at tip
-      const cl=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,1),
-        new THREE.MeshStandardMaterial({color:0xffb7c5,roughness:.8}));
-      cl.position.set(x,y,r*2);
-    }
-  }
-  // build tree from trunk up
-  const trunk=branch(new THREE.Group(),new THREE.Vector3(1,.9,.4),1.6,4,0,0,0);
-  scene.add(trunk);
-
-  // Drifting sakura petals (Points with canvas petal texture)
-  function petalTexture(){
-    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
-    c.fillStyle='#ffb7c5';g.beginPath();
-    g.moveTo(32,10);c.quadraticCurveTo(4,0,10,18);
-    g.arc(12,10,10,Math.PI,2*Math.PI*0); // petal-ish blob
-    g.fill();
-  }
-  const N=220,petals=new THREE.Points(
-    new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(N*3),3)),
-    new THREE.PointsMaterial({size:1.6,sizeAttenuation:true,map:tex,transparent:true,opacity:.9,depthWrite:false}));
-  scene.add(petalPts);
-
-  // ---- Orbit controls (custom drag) ----
-  let drag=false,px=0,py=0,th=Math.PI*.35,ph=.42,radius=42,targetR=60;
-  renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;});
-  addEventListener('pointermove',e=>{if(!drag)return;t-=e.movementX*.005;phi=Math.max(.1,Math.min(1.45,phi+dphi));});
-  renderer.domElement.addEventListener('wheel',e=>{cam.position.length=...},{passive:false});
-
-  // animate
-  function loop(){
-    requestAnimationFrame(()=>{});
-    requestAnimationFrame(frame);
+/* ---------- 250 drifting sakura petals ---------- */
+const petalGeo = new THREE.PlaneGeometry(0.26, 0.16);
+const petalMat = new THREE.MeshBasicMaterial({
+  color: 0xffa7c2, side: THREE.DoubleSide, transparent: true, opacity: 0.9
+});
+const petals = [];
+for (let i = 0; i < 250; i++) {
+  const m = new THREE.Mesh(petalGeo, petalMat);
+  petals.push({
+    m, r: 5 + Math.random() * 24, h: 1.5 + Math.random() * 12,
+    ph: Math.random() * Math.PI * 2, sp: 0.25 + Math.random() * 0.5,
+    mx: 0.02 + Math.random() * 0.03
+  });
+  scene.add(m);
+}
+function animatePetals(t) {
+  for (const p of petals) {
+    p.m.position.set(Math.cos(t * p.sp + p.ph) * p.r,
+                     p.h + Math.sin(t * 0.8 + p.ph * 2.7) * 2.2,
+                     Math.sin(t * p.sp + p.ph) * p.r);
+    p.m.rotation.x += p.mx;
+    p.m.rotation.y += p.mx * 0.6;
   }
 }
+
+/* ---------- smooth mouse-drag orbit + scroll-zoom ---------- */
+let theta = 0.9, phi = 1.08, radius = 38;
+let tTheta = theta, tPhi = phi, tRadius = radius;
+let dragging = false, lastX = 0, lastY = 0;
+addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+addEventListener('pointermove', e => {
+  if (!dragging) return;
+  tTheta -= (e.clientX - lastX) * 0.006;
+  tPhi -= (e.clientY - lastY) * 0.005;
+  tPhi = Math.min(1.4, Math.max(0.2, tPhi));
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+addEventListener('pointerup', () => { dragging = false; });
+addEventListener('wheel', e => {
+  tRadius *= Math.exp(e.deltaY * 0.0011);
+  tRadius = Math.min(85, Math.max(9, tRadius));
+}, { passive: true });
+
+/* ---------- render loop ---------- */
+function animate() {
+  requestAnimationFrame(animate);
+  const t = performance.now() * 0.001;
+  theta += (tTheta - theta) * 0.07;
+  phi += (tPhi - phi) * 0.07;
+  radius += (tRadius - radius) * 0.07;
+  camera.position.set(
+    Math.sin(theta) * Math.sin(phi) * radius,
+    Math.cos(phi) * radius + 1.6,
+    Math.cos(theta) * Math.sin(phi) * radius
+  );
+  camera.lookAt(0, 1.6, 0);
+  animateWater(t);
+  animatePetals(t);
+  renderer.render(scene, camera);
+}
+animate();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
 </script>
 </body>
 </html>
