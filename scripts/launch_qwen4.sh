@@ -186,6 +186,9 @@ CMD=(
     --alias qwen4-35b-a3b
     --host "${HOST}"
     --port "${PORT}"
+    --jinja
+    --ctx-checkpoints 4
+    --cache-ram 512
     -ngl 99
     -t "${THREADS}"
     -tb "${THREADS}"

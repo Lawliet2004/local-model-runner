@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILN & CRUMB — Kyoto-meets-Nordic Specialty Coffee Roastery & Bakery</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--parchment:#F5EFE6;--espresso:#1A1410;--terracotta:#B8522E;--roast:#6B5B4D;--cream:#FAF7F2;--gold:#C4956A;--light:#E8DDD0;--radius:6px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Instrument Sans',sans-serif;background:var(--parchment);color:var(--espresso);line-height:1.6}
+h1,h2,h3,h4{font-family:'Fraunces',serif}
+a{text-decoration:none;color:inherit}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:var(--espresso);padding:.8rem 5vw;display:flex;align-items:center;justify-content:space-between}
+nav .brand{font-family:'Fraunces',serif;font-weight:700;font-size:1.15rem;color:var(--parchment);letter-spacing:.02em}
+nav ul{list-style:none;display:flex;gap:2rem}
+nav ul a{color:var(--light);font-size:.85rem;font-weight:500;transition:color .2s}
+nav ul a:hover{color:var(--terracotta)}
+.pill{background:var(--terracotta);color:var(--cream);padding:.35rem .9rem;border-radius:2rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.06em;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:90vh;background:var(--cream);overflow:hidden}
+.hero-left{padding:6rem 5vw;display:flex;flex-direction:column;justify-content:center}
+.hero-left h1{font-size:clamp(2.8rem,5.5vw,4.5rem);font-weight:900;line-height:1.05;margin-bottom:1.5rem}
+.hero-left h1 span{color:var(--terracotta);display:block;font-style:italic;font-weight:300;font-size:clamp(1.8rem,3.5vw,2.8rem)}
+.hero-left p{font-size:1.05rem;color:var(--roast);max-width:32ch;margin-bottom:2rem}
+.hero-cta{display:inline-block;background:var(--espresso);color:var(--parchment);padding:.9rem 2.2rem;border-radius:var(--radius);font-weight:600;font-size:.9rem;transition:background .2s}
+.hero-cta:hover{background:var(--terracotta)}
+.hero-right{background:var(--espresso);display:flex;align-items:center;justify-content:center;padding:3rem;position:relative}
+.hero-right svg{width:60%;max-width:340px;height:auto}
+/* SECTION 3 */
+.section{padding:5rem 5vw}
+.section-header{text-align:center;margin-bottom:3.5rem}
+.section-header h2{font-size:clamp(2rem,3.5vw,3rem);font-weight:700}
+.section-header .mono{color:var(--terracotta);margin-bottom:.5rem;display:block}
+.brew-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.bean-btns{display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem}
+.bean-btn{background:var(--cream);border:2px solid var(--light);padding:1.2rem;border-radius:var(--radius);cursor:pointer;text-align:left;transition:all .25s}
+.bean-btn.active,.bean-btn:hover{border-color:var(--terracotta);background:#fff}
+.bean-btn h4{font-size:1.1rem;margin-bottom:.3rem}
+.bean-btn .mono{color:var(--terracotta);margin-bottom:.4rem;display:block}
+.bean-btn p{font-size:.85rem;color:var(--roast)}
+.roast-bar{height:8px;background:var(--light);border-radius:4px;margin:1rem 0;position:relative}
+.roast-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.calc-panel{background:var(--cream);border-radius:var(--radius);padding:2rem;border:1px solid var(--light)}
+.calc-panel h3{font-size:1.2rem;margin-bottom:1.5rem}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--light)}
+.calc-row .mono{color:var(--roast)}
+.calc-row span:last-child{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:.9rem;color:var(--espresso)}
+.calc-controls{display:flex;gap:1rem;margin-top:1.5rem;align-items:center}
+.calc-controls input[type=range]{flex:1;accent-color:var(--terracotta)}
+.calc-controls .mono{min-width:3ch;text-align:right}
+/* SECTION 4 MENU */
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.menu-col h3{font-size:1.3rem;border-bottom:2px solid var(--terracotta);padding-bottom:.6rem;margin-bottom:1.2rem}
+.menu-item{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem}
+.menu-item span:first-child{font-weight:500;font-size:.95rem}
+.menu-item span:last-child{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--roast)}
+.menu-item .dots{flex:1;border-bottom:1px dotted var(--light);margin:0 .8rem;align-self:end;margin-bottom:4px}
+/* FOOTER */
+footer{background:var(--espresso);color:var(--light);padding:5rem 5vw 3rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem}
+footer h2{color:var(--parchment);font-size:1.8rem;margin-bottom:1rem}
+footer p{font-size:.9rem;line-height:1.7;max-width:40ch}
+footer .mono{color:var(--gold);margin-bottom:.5rem;display:block}
+footer ul{list-style:none}
+footer ul li{font-size:.85rem;margin-bottom:.5rem}
+.newsletter{display:flex;gap:0;margin-top:1.5rem}
+.newsletter input{flex:1;padding:.7rem 1rem;border:none;border-radius:var(--radius) 0 0 var(--radius);font-family:'Instrument Sans',sans-serif;font-size:.9rem;background:#2a221c;color:var(--parchment)}
+.newsletter button{background:var(--terracotta);color:var(--cream);padding:.7rem 1.2rem;border:none;border-radius:0 var(--radius) var(--radius) 0;font-weight:600;cursor:pointer;font-size:.85rem}
+#confirm{display:none;color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:.75rem;margin-top:.6rem}
+@media(max-width:768px){.hero{grid-template-columns:1fr}.brew-grid{grid-template-columns:1fr}.menu-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+<a href="#" class="brand">KILN & CRUMB</a>
+<ul>
+<li><a href="#origins">Origins</a></li>
+<li><a href="#menu">Menu</a></li>
+<li><a href="#visit">Visit</a></li>
+</ul>
+<div class="pill">☕ Roasting Today: Ethiopia Guji</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+<div class="hero-left">
+<span class="mono">Est. 2019 · Portland, OR</span>
+<h1>Where Kyoto Kilns<br>Meet <span>Crumb & Crust</span></h1>
+<p>Single-origin espresso and slow-fermented viennoiserie, roasted in small batches on a custom Loring S15 — inspired by Kyoto's quiet precision and Nordic simplicity.</p>
+<a href="#origins" class="hero-btn hero-cta">Explore Our Beans →</a>
+</div>
+<div class="hero-right">
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#F5EFE6" stroke-width="1.5">
+<!-- Kiln body -->
+<rect x="60" y="60" width="80" height="90" rx="4" stroke-width="2"/>
+<!-- Kiln arch -->
+<path d="M60 60 Q100 20 140 60" stroke-width="2"/>
+<!-- Chimney -->
+<rect x="90" y="20" width="20" height="40" rx="2" stroke-width="1.5"/>
+<line x1="100" y1="20" x2="100" y2="8" stroke-width="1.5"/>
+<!-- Interior flame -->
+<path d="M85 120 Q90 95 100 100 Q110 85 95 80 Q105 90 110 100 Q100 95 90 95" stroke="#B8522E" stroke-width="2" fill="none"/>
+<!-- Kiln door -->
+<rect x="75" y="130" width="50" height="15" rx="2" stroke="#F5EFE6" fill="none" stroke-width="1.5"/>
+<!-- Beans -->
+<ellipse cx="70" cy="170" rx="8" ry="12" transform="rotate(-20 70 170)" stroke-width="1.5"/>
+<line x1="70" y1="158" x2="70" y2="180" transform="rotate(-20 70 170)" stroke-width="1"/>
+<ellipse cx="100" cy="175" rx="8" ry="12" stroke-width="1.5"/>
+<line x1="100" y1="163" x2="100" y2="187" stroke-width="1"/>
+<ellipse cx="130" cy="168" rx="7" ry="11" transform="rotate(15 130 168)" stroke-width="1.5"/>
+<line x1="130" y1="157" x2="130" y2="179" transform="rotate(15 130 168)" stroke-width="1"/>
+<!-- Pour-over cone -->
+<path d="M145 60 L165 100 L175 100 L155 100 L145 60 Z" stroke-width="1.5" fill="none"/>
+<line x1="165" y1="100" x2="165" y2="130" stroke-width="1"/>
+<ellipse cx="165" cy="135" rx="18" ry="6" stroke-width="1"/>
+<!-- Steam wisps -->
+<path d="M160 55 Q168 45 165 35" stroke-width="1" opacity=".5"/>
+<path d="M170 55 Q175 40 175 45" stroke-width="1" opacity=".4"/>
+</svg>
+</div>
+</section>
+
+<!-- SECTION 3: FILTER & CALCULATOR -->
+<section class="section" id="origins">
+<div class="section-header">
+<span class="mono">Interactive Brew Lab</span>
+<h2>Single-Origin Explorer</h2>
+</div>
+<div class="brew-grid">
+<div>
+<div class="bean-btns" id="beanBtns">
+<div class="bean-btn active" data-id="guji" data-origin="Ethiopia Guji" data-notes="Jasmine · Peach · Bergamot" data-roast="28" data-roast-label="Light-Medium" data-method="Pour-Over" data-dose="20" data-ratio="16" data-temp="93">
+<h4>Ethiopia Guji</h4>
+<span class="mono">Washed · Light-Medium</span>
+<p>Jasmine, white peach, floral honey, bright bergamot acidity</p>
+</div>
+<div class="bean-btn" data-id="huila" data-origin="Colombia Huila" data-notes="Caramel · Red Apple · Cocoa" data-roast="52" data-roast-label="Medium" data-method="Pour-Over / Espresso" data-dose="18" data-ratio="17" data-temp="92">
+<h4>Colombia Huila</h4>
+<span class="mono">Washed · Medium</span>
+<p>Brown caramel, crisp red apple, raw cocoa, balanced body</p>
+</div>
+<div class="bean-btn" data-id="nyeri" data-origin="Kenya Nyeri" data-notes="Blackcurrant · Dark Cherry · Molasses" data-roast="68" data-roast-label="Medium-Dark" data-method="Kalita / Espresso" data-dose="19" data-ratio="15" data-temp="91">
+<h4>Kenya Nyeri</h4>
+<span class="mono">Double-Washed · Medium-Dark</span>
+<p>Blackcurrant, dark cherry, molasses, structured acidity</p>
+</div>
+</div>
+<div class="roast-bar">
+<div class="roast-fill" id="roastFill" style="width:28%;background:var(--terracotta)"></div>
+</div>
+<p class="mono" style="color:var(--roast);margin-top:.5rem">Roast Level: <span id="roastLabel">Light-Medium</span> · <span id="notesOut">Jasmine · Peach · Bergamot</span></p>
+</div>
+<div class="calc-panel">
+<h4>Brew Calculator</h4>
+<p class="mono" id="calcOrigin">Origin: Ethiopia Guji</p>
+<div class="calc-row"><span class="mono">Method</span><span id="calcMethod">Pour-Over</span></div>
+<div class="calc-row"><span class="mono">Dose</span><span id="doseVal">20g</span></div>
+<div class="calc-row"><span class="mono">Ratio</span><span id="ratioOut">1:16</span></div>
+<div class="calc-row"><span class="mono">Water</span><span id="waterOut">320g</span></div>
+<div class="calc-row"><span class="mono">Brew Temp</span><span id="tempOut">93°C</span></div>
+<div class="calc-controls">
+<span class="mono">Dose</span>
+<input type="range" id="doseRange" min="14" max="28" value="20" step="0.5">
+<span class="mono">Ratio</span>
+<input type="range" id="ratioInput" min="14" max="22" value="16" step="1">
+<span class="mono" id="ratioLabel">1:16</span>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SECTION 4: MENU -->
+<section class="section" id="menu">
+<div class="section-header">
+<span class="mono">Café Menu</span>
+<h2>Curated Menu</h2>
+</div>
+<div class="menu-grid">
+<div class="menu-col">
+<h3>Espresso</h3>
+<div class="menu-item"><span>Double Espresso</span><span class="dots"></span><span>$3.50</span></div>
+<div class="menu-item"><span>Cortado</span><span class="dots"></span><span>$4.75</span></div>
+<div class="menu-item"><span>Flat White</span><span class="dots"></span><span>$5.00</span></div>
+<div class="menu-item"><span>Hojicha Oat Latte</span><span class="dots"></span><span>$5.75</span></div>
+</div>
+<div class="menu-col">
+<h3>Pour-Over</h3>
+<div class="menu-item"><span>V60 Single-Origin</span><span class="dots"></span><span>$6.00</span></div>
+<div class="menu-item"><span>Kalita Wave 185</span><span class="dots"></span><span>$6.25</span></div>
+<div class="menu-item"><span>Kyoto Slow-Drip (12h)</span><span class="dots"></span><span>$6.50</span></div>
+<div class="menu-item"><span>Chemex Carafe (for 2)</span><span class="dots"></span><span>$10.50</span></div>
+</div>
+<div class="menu-col">
+<h3>Viennoiserie</h3>
+<div class="menu-item"><span>Cardamom Morning Bun</span><span class="dots"></span><span>$5.25</span></div>
+<div class="menu-item"><span>Black Sesame Croissant</span><span class="dots"></span><span>$5.50</span></div>
+<div class="menu-item"><span>Yuzu Kouign-Amann</span><span class="dots"></span><span>$5.75</span></div>
+<div class="menu-item"><span>Sourdough Country Loaf</span><span class="dots"></span><span>$9.00</span></div>
+</div>
+</div>
+</section>
+
+<!-- SECTION 5: PHILOSOPHY & FOOTER -->
+<section class="section" id="philosophy" style="border-top:1px solid rgba(26,20,16,.12)">
+<div class="section-header">
+<span class="mono">Roastery Philosophy</span>
+<h2>Where Kyoto fire meets Nordic crumb.</h2>
+</div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:start">
+<p style="font-size:1.1rem;line-height:1.75;color:var(--roast)">Every morning at 5:30 AM we fire our cast-iron drum roaster alongside our stone-hearth deck oven. We roast light to preserve terroir, rest each lot 72 hours, and bake laminated pastry in small batches until sold out.</p>
+<form id="newsForm" style="display:flex;flex-direction:column;gap:.75rem">
+<label class="mono" for="emailInput">Roast Drop Dispatch (Fridays)</label>
+<div style="display:flex;gap:.5rem">
+<input id="emailInput" type="email" required placeholder="you@domain.com" style="flex:1;padding:.75rem 1rem;border:1px solid rgba(26,20,16,.25);background:transparent;font-family:inherit">
+<button type="submit" style="padding:.75rem 1.25rem;background:var(--espresso);color:var(--parchment);border:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase">Join</button>
+</div>
+<p id="newsMsg" class="mono" style="color:var(--terracotta);min-height:1.2em"></p>
+</form>
+</div>
+</section>
+
+<footer style="padding:2.5rem 5vw;border-top:1px solid rgba(26,20,16,.12);display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--roast)">
+<span>KILN &amp; CRUMB · 418 SE Stark St, Portland, OR</span>
+<span>Tue–Sun 07:00–16:00 · Closed Mon</span>
+<span>Generated &amp; benchmarked locally on Qwen4-35B-A3B (RTX 2050 4 GB)</span>
+</footer>
+
+<script>
+const btns = document.querySelectorAll('.bean-btn');
+const doseRange = document.getElementById('doseRange');
+const ratioInput = document.getElementById('ratioInput');
+function updateCalc() {
+  const d = parseFloat(doseRange.value);
+  const r = parseInt(ratioInput.value, 10);
+  document.getElementById('doseVal').textContent = d + 'g';
+  document.getElementById('ratioOut').textContent = '1:' + r;
+  document.getElementById('ratioLabel').textContent = '1:' + r;
+  document.getElementById('waterOut').textContent = Math.round(d * r) + 'g';
+}
+btns.forEach(b => b.addEventListener('click', () => {
+  btns.forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('calcOrigin').textContent = 'Origin: ' + b.dataset.origin;
+  document.getElementById('calcMethod').textContent = b.dataset.method;
+  document.getElementById('tempOut').textContent = b.dataset.temp + '°C';
+  document.getElementById('roastFill').style.width = b.dataset.roast + '%';
+  document.getElementById('roastLabel').textContent = b.dataset.roastLabel;
+  document.getElementById('notesOut').textContent = b.dataset.notes;
+  doseRange.value = b.dataset.dose;
+  ratioInput.value = b.dataset.ratio;
+  updateCalc();
+}));
+doseRange.addEventListener('input', updateCalc);
+ratioInput.addEventListener('input', updateCalc);
+document.getElementById('newsForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const em = document.getElementById('emailInput').value.trim();
+  document.getElementById('newsMsg').textContent = 'Confirmed — ' + em + ' is on Friday’s roast list.';
+  e.target.reset();
+});
+</script>
+</body>
+</html>
