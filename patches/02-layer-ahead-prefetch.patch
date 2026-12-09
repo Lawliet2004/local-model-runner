@@ -1,5 +1,5 @@
 diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
-index 6d9cc25..0e740ac 100644
+index 578148e..05c1550 100644
 --- a/ggml/src/ggml.c
 +++ b/ggml/src/ggml.c
 @@ -19670,6 +19670,25 @@ IQK_MulMat_Not_Available0:;

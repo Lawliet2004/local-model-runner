@@ -122,7 +122,7 @@ index e641e97..9e5484c 100644
                      ntop, {min_experts, thresh_experts});
          } else {
 diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
-index d06a38b..6d9cc25 100644
+index cd638cd..578148e 100644
 --- a/ggml/src/ggml.c
 +++ b/ggml/src/ggml.c
 @@ -11405,7 +11405,7 @@ struct ggml_tensor * ggml_top_k_thresh(
@@ -134,7 +134,7 @@ index d06a38b..6d9cc25 100644
          result = ggml_argsort(ctx, a, GGML_SORT_ORDER_DESC);
      } else {
          result = ggml_argsort_thresh(ctx, a, min_entries, thresh);
-@@ -24529,12 +24529,31 @@ static void ggml_compute_forward_argsort_thresh_f32(
+@@ -24528,12 +24528,31 @@ static void ggml_compute_forward_argsort_thresh_f32(
                  }
              }
          }
