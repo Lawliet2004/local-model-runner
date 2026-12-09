@@ -475,10 +475,10 @@ const waterMat = new THREE.ShaderMaterial({
       /* shimmering golden sun path: tight specular aligned with the low sun */
       float align = pow(max(dot(rh, sh), 0.0), 2.2);
       float glint = pow(sdot, 240.0) * align;
-      float twinkle = 0.62 + 0.38 * sin(t * 6.5 + p.x * 0.9 + p.z * 1.3);
+      float twinkle = 0.62 + 0.38 * sin(t * 6.5 + p.x * 0.9 + p.y * 1.3);
       float foam = smoothstep(0.42, 0.95,
-        sin(p.x * 1.9 + t * 2.2) * sin(p.z * 2.3 - t * 1.7)
-        + 0.6 * sin((p.x + p.z) * 1.05 + t * 3.1));
+        sin(p.x * 1.9 + t * 2.2) * sin(p.y * 2.3 - t * 1.7)
+        + 0.6 * sin((p.x + p.y) * 1.05 + t * 3.1));
       col += uSunCol * glint * uSparkle * twinkle;
       col += uSunCol * foam * 0.16 * uSparkle * align;
 
@@ -539,7 +539,7 @@ function buildTree() {
   function grow(start, dir, len, rad, depth) {
     const q = new THREE.Quaternion().setFromUnitVectors(up, dir.clone().normalize());
     const g = new THREE.CylinderGeometry(rad * 0.78, rad, len, 7, 1);
-    g.applyQuaternion(q);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
     g.translate(start.x + dir.x * len * 0.5, start.y + dir.y * len * 0.5, start.z + dir.z * len * 0.5);
     barkGeos.push(g);
     if (depth >= 3) {
