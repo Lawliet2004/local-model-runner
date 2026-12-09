@@ -118,7 +118,7 @@ case "${PROFILE}" in
         CTX_SIZE=65536
         KV_TYPE="q4_0"
         ICTK_TYPE="q8_0"
-        MOE_CACHE_MIB=360
+        MOE_CACHE_MIB=300
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
