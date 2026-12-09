@@ -11,10 +11,10 @@ usage() {
 Usage: $0 [--dry-run] <MODEL_PATH> <ENGRAM_PATH|none> [PROFILE]
 
 Profiles:
-  balanced   (default) 8K ctx, MTP K=3, q4_0 KV + FA, --no-mmap --mlock, hot-expert VRAM cache
-  max-speed  8K ctx, MTP K=4, q4_0 KV + FA, --no-mmap --mlock, aggressive VRAM hot-expert cache
-  low-ram    4K ctx, MTP K=3, q4_0 KV + FA, mmap (no mlock) for tight RAM headroom
-  long-ctx   32K ctx, MTP K=3, q4_0 KV + FA, --no-mmap, token_embd spilled to preserve hot experts
+  balanced   (default) 32K ctx, MTP K=3, q4_0 KV + FA, -b 512 -ub 256, 680 MiB hot-expert VRAM cache
+  max-speed  8K ctx, MTP K=3, q4_0 KV + FA, 820 MiB aggressive hot-expert VRAM cache
+  low-ram    8K ctx, MTP K=3, q4_0 KV + FA, mmap + SSD Engram for tight RAM headroom
+  long-ctx   64K (65536) ctx, MTP K=3, q4_0 KV + FA, -b 512 -ub 256, 560 MiB hot-expert VRAM cache (~32 tok/s)
 
 Optional environment variables:
   HOST=127.0.0.1         PORT=8080
@@ -89,8 +89,8 @@ UBATCH_SIZE=256
 
 case "${PROFILE}" in
     balanced)
-        CTX_SIZE=16384
-        MOE_CACHE_MIB=740
+        CTX_SIZE=32768
+        MOE_CACHE_MIB=680
         ;;
     max-speed)
         CTX_SIZE=8192
@@ -104,8 +104,8 @@ case "${PROFILE}" in
         MOE_CACHE_MIB=750
         ;;
     long-ctx)
-        CTX_SIZE=32768
-        MOE_CACHE_MIB=580
+        CTX_SIZE=65536
+        MOE_CACHE_MIB=560
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2

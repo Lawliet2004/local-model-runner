@@ -1,10 +1,10 @@
 idx,id,category,title,file,prompt_n,prompt_tps,predicted_n,decode_tps,wall_s,vram_mib,ram_mib,finish,complete
-1,01_blossom_mountain_lake_3d,3d_webgl,3D Cherry Blossom Tree on Mountain by Lake,01_blossom_mountain_lake_3d.html,184,57.53,2422,34.33,73.9,3699,8933,stop,1
+1,01_blossom_mountain_lake_3d,3d_webgl,3D Cherry Blossom Tree on Mountain by Lake,01_blossom_mountain_lake_3d.html,263,78.17,10240,24.46,422.1,3639,8539,length,1
 2,02_lighthouse_island_3d,3d_webgl,3D Low-Poly Lighthouse Island,02_lighthouse_island_3d.html,179,91.5,1660,35.19,49.4,3707,9034,stop,1
 3,03_pelican_bicycle_svg,svg,Pelican Riding a Bicycle (SVG Stress Test),03_pelican_bicycle_svg.html,209,88.71,4345,30.09,147.1,3687,8886,stop,1
 4,04_spinning_hexagon_ball,physics_canvas,Bouncing Ball Inside a Spinning Hexagon,04_spinning_hexagon_ball.html,142,86.97,2346,34.65,69.8,3709,9034,stop,1
-5,05_solar_system_3d,3d_webgl,3D Interactive Solar System Orrery,05_solar_system_3d.html,174,82.0,2673,33.81,82.7,3759,9034,stop,1
-6,06_zen_koi_pond,animation_canvas,Japanese Zen Koi Pond Animation,06_zen_koi_pond.html,153,92.25,4339,33.0,82.7,3759,9034,stop,1
+5,05_solar_system_3d,3d_webgl,3D Interactive Solar System Orrery,05_solar_system_3d.html,253,71.09,10240,28.37,365.1,3647,8539,length,1
+6,06_zen_koi_pond,animation_canvas,Japanese Zen Koi Pond Animation,06_zen_koi_pond.html,232,85.61,4110,26.74,156.9,3647,8539,stop,1
 7,07_raymarched_sunset_shader,shader_webgl,WebGL GLSL Sunset Mountain Shader,07_raymarched_sunset_shader.html,139,88.9,2609,32.88,85.5,3759,9034,stop,1
 8,08_isometric_teahouse_svg,svg,Isometric Mountain Teahouse SVG,08_isometric_teahouse_svg.html,203,93.86,5772,27.52,212.6,3687,8886,stop,1
 9,09_game_of_life,interactive_app,Conway's Game of Life + Glider Gun,09_game_of_life.html,151,82.13,8192,32.09,77.2,3759,9034,stop,1
