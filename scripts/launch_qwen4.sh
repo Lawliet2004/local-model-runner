@@ -97,7 +97,7 @@ case "${PROFILE}" in
         CTX_SIZE=32768
         KV_TYPE="q8_0"
         ICTK_TYPE="f16"
-        MOE_CACHE_MIB=340
+        MOE_CACHE_MIB=400
         ;;
     max-speed)
         CTX_SIZE=8192
@@ -118,7 +118,7 @@ case "${PROFILE}" in
         CTX_SIZE=65536
         KV_TYPE="q4_0"
         ICTK_TYPE="q8_0"
-        MOE_CACHE_MIB=300
+        MOE_CACHE_MIB=360
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
@@ -154,13 +154,12 @@ fi
 "${GEN_CMD[@]}" >/dev/null
 
 # Read generated -ot rules, and apply empirically tuned MoE VRAM cache budget + CPU share
-OT_ARGS=(-ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU'
+# Keep token_embd.weight on CPU across all profiles (critical for GSQ-RCO-IQ2_S 1.02 GB BF16 embedding)
+OT_ARGS=(-ot 'token_embd\.weight=CPU'
+         -ot 'blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU'
          --moe-cache-mib "${MOE_CACHE_MIB}"
          --moe-cache-policy classlru
          --moe-cache-cpu-share "${MOE_CACHE_CPU_SHARE}")
-if [[ "${PROFILE}" == "long-ctx" ]]; then
-    OT_ARGS=(-ot 'token_embd\.weight=CPU' "${OT_ARGS[@]}")
-fi
 
 # Speculative decoding flags (canonical ik_llama.cpp --spec-type syntax)
 SPEC_ARGS=()
