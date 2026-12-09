@@ -11,10 +11,11 @@ usage() {
 Usage: $0 [--dry-run] <MODEL_PATH> <ENGRAM_PATH|none> [PROFILE]
 
 Profiles:
-  balanced   (default) 32K ctx, q8_0 KV + f16 sparse indexer, MTP K=3 (q8_0), reasoning=low, 520 MiB MoE VRAM cache
-  max-speed  8K ctx, q8_0 KV + f16 sparse indexer, MTP K=3 (q8_0), 740 MiB MoE VRAM cache
-  low-ram    8K ctx, q8_0 KV + f16 sparse indexer, mmap + SSD Engram for tight RAM headroom
-  long-ctx   64K (65536) ctx, q4_0 KV + q8_0 sparse indexer, MTP K=3 (q8_0), reasoning=low, 480 MiB MoE VRAM cache
+  balanced   (default) 32K ctx, Hadamard iq4_nl KV (-khad -vhad) + q8_0 indexer, 580 MiB MoE cache, MTP K=3 (~25.4 tok/s on IQ2_S)
+  max-speed  8K ctx, Hadamard iq4_nl KV (-khad -vhad) + q8_0 indexer, 720 MiB MoE cache, MTP K=3
+  low-ram    8K ctx, q8_0 KV + f16 indexer, mmap + SSD Engram for tight RAM headroom
+  long-ctx   64K (65536) ctx, Hadamard iq4_nl KV (-khad -vhad) + q8_0 indexer, 360 MiB MoE cache, MTP K=3
+  128k       131K (131072) ctx, Hadamard iq4_nl KV (-khad -vhad) + q4_0 indexer, -b 256 -ub 128 -amb 128, MTP K=3 (~24.5 tok/s on 4 GB VRAM!)
 
 Optional environment variables:
   HOST=127.0.0.1         PORT=8081
@@ -80,12 +81,14 @@ if [[ -f "${BEST_ENV}" ]]; then
 fi
 
 CTX_SIZE=32768
-KV_TYPE="q8_0"
-ICTK_TYPE="f16"
-MTPROT_TYPE="q8_0"
+KV_TYPE="iq4_nl"
+ICTK_TYPE="q8_0"
+MTPROT_TYPE="q4_0"
+HADAMARD_FLAGS=(-khad -vhad)
+ATTN_MAX_BATCH=256
 DRAFT_MAX="${DRAFT_MAX:-3}"
 THREADS="${THREADS:-${P_CORE_COUNT}}"
-MOE_CACHE_MIB="${MOE_CACHE_MIB:-520}"
+MOE_CACHE_MIB="${MOE_CACHE_MIB:-580}"
 MOE_CACHE_CPU_SHARE="${MOE_CACHE_CPU_SHARE:-0.15}"
 # Keep mmap enabled so --defer-ple leaves the 11.5 GB Engram table 100% on NVMe SSD
 MEM_FLAGS=()
@@ -95,16 +98,20 @@ UBATCH_SIZE=256
 case "${PROFILE}" in
     balanced)
         CTX_SIZE=32768
-        KV_TYPE="q8_0"
-        ICTK_TYPE="f16"
-        MOE_CACHE_MIB=400
+        KV_TYPE="iq4_nl"
+        ICTK_TYPE="q8_0"
+        MTPROT_TYPE="q4_0"
+        HADAMARD_FLAGS=(-khad -vhad)
+        MOE_CACHE_MIB=440
         ;;
     max-speed)
         CTX_SIZE=8192
-        KV_TYPE="q8_0"
-        ICTK_TYPE="f16"
+        KV_TYPE="iq4_nl"
+        ICTK_TYPE="q8_0"
+        MTPROT_TYPE="q4_0"
+        HADAMARD_FLAGS=(-khad -vhad)
         DRAFT_MAX=3
-        MOE_CACHE_MIB=680
+        MOE_CACHE_MIB=720
         BATCH_SIZE=1024
         UBATCH_SIZE=512
         ;;
@@ -112,13 +119,28 @@ case "${PROFILE}" in
         CTX_SIZE=8192
         KV_TYPE="q8_0"
         ICTK_TYPE="f16"
-        MOE_CACHE_MIB=620
+        MTPROT_TYPE="q8_0"
+        HADAMARD_FLAGS=()
+        MOE_CACHE_MIB=520
         ;;
     long-ctx)
         CTX_SIZE=65536
-        KV_TYPE="q4_0"
+        KV_TYPE="iq4_nl"
         ICTK_TYPE="q8_0"
+        MTPROT_TYPE="q4_0"
+        HADAMARD_FLAGS=(-khad -vhad)
         MOE_CACHE_MIB=360
+        ;;
+    128k)
+        CTX_SIZE=131072
+        KV_TYPE="iq4_nl"
+        ICTK_TYPE="q4_0"
+        MTPROT_TYPE="q4_0"
+        HADAMARD_FLAGS=(-khad -vhad)
+        BATCH_SIZE=256
+        UBATCH_SIZE=128
+        ATTN_MAX_BATCH=128
+        MOE_CACHE_MIB=0
         ;;
     *)
         echo "[launch_qwen4] ERROR: Unknown profile '${PROFILE}'" >&2
@@ -215,10 +237,12 @@ CMD=(
     -c "${CTX_SIZE}"
     -b "${BATCH_SIZE}"
     -ub "${UBATCH_SIZE}"
+    -amb "${ATTN_MAX_BATCH}"
     -fa on
     -ctk "${KV_TYPE}"
     -ctv "${KV_TYPE}"
     -ictk "${ICTK_TYPE}"
+    "${HADAMARD_FLAGS[@]}"
     "${MEM_FLAGS[@]}"
     "${OT_ARGS[@]}"
     "${ENGRAM_ARGS[@]}"

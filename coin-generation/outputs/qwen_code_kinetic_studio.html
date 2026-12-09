@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KINETIC ATELIER — Motion &amp; Brand Design Studio</title>
+<style>
+  :root {
+    --accent: #e85d3d;
+    --bg: #0b0d10;
+    --ink: #eceff3;
+    --muted: #8a93a0;
+    --panel: #14171c;
+    --line: #262b33;
+    --card: #171b21;
+  }
+  [data-theme="paper"] {
+    --bg: #f4efe6;
+    --ink: #16181d;
+    --muted: #6b6459;
+    --panel: #ffffff;
+    --line: #ddd4c4;
+    --card: #fbf7ef;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    transition: background .4s ease, color .4s ease;
+    overflow-x: hidden;
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 4vw; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--bg); z-index: 50;
+  }
+  .logo { font-weight: 800; letter-spacing: .18em; font-size: 14px; text-transform: uppercase; }
+  .logo span { color: var(--accent); }
+  .theme-btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    padding: 8px 16px; cursor: pointer; font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; border-radius: 4px; transition: all .3s;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+  .hero { position: relative; height: 72vh; min-height: 460px; }
+  #heroCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .hero-copy {
+    position: absolute; left: 4vw; bottom: 8vh; max-width: 640px; pointer-events: none;
+  }
+  .hero-copy h1 {
+    font-size: clamp(34px, 5.5vw, 74px); line-height: 1.02; letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .hero-copy h1 em { color: var(--accent); font-style: normal; }
+  .hero-copy p { margin-top: 14px; color: var(--muted); font-size: 15px; max-width: 46ch; }
+  .kicker {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .22em;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  section { padding: 56px 4vw; }
+  h2 { font-size: 26px; letter-spacing: -0.01em; margin-bottom: 26px; }
+  h2 small { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 10px; letter-spacing: .1em; text-transform: uppercase; }
+  /* Studio control bar */
+  .control-bar {
+    display: flex; flex-wrap: wrap; gap: 22px; align-items: center;
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 16px 20px; border-radius: 8px;
+  }
+  .ctrl { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+  .ctrl label { text-transform: uppercase; letter-spacing: .12em; }
+  input[type="range"] { accent-color: var(--accent); width: 160px; }
+  input[type="color"] {
+    width: 52px; height: 30px; border: 1px solid var(--line); background: none;
+    cursor: pointer; border-radius: 4px;
+  }
+  /* Case cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .case-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 22px; cursor: pointer; transition: box-shadow .3s, transform .15s ease-out;
+    will-change: transform;
+  }
+  .case-card:hover { box-shadow: 0 14px 34px rgba(0,0,0,.28); border-color: var(--accent); }
+  .case-card h3 { font-size: 17px; margin-bottom: 8px; }
+  .case-card p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .tag {
+    display: inline-block; margin-top: 12px; font-size: 11px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(6,8,10,.72); display: none;
+    align-items: center; justify-content: center; z-index: 100;
+    backdrop-filter: blur(6px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    width: min(560px, 92vw); padding: 30px;
+    animation: modalIn .35s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes modalIn { from { transform: translateY(24px) scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h3 { font-size: 22px; margin-bottom: 10px; }
+  .modal p { color: var(--muted); line-height: 1.6; font-size: 14px; }
+  .modal .stats { display: flex; gap: 18px; margin: 18px 0; flex-wrap: wrap; }
+  .stat { font-size: 12px; color: var(--muted); }
+  .stat b { display: block; color: var(--ink); font-size: 18px; }
+  .modal button {
+    background: var(--accent); color: #fff; border: none; padding: 10px 18px;
+    border-radius: 6px; cursor: pointer; font-size: 13px; letter-spacing: .08em;
+  }
+  /* Estimator */
+  .estimator {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 26px; display: grid; grid-template-columns: 1fr 260px; gap: 26px;
+  }
+  @media (max-width: 760px) { .estimator { grid-template-columns: 1fr; } }
+  .est-row { margin-bottom: 20px; }
+  .est-row label { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
+  .est-row output { color: var(--accent); font-weight: 700; margin-left: 8px; }
+  .quote-box {
+    border-left: 1px solid var(--line); padding-left: 24px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .quote-box .amount { font-size: 34px; font-weight: 800; color: var(--accent); }
+  .quote-box .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  footer { padding: 30px 4vw; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; letter-spacing: .1em; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">KINETIC<span>ATELIER</span></div>
+  <button class="theme-btn" id="themeToggle">Paper Mode</button>
+</header>
+
+<div class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-copy">
+    <div class="kicker">Motion Systems / Brand Identity / Swiss Precision</div>
+    <h1>We engineer <em>kinetic identities</em> that move with intent.</h1>
+    <p>Hover to disturb the constellation. Click anywhere to send a shockwave through the grid. Every pixel obeys spring physics — nothing is decorative, everything responds.</p>
+  </div>
+</div>
+
+<section>
+  <h2>Live Studio Control <small>tune the machine</small></h2>
+  <div class="control-bar">
+    <div class="ctrl"><label>Accent Color</label><input type="color" id="accentPicker" value="#e85d3d"></div>
+    <div class="ctrl"><label>Particle Speed <span id="speedVal">1.0×</span></label><input type="range" id="speedSlider" min="0.2" max="3" step="0.1" value="1"></div>
+    <div class="ctrl"><label>Motion Energy <span id="energyVal">60%</span></label><input type="range" id="energySlider" min="0" max="100" value="60"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Case Studies <small>click any card for detail</small></h2>
+  <div class="cards" id="cardGrid"></div>
+</section>
+
+<section>
+  <h2>Project Scope &amp; Budget Estimator <small>live quote</small></h2>
+  <div class="estimator">
+    <div>
+      <div class="est-row">
+        <label>Screens / Touchpoints <output id="screensOut">4</output></label>
+        <input type="range" id="screensSlider" min="1" max="16" value="4">
+      </div>
+      <div class="est-row">
+        <label>Motion Tier <output id="tierOut">Standard</output></label>
+        <input type="range" id="tierSlider" min="0" max="2" value="1">
+      </div>
+      <div class="est-row">
+        <label>Weeks <output id="weeksOut">6</output></label>
+        <input type="range" id="weeksSlider" min="2" max="20" value="6">
+      </div>
+    </div>
+    <div class="quote-box">
+      <div class="amount" id="quoteAmount">$0</div>
+      <div class="note" id="quoteNote">Indicative engagement total, updated live.</div>
+    </div>
+  </div>
+</section>
+
+<footer>KINETIC ATELIER — Zürich · Berlin · remote. All motion measured, all frames accounted.</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Theme toggle ---------- */
+const themeToggle = document.getElementById("themeToggle");
+themeToggle.addEventListener("click", () => {
+  const root = document.documentElement;
+  if (root.dataset.theme === "dark") {
+    root.dataset.theme = "paper";
+    themeToggle.textContent = "Obsidian Mode";
+  } else {
+    root.dataset.theme = "dark";
+    themeToggle.textContent = "Paper Mode";
+  }
+});
+
+/* ---------- Hero particle constellation (spring physics) ---------- */
+const canvas = document.getElementById("heroCanvas");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0, particles = [];
+let mouse = { x: -9999, y: -9999 };
+let speedMul = 1.0;
+let energy = 0.6;
+let accent = "#e85d3d";
+let shockwaves = [];
+
+function buildParticles() {
+  particles = [];
+  const cols = Math.max(14, Math.floor(W / 46));
+  const rows = Math.max(8, Math.floor(H / 46));
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const hx = (i + 0.5) * (W / cols);
+      const hy = (j + 0.5) * (H / rows);
+      particles.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0 });
+    }
+  }
+}
+function resize() {
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  canvas.width = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  buildParticles();
+}
+window.addEventListener("resize", resize);
+canvas.addEventListener("mousemove", e => {
+  const r = canvas.getBoundingClientRect();
+  mouse.x = e.clientX - r.left;
+  mouse.y = e.clientY - r.top;
+});
+canvas.addEventListener("mouseleave", () => { mouse.x = -9999; mouse.y = -9999; });
+canvas.addEventListener("click", e => {
+  const r = canvas.getBoundingClientRect();
+  shockwaves.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 0, life: 1 });
+});
+
+function step(dt) {
+  const springK = 2.2 * speedMul;
+  const damp = Math.pow(0.9, dt * 60);
+  for (const p of particles) {
+    // ambient jitter driven by motion energy
+    if (energy > 0) {
+      p.vx += (Math.random() - 0.5) * energy * 24 * dt;
+      p.vy += (Math.random() - 0.5) * energy * 24 * dt;
+    }
+    // mouse hover repulsion
+    const dxm = p.x - mouse.x, dym = p.y - mouse.y;
+    const dm2 = dxm * dxm + dym * dym;
+    if (dm2 < 150 * 150 && dm2 > 0.01) {
+      const dm = Math.sqrt(dm2);
+      const force = (150 - dm) / 150 * 900 * speedMul;
+      p.vx += (dxm / dm) * force * dt;
+      p.vy += (dym / dm) * force * dt;
+    }
+    // shockwaves
+    for (const s of shockwaves) {
+      const dxs = p.x - s.x, dys = p.y - s.y;
+      const ds = Math.hypot(dxs, dys);
+      if (Math.abs(ds - s.r) < 60 && ds > 0.01) {
+        const f = s.life * 700 * speedMul;
+        p.vx += (dxs / ds) * f * dt;
+        p.vy += (dys / ds) * f * dt;
+      }
+    }
+    // spring back to home
+    p.vx += (p.hx - p.x) * springK * dt;
+    p.vy += (p.hy - p.y) * springK * dt;
+    p.vx *= damp;
+    p.vy *= damp;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+  }
+  for (const s of shockwaves) {
+    s.r += 380 * speedMul * dt;
+    s.life -= dt * 1.4;
+  }
+  shockwaves = shockwaves.filter(s => s.life > 0);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = accent + "2e";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length && j < i + 6; j++) {
+      const a = particles[i], b = particles[j];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 52) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.fillStyle = accent;
+  for (const p of particles) {
+    const r = 1.6 + Math.min(2.4, Math.hypot(p.vx, p.vy) / 90);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const s of shockwaves) {
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = Math.max(0, s.life) * 0.5;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  step(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+resize();
+requestAnimationFrame(loop);
+
+/* ---------- Studio controls ---------- */
+document.getElementById("accentPicker").addEventListener("input", e => {
+  accent = e.target.value;
+  document.documentElement.style.setProperty("--accent", accent);
+});
+document.getElementById("speedSlider").addEventListener("input", e => {
+  speedMul = parseFloat(e.target.value);
+  document.getElementById("speedVal").textContent = speedMul.toFixed(1) + "×";
+});
+document.getElementById("energySlider").addEventListener("input", e => {
+  energy = parseInt(e.target.value, 10) / 100;
+  document.getElementById("energyVal").textContent = e.target.value + "%";
+});
+
+/* ---------- Case study cards + modal ---------- */
+const CASES = [
+  { title: "Helvetia Transit Grid", desc: "A wayfinding identity where signage breathes on a 4-second spring cycle.",
+    stats: [["Frames", "120k"], ["Stations", "38"], ["Duration", "9 mo"]] },
+  { title: "Nordkraft Rebrand", desc: "Kinetic logotype system for an energy firm — one mark, nine states of charge.",
+    stats: [["States", "9"], ["Formats", "SVG/WAA"], ["Duration", "5 mo"]] },
+  { title: "Pulse Editorial", desc: "Scroll-driven typographic motion for a quarterly journal, tuned to reading cadence.",
+    stats: [["Articles", "64"], ["Easing curves", "22"], ["Duration", "7 mo"]] },
+  { title: "Meridian Product Launch", desc: "Launch film plus interactive micro-site with physics-based hover choreography.",
+    stats: [["Views", "1.4M"], ["FPS target", "60"], ["Duration", "4 mo"]] }
+];
+const grid = document.getElementById("cardGrid");
+CASES.forEach((c, idx) => {
+  const card = document.createElement("div");
+  card.className = "case-card";
+  card.innerHTML = "<h3></h3><p></p><span class=\"tag\">Open case ↗</span>";
+  card.querySelector("h3").textContent = c.title;
+  card.querySelector("p").textContent = c.desc;
+  card.addEventListener("mousemove", e => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = "perspective(700px) rotateY(" + (px * 8).toFixed(2) + "deg) rotateX(" + (-py * 8).toFixed(2) + "deg) translateY(-3px)";
+  });
+  card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+  card.addEventListener("click", () => openModal(c));
+  grid.appendChild(card);
+});
+
+const overlay = document.getElementById("modalOverlay");
+const modalBox = document.getElementById("modalBox");
+function openModal(c) {
+  let html = "<h3>" + c.title + "</h3><p>" + c.desc + "</p><div class=\"stats\">";
+  for (const s of c.stats) html += "<div class=\"stat\"><b>" + s[1] + "</b>" + s[0] + "</div>";
+  html += "</div><button id=\"closeModal\">Close</button>";
+  modalBox.innerHTML = html;
+  overlay.classList.add("open");
+  document.getElementById("closeModal").addEventListener("click", closeModal);
+}
+function closeModal() { overlay.classList.remove("open"); }
+overlay.addEventListener("click", e => { if (e.target === overlay) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+/* ---------- Budget estimator ---------- */
+const TIERS = ["Signature", "Standard", "Cinematic"];
+const TIER_MULT = [1.0, 1.6, 2.4];
+function updateQuote() {
+  const screens = parseInt(document.getElementById("screensSlider").value, 10);
+  const tierIdx = parseInt(document.getElementById("tierSlider").value, 10);
+  const weeks = parseInt(document.getElementById("weeksSlider").value, 10);
+  document.getElementById("screensOut").textContent = screens;
+  document.getElementById("tierOut").textContent = TIERS[tierIdx];
+  document.getElementById("weeksOut").textContent = weeks;
+  const weekly = screens * 1900 * TIER_MULT[tierIdx];
+  const quote = Math.round(weekly * weeks / 500) * 500;
+  document.getElementById("quoteAmount").textContent = "$" + quote.toLocaleString("en-US");
+  document.getElementById("quoteNote").textContent =
+    screens + " touchpoints · " + TIERS[tierIdx] + " motion tier · " + weeks + " weeks";
+}
+["screensSlider", "tierSlider", "weeksSlider"].forEach(id =>
+  document.getElementById(id).addEventListener("input", updateQuote));
+updateQuote();
+</script>
+</body>
+</html>

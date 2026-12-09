@@ -12,7 +12,7 @@
         "qwen4-35b-a3b": {
           "name": "Qwen4-35B-A3B (Local)",
           "limit": {
-            "context": 65536,
+            "context": 131072,
             "output": 16384
           }
         }
