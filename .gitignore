@@ -8,10 +8,13 @@ models/
 # Build & local toolchain artifacts
 engine/llama.cpp/
 engine/ik_llama.cpp/
+engine/avalon/
+engine/strata/
 engine/build/
 .cuda-toolkit/
 .venv/
 .venv-hf/
+.venv-strata/
 __pycache__/
 *.pyc
 *.o

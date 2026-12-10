@@ -1,0 +1,77 @@
+diff --git a/ggml/src/ggml-cuda/getrows.cu b/ggml/src/ggml-cuda/getrows.cu
+index 8c6c866..95332e9 100644
+--- a/ggml/src/ggml-cuda/getrows.cu
++++ b/ggml/src/ggml-cuda/getrows.cu
+@@ -99,6 +99,15 @@ bool ggml_cuda_get_rows_mean(ggml_backend_cuda_context & ctx, const ggml_tensor
+         case GGML_TYPE_Q4_0:
+             get_rows_mean_cuda<QK4_0, QR4_0, dequantize_q4_0>(src0->data, ids, dst, ne00, src0->nb[1], n_out, n_group, scale, bias, stream);
+             return true;
++        case GGML_TYPE_Q4_1:
++            get_rows_mean_cuda<QK4_1, QR4_1, dequantize_q4_1>(src0->data, ids, dst, ne00, src0->nb[1], n_out, n_group, scale, bias, stream);
++            return true;
++        case GGML_TYPE_Q5_0:
++            get_rows_mean_cuda<QK5_0, QR5_0, dequantize_q5_0>(src0->data, ids, dst, ne00, src0->nb[1], n_out, n_group, scale, bias, stream);
++            return true;
++        case GGML_TYPE_Q5_1:
++            get_rows_mean_cuda<QK5_1, QR5_1, dequantize_q5_1>(src0->data, ids, dst, ne00, src0->nb[1], n_out, n_group, scale, bias, stream);
++            return true;
+         case GGML_TYPE_Q8_0:
+             get_rows_mean_cuda<QK8_0, QR8_0, dequantize_q8_0>(src0->data, ids, dst, ne00, src0->nb[1], n_out, n_group, scale, bias, stream);
+             return true;
+diff --git a/src/llama-memory-hybrid-idx.cpp b/src/llama-memory-hybrid-idx.cpp
+index 623864d..dd4da37 100644
+--- a/src/llama-memory-hybrid-idx.cpp
++++ b/src/llama-memory-hybrid-idx.cpp
+@@ -2,6 +2,8 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
++#include <cstring>
+ #include <type_traits>
+ 
+ #include "llama-impl.h"
+@@ -65,10 +67,19 @@ llama_memory_hybrid_idx::llama_memory_hybrid_idx(
+         hparams_idx.n_embd_head_k_mla_impl = model.hparams.indexer_head_size;
+         hparams_idx.n_embd_head_v_mla_impl = model.hparams.indexer_head_size;
+ 
+-        LLAMA_LOG_INFO("%s: creating indexer KV cache, size = %u cells\n", __func__, kv_size);
++        ggml_type idx_type_k = type_k;
++        if (const char * env_idx = getenv("GGML_CUDA_IDX_K_TYPE"); env_idx && env_idx[0]) {
++            if      (strcmp(env_idx, "q4_0")   == 0) { idx_type_k = GGML_TYPE_Q4_0; }
++            else if (strcmp(env_idx, "q4_1")   == 0) { idx_type_k = GGML_TYPE_Q4_1; }
++            else if (strcmp(env_idx, "q5_0")   == 0) { idx_type_k = GGML_TYPE_Q5_0; }
++            else if (strcmp(env_idx, "q5_1")   == 0) { idx_type_k = GGML_TYPE_Q5_1; }
++            else if (strcmp(env_idx, "iq4_nl") == 0) { idx_type_k = GGML_TYPE_IQ4_NL; }
++            else if (strcmp(env_idx, "q8_0")   == 0) { idx_type_k = GGML_TYPE_Q8_0; }
++        }
++        LLAMA_LOG_INFO("%s: creating indexer KV cache, size = %u cells, type = %s\n", __func__, kv_size, ggml_type_name(idx_type_k));
+ 
+         return new llama_kv_cache(
+-            model, hparams_idx, type_k, type_v, v_trans, offload, unified,
++            model, hparams_idx, idx_type_k, type_v, v_trans, offload, unified,
+             kv_size, n_seq_max, n_pad, n_swa, swa_type,
+             nullptr, filter_idx, nullptr, nullptr, "idx_");
+     }()) {
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 54eb2d5..891e075 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2945,6 +2945,8 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                             /* filter_recr       */ std::move(filter_recr));
+                     } else if (needs_mem_idx) {
+                         // sparse attention over a per-token indexer cache, in its own memory type
++                        const bool draft_kv_host = params.ctx_type == LLAMA_CONTEXT_TYPE_MTP &&
++                            getenv("GGML_CUDA_DRAFT_KV_HOST") && atoi(getenv("GGML_CUDA_DRAFT_KV_HOST")) != 0;
+                         res = new llama_memory_hybrid_idx(
+                             /* model             */ *this,
+                             /* attn_type_k       */ params.type_k,
+@@ -2959,7 +2961,7 @@ llama_memory_i * llama_model::create_memory(const llama_memory_params & params,
+                             /* recurrent_kv_size */ std::max((uint32_t) 1, cparams.n_seq_max),
+                             /* n_seq_max         */ cparams.n_seq_max,
+                             /* n_rs_seq          */ cparams.n_rs_seq,
+-                            /* offload           */ cparams.offload_kqv,
++                            /* offload           */ draft_kv_host ? false : cparams.offload_kqv,
+                             /* unified           */ cparams.kv_unified,
+                             /* filter_attn       */ std::move(filter_attn),
+                             /* filter_recr       */ std::move(filter_recr),

@@ -1,0 +1,80 @@
+diff --git a/ggml/src/ggml-cuda/moe-cache.cu b/ggml/src/ggml-cuda/moe-cache.cu
+index 21ab738..0c86222 100644
+--- a/ggml/src/ggml-cuda/moe-cache.cu
++++ b/ggml/src/ggml-cuda/moe-cache.cu
+@@ -3743,6 +3743,20 @@ static void moe_cache_arena_create(moe_cache_device & device) {
+             n_of[k] -= (uint64_t) std::ceil(cut * (double) (n_of[k] - floor_of[k]));
+         }
+     }
++    // Mixed-quant models (e.g. GSQ-RCO-IQ2_S with 18 expert shapes) can have sum(floor_of) > want:
++    // scale proportionally so GGML_CUDA_MOE_ARENA_MB / host RAM margin is strictly respected on 16 GB machines.
++    {
++        size_t after = 0;
++        for (size_t k = 0; k < subs.size(); k++) {
++            after += (size_t) n_of[k] * subs[k].slot;
++        }
++        if (after > want && after > 0) {
++            const double scale = (double) want / (double) after;
++            for (size_t k = 0; k < subs.size(); k++) {
++                n_of[k] = std::max<uint64_t>(8, (uint64_t) std::floor((double) n_of[k] * scale));
++            }
++        }
++    }
+     size_t bytes = 0;
+     for (size_t k = 0; k < subs.size(); k++) {
+         sub & x = subs[k];
+@@ -6594,6 +6608,7 @@ static void moe_cache_preload(const moe_cache_session & session, moe_cache_devic
+     // misses 13.08 % (0), 13.24 (100), 13.09 (150), 13.02 (200), 12.94 (250), 13.05 (300); the step the same within the
+     // series' spread (23.02 - 23.10 ms), as with 70, 140, 280 and the whole zone (454) in two other series
+     static const int preload_free = getenv("GGML_CUDA_MOE_CACHE_PRELOAD_FREE") ? atoi(getenv("GGML_CUDA_MOE_CACHE_PRELOAD_FREE")) : 240;
++    static const bool preload_kv  = getenv("GGML_CUDA_MOE_CACHE_PRELOAD_KV") && atoi(getenv("GGML_CUDA_MOE_CACHE_PRELOAD_KV")) != 0;
+     std::vector<int> pool_left(device.pools.size(), INT_MAX);
+     if (preload_free > 0) {
+         int64_t total = 0;
+@@ -6609,7 +6624,7 @@ static void moe_cache_preload(const moe_cache_session & session, moe_cache_devic
+                     kv_row = kv_row || (c >= kv.first && c < kv.first + kv.count);
+                 }
+                 const bool zone = c >= pool.zone_begin && c < pool.zone_end;
+-                usable += !kv_row && (!zone || moe_cache_preload_zones());
++                usable += (!kv_row || preload_kv) && (!zone || moe_cache_preload_zones());
+             }
+             const int reserve = (int) ((int64_t) preload_free * pool.n_slots / std::max<int64_t>(total, 1));
+             pool_left[p] = std::max(0, usable - reserve);
+@@ -6637,12 +6652,11 @@ static void moe_cache_preload(const moe_cache_session & session, moe_cache_devic
+         if (pool_left[(size_t) pool_index] <= 0) {
+             continue;   // PRELOAD_FREE: the rest of this pool stays free
+         }
+-        // first the entries no loan takes (the hottest experts there), then the prefetch zone: a short prompt's
+-        // answers (no prefetch, nothing lent) find a full cache, the first long prompt lends the zone (its experts,
+-        // the ranking's least demanded, moved or evicted, then restored as any lent entry); never the KV's rows, which
+-        // a long context takes back
+-        int s = -1, zone_slot = -1;
+-        size_t zone_f = 0;
++        // first the entries no loan takes (the hottest experts there), then the prefetch zone, and when
++        // GGML_CUDA_MOE_CACHE_PRELOAD_KV=1 (critical on 4 GB GPUs where 75-85% of slots are KV-lent),
++        // also the KV-lent tail slots (cleanly evacuated by moe_cache_kv_set_end when context grows).
++        int s = -1, zone_slot = -1, kv_slot = -1;
++        size_t zone_f = 0, kv_f = 0;
+         for (size_t f = pool.free_slots.size(); f-- > 0;) {
+             const int c = pool.free_slots[f];
+             const bool zone = c >= pool.zone_begin && c < pool.zone_end;
+@@ -6659,11 +6673,19 @@ static void moe_cache_preload(const moe_cache_session & session, moe_cache_devic
+                 zone_slot = c;
+                 zone_f = f;
+             }
++            if (preload_kv && kv_row && kv_slot < 0) {
++                kv_slot = c;
++                kv_f = f;
++            }
+         }
+         if (s < 0 && zone_slot >= 0 && moe_cache_preload_zones()) {
+             s = zone_slot;
+             pool.free_slots.erase(pool.free_slots.begin() + zone_f);
+         }
++        if (s < 0 && kv_slot >= 0 && preload_kv) {
++            s = kv_slot;
++            pool.free_slots.erase(pool.free_slots.begin() + kv_f);
++        }
+         if (s < 0) {
+             continue;
+         }

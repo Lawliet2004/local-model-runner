@@ -1,0 +1,25 @@
+diff --git a/ggml/src/ggml-cuda/moe-cache.cu b/ggml/src/ggml-cuda/moe-cache.cu
+index 21ab738..f56b19d 100644
+--- a/ggml/src/ggml-cuda/moe-cache.cu
++++ b/ggml/src/ggml-cuda/moe-cache.cu
+@@ -3743,6 +3743,20 @@ static void moe_cache_arena_create(moe_cache_device & device) {
+             n_of[k] -= (uint64_t) std::ceil(cut * (double) (n_of[k] - floor_of[k]));
+         }
+     }
++    // Mixed-quant models (e.g. GSQ-RCO-IQ2_S with 18 expert shapes) can have sum(floor_of) > want:
++    // scale proportionally so GGML_CUDA_MOE_ARENA_MB / host RAM margin is strictly respected on 16 GB machines.
++    {
++        size_t after = 0;
++        for (size_t k = 0; k < subs.size(); k++) {
++            after += (size_t) n_of[k] * subs[k].slot;
++        }
++        if (after > want && after > 0) {
++            const double scale = (double) want / (double) after;
++            for (size_t k = 0; k < subs.size(); k++) {
++                n_of[k] = std::max<uint64_t>(8, (uint64_t) std::floor((double) n_of[k] * scale));
++            }
++        }
++    }
+     size_t bytes = 0;
+     for (size_t k = 0; k < subs.size(); k++) {
+         sub & x = subs[k];

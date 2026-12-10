@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>BOREALIS OBSERVATORY &mdash; 3D Alpine Planetarium &amp; Real-Time Volumetric GLSL Aurora Borealis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#02040c}
+body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#eaf2ff}
+canvas{display:block;width:100vw;height:100vh;cursor:grab}
+canvas.dragging{cursor:grabbing}
+
+.title{position:fixed;top:18px;left:22px;z-index:20;pointer-events:none;user-select:none}
+.title h1{font-size:15px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;
+  color:#f2f7ff;text-shadow:0 0 18px rgba(120,220,190,.35)}
+.title p{margin-top:5px;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(190,210,235,.55)}
+
+.hud{position:fixed;right:16px;bottom:16px;z-index:20;width:270px;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(150deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(2,6,18,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.hud-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hud-head span{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#cfe3ff}
+#toggleHud{background:none;border:1px solid rgba(255,255,255,.2);color:#cfe3ff;width:22px;height:22px;
+  border-radius:7px;cursor:pointer;font-size:11px;line-height:1}
+#toggleHud:hover{background:rgba(255,255,255,.12)}
+.hud-body{overflow:hidden;transition:max-height .35s ease;max-height:600px}
+.hud.collapsed .hud-body{max-height:0}
+
+.lab{display:block;margin-top:11px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(180,200,225,.6)}
+.lab b{color:#9fe8c8;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+  background:rgba(255,255,255,.2);outline:none;margin-top:7px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border-radius:50%;
+  background:linear-gradient(140deg,#a4f4cf,#3fbf9a);border:0;cursor:pointer;box-shadow:0 1px 6px rgba(80,220,170,.5)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#7fe0b4;border:0;cursor:pointer}
+
+.presets{display:flex;gap:5px;margin-top:8px}
+.presets button{flex:1;padding:6px 0;border:1px solid rgba(255,255,255,.16);border-radius:8px;cursor:pointer;
+  background:rgba(255,255,255,.05);color:rgba(220,235,255,.65);font:inherit;font-size:8.5px;letter-spacing:.05em;
+  text-transform:uppercase;transition:background .2s,color .2s,border-color .2s}
+.presets button:hover{color:#fff;background:rgba(255,255,255,.12)}
+.presets button.on{background:linear-gradient(140deg,rgba(90,220,170,.8),rgba(60,150,200,.6));
+  color:#06241a;border-color:rgba(140,240,200,.6);box-shadow:0 2px 10px rgba(90,220,170,.3)}
+
+.btnrow{display:flex;gap:6px;margin-top:13px}
+.btn{flex:1;padding:8px 0;border:1px solid rgba(255,255,255,.18);border-radius:9px;cursor:pointer;
+  background:rgba(255,255,255,.06);color:#eaf2ff;font:inherit;font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4)}
+.btn.on{background:linear-gradient(140deg,rgba(255,190,110,.85),rgba(230,140,70,.7));color:#2a1608;border-color:rgba(255,200,140,.6)}
+
+.meta{display:flex;justify-content:space-between;margin-top:12px;font-size:8.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(170,195,220,.5)}
+.hint{position:fixed;left:22px;bottom:16px;z-index:10;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(160,185,210,.4);pointer-events:none;user-select:none}
+#errbox{position:fixed;top:0;left:0;right:0;background:#5a1622;color:#ffdfe4;font-size:12px;padding:8px 14px;
+  display:none;z-index:50;font-family:monospace;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="errbox"></div>
+
+<div class="title">
+  <h1>Borealis Observatory</h1>
+  <p>69.65&deg; N &middot; Troms&oslash; Fjord &middot; WebGL GLSL</p>
+</div>
+
+<div class="hud" id="hud">
+  <div class="hud-head">
+    <span>Control Deck</span>
+    <button id="toggleHud" title="Collapse / expand">&#9650;</button>
+  </div>
+  <div class="hud-body">
+    <label class="lab">Kp-Index Solar Storm &nbsp;<b id="kpVal">5.5</b></label>
+    <input type="range" id="kp" min="1" max="9" step="0.1" value="5.5"/>
+
+    <label class="lab">Palette Preset</label>
+    <div class="presets" id="presets">
+      <button data-pal="emerald" class="on">Nordic Emerald</button>
+      <button data-pal="violet">G5 Violet Storm</button>
+      <button data-pal="crimson">Crimson Corona</button>
+      <button data-pal="cyan">Arctic Cyan</button>
+    </div>
+
+    <label class="lab">Curtain Speed &nbsp;<b id="csVal">1.00</b></label>
+    <input type="range" id="cspeed" min="0" max="3" step="0.05" value="1"/>
+
+    <label class="lab">Lake Ripple &nbsp;<b id="lrVal">1.00</b></label>
+    <input type="range" id="ripple" min="0" max="3" step="0.05" value="1"/>
+
+    <label class="lab">Exposure &nbsp;<b id="exVal">1.15</b></label>
+    <input type="range" id="expo" min="0.3" max="2.5" step="0.05" value="1.15"/>
+
+    <div class="btnrow">
+      <button class="btn on" id="obsBtn">Observatory Light</button>
+      <button class="btn" id="padBtn">Ambient Arctic Pad</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="resetBtn">Reset View</button>
+    </div>
+    <div class="meta"><span id="fps">-- fps</span><span id="camReadout">az 0&deg; / pitch 0&deg;</span></div>
+  </div>
+</div>
+
+<div class="hint">drag to orbit &middot; wheel zoom fov &middot; double-click reset</div>
+
+<script>
+(function(){
+'use strict';
+
+var errbox=document.getElementById('errbox');
+function fail(msg){errbox.style.display='block';errbox.textContent='Error: '+msg;}
+
+var canvas=document.getElementById('gl');
+var gl=canvas.getContext('webgl',{antialias:false,preserveDrawingBuffer:false,alpha:false});
+if(!gl){fail('WebGL context unavailable.');return;}
+
+var VERT=[
+'attribute vec2 aPos;',
+'void main(){gl_Position=vec4(aPos,0.0,1.0);}'
+].join('\n');
+
+var FRAG=[
+'#version 100',
+'precision highp float;',
+'',
+'uniform vec2 uRes;',
+'uniform float uTime;',
+'uniform float uKp;',
+'uniform float uSpeed;',
+'uniform float uRipple;',
+'uniform float uExposure;',
+'uniform float uObsLight;',
+'uniform vec3 uColA;',
+'uniform vec3 uColB;',
+'uniform vec3 uColC;',
+'uniform vec3 uCamPos;',
+'uniform vec3 uCamTarget;',
+'uniform float uFov;',
+'',
+'float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+'float hash31(float n){return fract(sin(n)*43758.5453);}',
+'vec3 hash31v(vec3 p){',
+'  return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),',
+'                        dot(p,vec3(269.5,183.3,246.1)),',
+'                        dot(p,vec3(113.5,271.9,124.6))))*43758.5453);',
+'}',
+'float vnoise(vec2 p){',
+'  vec2 i=floor(p),f=fract(p);',
+'  f=f*f*(3.0-2.0*f);',
+'  float a=hash21(i),b=hash21(i+vec2(1.0,0.0)),c=hash21(i+vec2(0.0,1.0)),d=hash21(i+vec2(1.0,1.0));',
+'  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);',
+'}',
+'float fbm(vec2 p){',
+'  float v=0.0,a=0.5;',
+'  for(int i=0;i<5;i++){v+=a*vnoise(p);p=p*2.02+vec2(17.3,9.1);a*=0.5;}',
+'  return v;',
+'}',
+'float ridgedFbm(vec2 p){',
+'  float v=0.0,a=0.5;',
+'  for(int i=0;i<4;i++){v+=a*(1.0-abs(vnoise(p)*2.0-1.0));p=p*2.11+vec2(4.7,9.3);a*=0.5;}',
+'  return v;',
+'}',
+'',
+'/* ---------------- sky: stars, milky way, crescent moon, shooting stars -- */',
+'vec3 skyColor(vec3 rd,float t){',
+'  vec3 col=vec3(0.010,0.014,0.028);',
+'  col+=vec3(0.008,0.018,0.032)*smoothstep(0.4,-0.05,rd.y);',
+'  for(int s=0;s<3;s++){',
+'    float sc=70.0+float(s)*130.0;',
+'    vec3 p=rd*sc;',
+'    vec3 id=floor(p);',
+'    vec3 o=hash31v(id);',
+'    if(o.x>0.86){',
+'      vec3 fr=fract(p)-0.5-(o-0.5)*0.55;',
+'      float d=length(fr);',
+'      float tw=0.55+0.45*sin(t*(1.5+o.y*5.0)+o.z*60.0);',
+'      float mag=(1.0-smoothstep(0.0,0.14,d))*tw*(0.35+0.65*o.y);',
+'      col+=vec3(0.80,0.88,1.0)*mag;',
+'    }',
+'  }',
+'  vec3 mwAxis=normalize(vec3(0.42,0.80,-0.43));',
+'  float bd=dot(rd,mwAxis);',
+'  float band=exp(-bd*bd*12.0);',
+'  float cl=fbm(rd.xz*7.0+rd.y*4.0)*0.6+fbm(rd.xy*13.0)*0.4;',
+'  col+=vec3(0.09,0.10,0.15)*band*(0.30+cl*0.9);',
+'  vec3 md=normalize(vec3(-0.55,0.40,0.73));',
+'  float mdot=dot(rd,md);',
+'  col+=vec3(0.30,0.38,0.55)*exp(-(1.0-mdot)*20.0)*0.55;',
+'  float disc=smoothstep(0.99930,0.99975,mdot);',
+'  vec3 shadeDir=normalize(md+vec3(0.022,0.014,0.004));',
+'  float shade=smoothstep(0.99890,0.99960,dot(rd,shadeDir));',
+'  col+=vec3(0.90,0.94,1.05)*disc*(1.0-shade*0.90)*1.5;',
+'  float cyc=floor(t*0.40);',
+'  for(int k=0;k<3;k++){',
+'    float hh=hash31(cyc*17.31+float(k)*73.7);',
+'    if(hh>0.60){',
+'      float ph=fract(t*0.40+hh*9.0);',
+'      float life=smoothstep(0.0,0.06,ph)*(1.0-smoothstep(0.06,0.22,ph));',
+'      vec3 dir=normalize(vec3(hash31(hh*97.0)-0.5,abs(hash31(hh*61.0))*0.7+0.2,hash31(hh*29.0)-0.5));',
+'      float head=0.85-ph*1.9;',
+'      float along=dot(rd,dir);',
+'      float streak=exp(-pow((along-head)*10.0,2.0)*2.5);',
+'      col+=vec3(0.65,0.80,1.0)*streak*life*0.9;',
+'    }',
+'  }',
+'  return col;',
+'}',
+'',
+'/* ---------------- volumetric aurora curtains ---------------------------- */',
+'vec3 auroraSample(vec3 p,float t){',
+'  float kp=uKp;',
+'  float inten=(kp-1.0)/8.0;',
+'  float turb=0.45+inten*1.30;',
+'  float tt=t*uSpeed;',
+'  float lo=44.0;',
+'  float hi=160.0+inten*70.0;',
+'  float hrel=clamp((p.y-lo)/(hi-lo),0.0,1.0);',
+'  if(hrel<=0.0||hrel>=1.0)return vec3(0.0);',
+'  float altFade=smoothstep(0.0,0.10,hrel)*(1.0-smoothstep(0.55,1.0,hrel));',
+'  vec2 w1=vec2(fbm(p.xz*0.010+vec2(tt*0.35,tt*0.12)),fbm(p.xz*0.013+vec2(-tt*0.22,tt*0.30)));',
+'  vec2 q=p.xz+(w1-0.5)*turb*30.0;',
+'  float c1=ridgedFbm(q*0.028+vec2(tt*0.55,0.0));',
+'  float c2=ridgedFbm(q*0.050+vec2(-tt*0.42,tt*0.20)+7.3);',
+'  float c3=fbm(q*0.082+vec2(tt*0.80,-tt*0.33)+19.1);',
+'  float curtain=max(c1*c2,c2*0.45+c3*0.35);',
+'  curtain=pow(clamp(curtain,0.0,1.0),2.7-inten*0.6);',
+'  float rays=0.5+0.5*sin(p.x*0.33+w1.x*15.0+tt*1.2)*sin(p.z*0.29-w1.y*11.0-tt*0.9);',
+'  float dens=curtain*altFade*rays*(0.35+inten*1.1);',
+'  if(dens<0.004)return vec3(0.0);',
+'  vec3 col=mix(uColA,uColB,smoothstep(0.06,0.42,hrel));',
+'  float crim=smoothstep(0.45,0.95,hrel)*(0.20+inten*0.95);',
+'  col=mix(col,uColC,crim);',
+'  return col*dens;',
+'}',
+'',
+'bool auroraSlab(vec3 ro,vec3 rd,float tMax,out float t0,out float t1){',
+'  float LO=40.0,HI=240.0;',
+'  if(abs(rd.y)<0.0005){',
+'    if(ro.y>LO&&ro.y<HI&&tMax>0.0){t0=0.0;t1=min(tMax,700.0);return true;}',
+'    return false;',
+'  }',
+'  float ta=(LO-ro.y)/rd.y,tb=(HI-ro.y)/rd.y;',
+'  float tn=max(min(ta,tb),0.0);',
+'  float tf=min(max(ta,tb),tMax);',
+'  if(tf<=tn)return false;',
+'  t0=tn;t1=tf;',
+'  return true;',
+'}',
+'',
+'vec3 auroraMarch(vec3 ro,vec3 rd,float tMax,float t){',
+'  float t0,t1;',
+'  if(!auroraSlab(ro,rd,tMax,t0,t1))return vec3(0.0);',
+'  t1=min(t1,t0+420.0);',
+'  const int STEPS=28;',
+'  float dt=(t1-t0)/float(STEPS);',
+'  float jit=hash21(rd.xz*41.7+t)*dt;',
+'  vec3 acc=vec3(0.0);',
+'  float trans=1.0;',
+'  for(int i=0;i<STEPS;i++){',
+'    vec3 p=ro+rd*(t0+dt*(float(i)+0.5)+jit-0.5*dt);',
+'    vec3 s=auroraSample(p,t);',
+'    float d=dot(s,vec3(0.333))*dt*0.008;',
+'    acc+=s*dt*0.0065*trans;',
+'    trans*=exp(-d);',
+'  }',
+'  return acc;',
+'}',
+'/* ---------------- terrain: alpine fjord ring, ridge, pines -------------- */',
+'float terrainFast(vec2 p){',
+'  float d=length(p);',
+'  float ring=smoothstep(190.0,430.0,d);',
+'  float peaks=ridgedFbm(p*0.0050)*1.0;',
+'  float mid=ridgedFbm(p*0.017+3.1)*0.55;',
+'  float h=ring*(58.0+peaks*215.0)+mid*26.0*smoothstep(180.0,300.0,d);',
+'  vec2 rp=p-vec2(78.0,55.0);',
+'  float rr=length(rp);',
+'  float ridgeH=32.0*exp(-rr*rr/1500.0)*(0.72+0.55*ridgedFbm(p*0.055));',
+'  return max(h,ridgeH)-2.0;',
+'}',
+'float snowAmount(vec3 p,vec3 n){',
+'  float s=smoothstep(70.0,150.0,p.y)*smoothstep(0.25,0.75,n.y);',
+'  s+=smoothstep(0.55,0.95,n.y)*0.35;',
+'  return clamp(s*(0.65+0.35*fbm(p.xz*0.05)),0.0,1.0);',
+'}',
+'float pineBand(vec2 p){',
+'  float shore=smoothstep(430.0,210.0,length(p));',
+'  float jag=ridgedFbm(p*0.10+vec2(5.2,1.7));',
+'  float grove=smoothstep(0.42,0.85,jag);',
+'  return clamp(shore*grove,0.0,1.0);',
+'}',
+'vec3 terrainShade(vec3 p,vec3 rd,float t){',
+'  vec2 q=p.xz;',
+'  float e=2.0;',
+'  float hx=terrainFast(q+vec2(e,0.0))-terrainFast(q-vec2(e,0.0));',
+'  float hz=terrainFast(q+vec2(0.0,e))-terrainFast(q-vec2(0.0,e));',
+'  vec3 n=normalize(vec3(-hx,2.0*e,-hz));',
+'  float snow=snowAmount(p,n);',
+'  vec3 rock=mix(vec3(0.030,0.036,0.050),vec3(0.055,0.062,0.080),fbm(q*0.09));',
+'  vec3 alb=mix(rock,vec3(0.72,0.80,0.95),snow);',
+'  float pine=pineBand(q)*smoothstep(14.0,2.0,p.y)*(1.0-snow*0.5);',
+'  alb=mix(alb,vec3(0.012,0.028,0.022),pine*0.9);',
+'  vec3 moonDir=normalize(vec3(-0.55,0.40,0.73));',
+'  float dif=max(dot(n,moonDir),0.0);',
+'  vec3 lit=alb*(0.05+0.30*dif);',
+'  float rim=pow(1.0-max(dot(n,-rd),0.0),3.0);',
+'  lit+=alb*uColA*rim*0.55;',
+'  lit+=uColB*0.10*max(n.y,0.0)*(0.35+0.65*sin(t*0.35+p.x*0.01));',
+'  return lit;',
+'}',
+
+'/* ---------------- observatory dome + searchlight ------------------------ */',
+'vec3 obsCenter(){return vec3(78.0,terrainFast(vec2(78.0,55.0))+3.0,55.0);}',
+'float sphereHit(vec3 ro,vec3 rd,vec3 c,float r,out float t){',
+'  vec3 oc=ro-c;',
+'  float b=dot(oc,rd);',
+'  float disc=b*b-dot(oc,oc)+r*r;',
+'  if(disc<0.0)return -1.0;',
+'  float s=sqrt(disc);',
+'  float t1=-b-s,t2=-b+s;',
+'  t=(t1>0.0)?t1:t2;',
+'  return (t>0.0)?t:-1.0;',
+'}',
+'vec3 observatoryShade(vec3 p,vec3 n,vec3 rd,float t){',
+'  vec3 c=obsCenter();',
+'  float drumR=9.0,domeR=8.4;',
+'  if(p.y>c.y+0.6){',
+'    vec3 rel=p-c;',
+'    float slit=abs(rel.x)<1.1&&rel.z>0.0?',
+'      1.0:smoothstep(0.9,0.25,abs(dot(normalize(rel),normalize(vec3(0.0,0.35,1.0)))));',
+'    float flick=0.75+0.25*sin(t*2.1)*sin(t*0.7);',
+'    vec3 glass=mix(vec3(0.10,0.13,0.18),vec3(0.16,0.19,0.24),max(n.y,0.0));',
+'    vec3 col=glass*(0.10+0.35*max(dot(n,normalize(vec3(-0.55,0.40,0.73))),0.0));',
+'    col+=vec3(1.00,0.72,0.34)*slit*flick*uObsLight*1.35;',
+'    return col;',
+'  }',
+'  vec3 baseCol=vec3(0.075,0.080,0.095)*(0.35+0.55*max(dot(n,normalize(vec3(-0.55,0.40,0.73))),0.0));',
+'  float winBand=smoothstep(c.y-6.5,c.y-5.0,p.y)*(1.0-smoothstep(c.y-2.0,c.y-1.0,p.y));',
+'  float lit=winBand*(0.55+0.45*sin(t*1.3+p.x*0.4));',
+'  baseCol+=vec3(1.00,0.68,0.30)*lit*uObsLight*0.85;',
+'  return baseCol;',
+'}',
+'float domeROff(){return 11.5;}',
+'vec3 searchlightBeam(vec3 ro,vec3 rd,float tMax,float t){',
+'  if(uObsLight<=0.0)return vec3(0.0);',
+'  vec3 src=obsCenter()+vec3(0.0,domeROff(),0.0);',
+'  float yaw=t*0.16;',
+'  vec3 axis=normalize(vec3(sin(yaw),0.42,-cos(yaw)));',
+'  vec3 acc=vec3(0.0);',
+'  const int STEPS=24;',
+'  for(int i=0;i<STEPS;i++){',
+'    float f=(float(i)+0.5)/float(STEPS);',
+'    vec3 p=ro+rd*(tMax*f);',
+'    vec3 rel=p-src;',
+'    float along=dot(rel,axis);',
+'    if(along<0.0||along>900.0)continue;',
+'    float radial=length(rel-axis*along);',
+'    float cone=along*0.055+3.0;',
+'    float beam=exp(-radial*radial/(cone*cone))*exp(-along/700.0);',
+'    float dust=0.75+0.25*vnoise(p.xz*0.05+vec2(t*0.4,t*0.2));',
+'    acc+=vec3(1.00,0.80,0.52)*beam*dust*tMax/float(STEPS)*0.022*uObsLight;',
+'  }',
+'  return acc;',
+'}',
+
+'/* ---------------- glacial fjord water ------------------------------------ */',
+'vec3 waterNormal(vec2 q,float t){',
+'  float amp=uRipple;',
+'  float w1=sin(q.x*0.16+t*0.9)+sin(q.y*0.13-t*0.7);',
+'  float w2=vnoise(q*0.35+vec2(t*0.22,-t*0.17))-0.5;',
+'  float w3=vnoise(q*0.9+vec2(-t*0.35,t*0.28))-0.5;',
+'  float dx=0.16*cos(q.x*0.16+t*0.9)*amp+(w2+w3)*0.9*amp;',
+'  float dz=0.13*cos(q.y*0.13-t*0.7)*amp+(w2-w3)*0.9*amp;',
+'  return normalize(vec3(-dx*0.06,1.0,-dz*0.06));',
+'}',
+
+'float marchTerrain(vec3 ro,vec3 rd,float tMax){',
+'  float prevT=2.0, t=2.0;',
+'  const int STEPS=64;',
+'  for(int i=0;i<STEPS;i++){',
+'    vec3 p=ro+rd*t;',
+'    float h=terrainFast(p.xz);',
+'    if(p.y<=h){',
+'      float lo=prevT, hi=t;',
+'      for(int j=0;j<5;j++){',
+'        float mid=0.5*(lo+hi);',
+'        vec3 mp=ro+rd*mid;',
+'        if(mp.y<=terrainFast(mp.xz))hi=mid; else lo=mid;',
+'      }',
+'      return 0.5*(lo+hi);',
+'    }',
+'    prevT=t;',
+'    t+=max(3.0,(p.y-h)*0.42+t*0.025);',
+'    if(t>tMax)break;',
+'  }',
+'  return tMax;',
+'}',
+'/* ---------------- full scene trace (no recursion) ------------------------ */',
+'vec3 traceScene(vec3 ro,vec3 rd,float tMax,float t){',
+'  vec3 col=skyColor(rd,t);',
+'  float bt0=0.0,bt1=0.0;',
+'  bool slab=auroraSlab(ro,rd,tMax,bt0,bt1);',
+'  if(slab)col+=auroraMarch(ro,rd,min(tMax,bt1>0.0?bt1:tMax),t);',
+'  float tt=-1.0;',
+'  float ot=sphereHit(ro,rd,obsCenter(),domeROff()+1.5,tt);',
+'  float terrT=marchTerrain(ro,rd,tMax);',
+'  if(ot>0.0&&ot<terrT){',
+'    vec3 p=ro+rd*ot;',
+'    vec3 n=normalize(p-obsCenter());',
+'    col=observatoryShade(p,n,rd,t);',
+'  }else if(terrT<tMax){',
+'    vec3 p=ro+rd*terrT;',
+'    col=terrainShade(p,rd,t);',
+'  }',
+'  col+=searchlightBeam(ro,rd,min(tMax,900.0),t);',
+'  return col;',
+'}',
+
+'vec3 lakeColor(vec3 ro,vec3 rd,float tMax,float t){',
+'  vec3 hit=ro+rd*tMax;',
+'  vec3 n=waterNormal(hit.xz,t);',
+'  vec3 rr=reflect(rd,n);',
+'  rr.y=max(rr.y,0.02);',
+'  vec3 refl=traceScene(hit+rr*0.5,rr,1600.0,t);',
+'  float fres=0.04+0.96*pow(1.0-max(dot(n,-rd),0.0),4.0);',
+'  vec3 deep=mix(vec3(0.004,0.010,0.018),vec3(0.010,0.026,0.036),fbm(hit.xz*0.02));',
+'  vec3 col=deep*(0.6+0.4*fres)+refl*fres;',
+'  float glint=pow(max(dot(reflect(rd,n),normalize(vec3(-0.55,0.40,0.73))),0.0),60.0);',
+'  col+=vec3(0.55,0.65,0.85)*glint*0.9;',
+'  float shimmer=vnoise(hit.xz*1.6+vec2(t*0.6,-t*0.4));',
+'  col+=uColA*shimmer*0.05*uRipple;',
+'  return col;',
+'}',
+
+'vec3 aces(vec3 x){',
+'  return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);',
+'}',
+
+'void main(){',
+'  vec2 uv=(gl_FragCoord.xy/uRes.xy)*2.0-1.0;',
+'  uv.x*=uRes.x/uRes.y;',
+'  float fov=radians(uFov);',
+'  vec3 fwd=normalize(uCamTarget-uCamPos);',
+'  vec3 up=(abs(fwd.y)>0.98)?vec3(0.0,1.0,0.0):vec3(0.0,1.0,0.0);',
+'  vec3 right=normalize(cross(fwd,up));',
+'  vec3 cup=normalize(cross(right,fwd));',
+'  vec3 rd=normalize(fwd*(1.0/tan(fov*0.5))+right*uv.x+cup*uv.y);',
+'  vec3 ro=uCamPos;',
+'  float tMax=2600.0;',
+'  vec3 col;',
+'  if(ro.y<=0.0){',
+'    float terrT=tMax;',
+'    const int STEPS=48;',
+'    for(int i=0;i<STEPS;i++){',
+'      float f=(float(i)+0.5)/float(STEPS);',
+'      float st=tMax*f;',
+'      vec3 p=ro+rd*st;',
+'      if(p.y<=terrainFast(p.xz)){terrT=st;break;}',
+'    }',
+'    float ott=-1.0;',
+'    float ot=sphereHit(ro,rd,obsCenter(),domeROff()+1.5,ott);',
+'    if(ot>0.0&&ot<terrT){',
+'      vec3 p=ro+rd*ot;',
+'      col=observatoryShade(p,normalize(p-obsCenter()),rd,uTime);',
+'    }else if(terrT<tMax){',
+'      col=terrainShade(ro+rd*terrT,rd,uTime);',
+'    }else{',
+'      float wt=(0.0-ro.y)/max(rd.y,0.0008);',
+'      if(rd.y<-0.0008&&wt<tMax){col=lakeColor(ro,rd,min(wt,tMax),uTime);}',
+'      else{col=traceScene(ro,rd,tMax,uTime);}',
+'    }',
+'  }else{',
+'    float wt=(0.0-ro.y)/max(-rd.y,0.0008);',
+'    float terrT=marchTerrain(ro,rd,tMax);',
+'    bool water=(rd.y<-0.0008)&&wt>0.0&&wt<terrT;',
+'    if(water){',
+'      col=lakeColor(ro,rd,wt,uTime);',
+'    }else{',
+'      col=traceScene(ro,rd,tMax,uTime);',
+'    }',
+'  }',
+'  col*=uExposure;',
+'  col=aces(col);',
+'  col=pow(col,vec3(0.4545));',
+'  vec2 v=uv*vec2(uRes.x/uRes.y,1.0)*0.48;',
+'  col*=clamp(1.0-dot(v,v)*0.16,0.0,1.0);',
+'  gl_FragColor=vec4(col,1.0);',
+'}'
+].join('\n');
+
+function compile(type,src){
+  var sh=gl.createShader(type);
+  gl.shaderSource(sh,src);
+  gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){
+    var log=gl.getShaderInfoLog(sh)||'unknown';
+    fail('Shader error: '+log);
+    return null;
+  }
+  return sh;
+}
+
+var vs=compile(gl.VERTEX_SHADER,VERT);
+var fs=compile(gl.FRAGMENT_SHADER,FRAG);
+if(!vs||!fs)return;
+
+var prog=gl.createProgram();
+gl.attachShader(prog,vs);
+gl.attachShader(prog,fs);
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){
+  fail('Link error: '+(gl.getProgramInfoLog(prog)||'unknown'));
+  return;
+}
+gl.useProgram(prog);
+
+// ── Fullscreen quad VBO ──────────────────────────────────────────────
+var buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]),gl.STATIC_DRAW);
+var aLoc=gl.getAttribLocation(prog,'aPos');
+gl.enableVertexAttribArray(aLoc);
+gl.vertexAttribPointer(aLoc,2,gl.FLOAT,false,0,0);
+
+// ── Uniform lookups ──────────────────────────────────────────────────
+var U={};
+['uRes','uTime','uKp','uSpeed','uRipple','uExposure','uObsLight',
+ 'uColA','uColB','uColC','uCamPos','uCamTarget','uFov'].forEach(function(n){
+  U[n]=gl.getUniformLocation(prog,n);
+});
+
+// ── Palettes (vec3 triples [A,B,C]) ─────────────────────────────────
+var palettes={
+  emerald:[[0.15,0.85,0.45],[0.05,0.60,0.70],[0.90,0.95,0.30]],
+  violet: [[0.55,0.10,0.90],[0.20,0.45,0.85],[0.95,0.30,0.60]],
+  crimson:[[0.90,0.15,0.20],[0.75,0.45,0.10],[0.95,0.80,0.30]],
+  cyan:   [[0.10,0.80,0.90],[0.15,0.50,0.65],[0.70,0.95,0.95]]
+};
+
+// ── State ────────────────────────────────────────────────────────────
+var state={
+  kp:5.5, speed:1.0, ripple:1.0, exposure:1.15, obsLight:1.0,
+  pal:'emerald',
+  yaw:-0.18, pitch:-0.11, fov:58,
+  camPos:[0,22,-130], camTarget:[28,48,70]
+};
+
+var DEFAULT_YAW=-0.18, DEFAULT_PITCH=-0.11, DEFAULT_FOV=58;
+
+// ── DOM refs ─────────────────────────────────────────────────────────
+var hud=document.getElementById('hud');
+var toggleHud=document.getElementById('toggleHud');
+var kpSlider=document.getElementById('kp'), kpVal=document.getElementById('kpVal');
+var csSlider=document.getElementById('cspeed'), csVal=document.getElementById('csVal');
+var lrSlider=document.getElementById('ripple'), lrVal=document.getElementById('lrVal');
+var exSlider=document.getElementById('expo'), exVal=document.getElementById('exVal');
+var presetsDiv=document.getElementById('presets');
+var obsBtn=document.getElementById('obsBtn');
+var padBtn=document.getElementById('padBtn');
+var resetBtn=document.getElementById('resetBtn');
+var fpsEl=document.getElementById('fps');
+var camReadout=document.getElementById('camReadout');
+
+// ── HUD toggle ───────────────────────────────────────────────────────
+var hudOpen=true;
+toggleHud.addEventListener('click',function(){
+  hudOpen=!hudOpen;
+  var body=hud.querySelector('.hud-body');
+  body.style.display=hudOpen?'block':'none';
+  toggleHud.innerHTML=hudOpen?'\u25B2':'\u25BC';
+});
+
+// ── Sliders ──────────────────────────────────────────────────────────
+kpSlider.addEventListener('input',function(){
+  state.kp=parseFloat(this.value);
+  kpVal.textContent=state.kp.toFixed(1);
+});
+csSlider.addEventListener('input',function(){
+  state.speed=parseFloat(this.value);
+  csVal.textContent=state.speed.toFixed(2);
+});
+lrSlider.addEventListener('input',function(){
+  state.ripple=parseFloat(this.value);
+  lrVal.textContent=state.ripple.toFixed(2);
+});
+exSlider.addEventListener('input',function(){
+  state.exposure=parseFloat(this.value);
+  exVal.textContent=state.exposure.toFixed(2);
+});
+
+// ── Palette presets ──────────────────────────────────────────────────
+presetsDiv.querySelectorAll('button').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    presetsDiv.querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    state.pal=btn.getAttribute('data-pal');
+  });
+});
+
+// ── Observatory light toggle ─────────────────────────────────────────
+obsBtn.addEventListener('click',function(){
+  state.obsLight=state.obsLight>0?0:1;
+  obsBtn.classList.toggle('on',state.obsLight>0);
+});
+
+// ── Ambient Arctic Pad (Web Audio) ───────────────────────────────────
+var audioCtx=null, padNodes=[], padOn=false;
+padBtn.addEventListener('click',function(){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  padOn=!padOn;
+  padBtn.classList.toggle('on',padOn);
+  if(padOn){
+    // Gentle arctic chord: D3, A3, D4, F#4 — soft sine pads
+    var freqs=[146.83,220.00,293.66,369.99];
+    padNodes=freqs.map(function(f,i){
+      var osc=audioCtx.createOscillator();
+      var gain=audioCtx.createGain();
+      osc.type='sine';
+      osc.frequency.value=f;
+      gain.gain.setValueAtTime(0,audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.06/(i+1),audioCtx.currentTime+2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      return {osc:osc,gain:gain};
+    });
+  } else {
+    padNodes.forEach(function(n){
+      n.gain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+1.5);
+      n.osc.stop(audioCtx.currentTime+2);
+    });
+    padNodes=[];
+  }
+});
+
+// ── Reset button ─────────────────────────────────────────────────────
+resetBtn.addEventListener('click',function(){
+  state.yaw=DEFAULT_YAW; state.pitch=DEFAULT_PITCH; state.fov=DEFAULT_FOV;
+});
+
+// ── Camera orbit (mouse drag) ────────────────────────────────────────
+var dragging=false, lastX=0, lastY=0;
+canvas.addEventListener('mousedown',function(e){dragging=true;lastX=e.clientX;lastY=e.clientY;});
+window.addEventListener('mouseup',function(){dragging=false;});
+window.addEventListener('mousemove',function(e){
+  if(!dragging)return;
+  var dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+  state.yaw+=dx*0.005;
+  state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch+dy*0.005));
+});
+
+// ── Wheel FOV zoom ───────────────────────────────────────────────────
+canvas.addEventListener('wheel',function(e){
+  e.preventDefault();
+  state.fov=Math.max(20,Math.min(120,state.fov+e.deltaY*0.05));
+},{passive:false});
+
+// ── Double-click reset ───────────────────────────────────────────────
+canvas.addEventListener('dblclick',function(){
+  state.yaw=DEFAULT_YAW; state.pitch=DEFAULT_PITCH; state.fov=DEFAULT_FOV;
+});
+
+// ── DPR-aware resize ─────────────────────────────────────────────────
+var dpr=Math.min(window.devicePixelRatio||1,2);
+function resize(){
+  var w=window.innerWidth, h=window.innerHeight;
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  canvas.style.width=w+'px'; canvas.style.height=h+'px';
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+resize();
+window.addEventListener('resize',resize);
+
+// ── Compute camera position from yaw/pitch/fov ───────────────────────
+function updateCamera(){
+  var dist=195;
+  var cx=state.camTarget[0]+dist*Math.sin(state.yaw)*Math.cos(state.pitch);
+  var cy=Math.max(8,state.camTarget[1]+dist*Math.sin(state.pitch));
+  var cz=state.camTarget[2]-dist*Math.cos(state.yaw)*Math.cos(state.pitch);
+  state.camPos=[cx,cy,cz];
+  camReadout.textContent='az '+(state.yaw*180/Math.PI).toFixed(0)+'\u00B0 / pitch '+(state.pitch*180/Math.PI).toFixed(0)+'\u00B0';
+}
+
+// ── Render ───────────────────────────────────────────────────────────
+var pal=palettes[state.pal];
+gl.uniform3fv(U.uColA,pal[0]);
+gl.uniform3fv(U.uColB,pal[1]);
+gl.uniform3fv(U.uColC,pal[2]);
+
+function render(t){
+  resize();
+  updateCamera();
+
+  gl.uniform2f(U.uRes,canvas.width,canvas.height);
+  gl.uniform1f(U.uTime,t*0.001);
+  gl.uniform1f(U.uKp,state.kp);
+  gl.uniform1f(U.uSpeed,state.speed);
+  gl.uniform1f(U.uRipple,state.ripple);
+  gl.uniform1f(U.uExposure,state.exposure);
+  gl.uniform1f(U.uObsLight,state.obsLight);
+  gl.uniform3fv(U.uCamPos,state.camPos);
+  gl.uniform3fv(U.uCamTarget,state.camTarget);
+  gl.uniform1f(U.uFov,state.fov);
+
+  // Update palette each frame in case it changed
+  var p=palettes[state.pal];
+  gl.uniform3fv(U.uColA,p[0]);
+  gl.uniform3fv(U.uColB,p[1]);
+  gl.uniform3fv(U.uColC,p[2]);
+
+  gl.drawArrays(gl.TRIANGLES,0,6);
+}
+
+// ── FPS meter + RAF loop ─────────────────────────────────────────────
+var frames=0, fpsT=performance.now();
+function loop(now){
+  render(now);
+  frames++;
+  if(now-fpsT>=1000){
+    fpsEl.textContent=(frames)+' fps';
+    frames=0; fpsT=now;
+  }
+  requestAnimationFrame(loop);
+}
+
+// Render first frame immediately, then start loop
+render(0);
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

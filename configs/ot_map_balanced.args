@@ -1,1 +1,1 @@
--ot token_embd\.weight=CPU -ot blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU --moe-cache-mib 1248 --moe-cache-policy classlru --moe-cache-cpu-share 0.25
+-ot token_embd\.weight=CPU -ot blk\.\d+\.ffn_(gate|up|down|gate_up)_exps\.weight=CPU --moe-cache-mib 1199 --moe-cache-policy classlru --moe-cache-cpu-share 0.25

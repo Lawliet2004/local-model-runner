@@ -1,0 +1,59 @@
+{
+  "label": "avalon_64k_optB_ub256",
+  "url": "http://127.0.0.1:8081/v1",
+  "tests": {
+    "code_cold": {
+      "prompt_tokens": 77,
+      "cached_tokens": 0,
+      "gen_tokens": 384,
+      "ttft_s": 5.37,
+      "total_s": 20.242,
+      "prefill_tps": 14.39,
+      "decode_tps": 25.75,
+      "wall_decode_tps": 25.75,
+      "draft_acc": 0.693,
+      "vram_mib": 3675,
+      "rss_mib": 7203
+    },
+    "code_warm": {
+      "prompt_tokens": 77,
+      "cached_tokens": 0,
+      "gen_tokens": 384,
+      "ttft_s": 3.04,
+      "total_s": 14.663,
+      "prefill_tps": 28.36,
+      "decode_tps": 32.97,
+      "wall_decode_tps": 32.95,
+      "draft_acc": 0.685,
+      "vram_mib": 3717,
+      "rss_mib": 7421
+    },
+    "prefill_4k": {
+      "prompt_tokens": 5125,
+      "cached_tokens": 0,
+      "gen_tokens": 160,
+      "ttft_s": 83.33,
+      "total_s": 93.446,
+      "prefill_tps": 61.7,
+      "decode_tps": 15.71,
+      "wall_decode_tps": 15.72,
+      "draft_acc": 0.493,
+      "vram_mib": 3749,
+      "needle_ok": true,
+      "rss_mib": 7578
+    },
+    "prefix_reuse": {
+      "prompt_tokens": 90,
+      "cached_tokens": 5121,
+      "gen_tokens": 11,
+      "ttft_s": 2.805,
+      "total_s": 3.569,
+      "prefill_tps": 34.08,
+      "decode_tps": 13.06,
+      "wall_decode_tps": 13.09,
+      "draft_acc": 0.5,
+      "vram_mib": 3759,
+      "needle_ok": true
+    }
+  }
+}

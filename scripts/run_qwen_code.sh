@@ -26,5 +26,7 @@ exec "${QWEN_BIN}" \
     --openai-base-url "${BASE_URL}" \
     -m "${MODEL}" \
     --bare \
+    --advisor off \
+    --workflow-mode off \
     --exclude-tools notebook_edit get_goal update_goal \
     "$@"

@@ -11,13 +11,15 @@ usage() {
 Usage: $0 [--dry-run] <MODEL_PATH> <ENGRAM_PATH|none> [PROFILE]
 
 Profiles:
-  balanced   (default) 32K ctx, Hadamard iq4_nl KV (-khad -vhad) + q8_0 indexer, 580 MiB MoE cache, MTP K=3 (~25.4 tok/s on IQ2_S)
-  max-speed  8K ctx, Hadamard iq4_nl KV (-khad -vhad) + q8_0 indexer, 720 MiB MoE cache, MTP K=3
-  low-ram    8K ctx, q8_0 KV + f16 indexer, mmap + SSD Engram for tight RAM headroom
-  long-ctx   64K (65536) ctx, Hadamard iq4_nl KV (-khad -vhad) + q8_0 indexer, 360 MiB MoE cache, MTP K=3
-  128k       131K (131072) ctx, Hadamard iq4_nl KV (-khad -vhad) + q4_0 indexer, -b 256 -ub 128 -amb 128, MTP K=3 (~24.5 tok/s on 4 GB VRAM!)
+  balanced   (default) Avalon 64K exact (q8_0/q4_0 KV, 1,080 preloaded GPU experts, 35.4 tok/s) [or ik_llama 32K if ENGINE=ik_llama]
+  turbo      Avalon 64K KL-0.0126 tail-skip=7 + MTP K=5 (38.6 tok/s @ 64K)
+  max-speed  Avalon 64K tail-skip=6 + dedicated MMV + MTP K=5 (40.0 tok/s warm, 49.5 tok/s peak!)
+  long-ctx   Avalon 64K exact (65,536 ctx, q8_0/q4_0 KV + q8_0 indexer)
+  128k       Strata FULL 131K (131,072 ctx, k8v4 streaming KV in 41 MiB VRAM, MTP-Q4, 130 tok/s prefill!)
+  low-ram    ik_llama.cpp 8K ctx, q8_0 KV + f16 indexer, mmap + SSD Engram for tight RAM headroom
 
 Optional environment variables:
+  ENGINE=auto            auto | avalon | strata | ik_llama (default: auto)
   HOST=127.0.0.1         PORT=8081
   REASONING_EFFORT=low   Qwen4 reasoning effort: off | low | high | xhigh (default: low)
   DFLASH2_MODEL=<path>   Use external DFlash2 draft model (-md) instead of native MTP
@@ -42,11 +44,34 @@ fi
 MODEL_PATH="$1"
 ENGRAM_PATH="$2"
 PROFILE="${3:-balanced}"
+ENGINE="${ENGINE:-auto}"
 
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8081}"
 REASONING_EFFORT="${REASONING_EFFORT:-low}"
 REASONING_BUDGET="${REASONING_BUDGET:-2048}"
+
+# Smart multi-engine dispatch (auto picks Avalon for 35-49.5 tok/s @ 64K and Strata for FULL 131K)
+if [[ "${DRY_RUN}" == "false" ]]; then
+    if [[ "${ENGINE}" == "auto" ]]; then
+        if [[ "${PROFILE}" == "128k" && -x "${PROJECT_ROOT}/engine/strata/engine/build-q4lite/strata" && -f "${PROJECT_ROOT}/configs/strata_iq2s_128k_mtp.json" ]]; then
+            ENGINE="strata"
+        elif [[ "${PROFILE}" != "low-ram" && -x "${PROJECT_ROOT}/engine/avalon/build/bin/llama-server" ]]; then
+            ENGINE="avalon"
+        else
+            ENGINE="ik_llama"
+        fi
+    fi
+
+    if [[ "${ENGINE}" == "avalon" ]]; then
+        exec env HOST="${HOST}" PORT="${PORT}" REASONING_EFFORT="${REASONING_EFFORT}" REASONING_BUDGET="${REASONING_BUDGET}" \
+            "${PROJECT_ROOT}/scripts/launch_avalon.sh" "${MODEL_PATH}" "${PROFILE}"
+    elif [[ "${ENGINE}" == "strata" ]]; then
+        STRATA_CFG="${CONFIG:-${PROJECT_ROOT}/configs/strata_iq2s_128k_turbo.json}"
+        exec env HOST="${HOST}" PORT="${PORT}" CONFIG="${STRATA_CFG}" \
+            "${PROJECT_ROOT}/scripts/launch_strata.sh"
+    fi
+fi
 
 if [[ "${DRY_RUN}" == "false" ]]; then
     if [[ ! -x "${SERVER_BIN}" ]]; then
