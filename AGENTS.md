@@ -12,6 +12,11 @@ This repository runs **Qwen4-35B-A3B (`GSQ-RCO-IQ2_S` + SSD Engram)** on an RTX 
 - **131K Full-Codebase Champion (`scripts/launch_strata.sh`):** `Niko1221/Strata` (`q4_lite`), `k8v4` streaming KV (**41 MiB VRAM for 131,072 tokens!**), `--mtp-q4 all|head`, real 40×256 Zipf `expert-profile.bin`, **122–129 tok/s 5K prefill / 115.4 tok/s 34K prefill**, **19.6–21.3 tok/s decode**, and **100% exact 34K needle recall**.
 - **Fallback (`ENGINE=ik_llama`):** `ik_llama.cpp` (`54d063d`) with Hadamard `iq4_nl` KV (`low-ram` / `bench.sh`).
 
+## Before You Benchmark
+- `scripts/preflight.py` shows whether the RAM tier will be starved. Decode moves by about 2x with it, so do not record speed results while it warns.
+- `scripts/engine_patches.sh export` after any engine change, then `check`. `engine/` is gitignored; `patches/full/` is the only versioned copy.
+- Routing or quality changes are judged by time per solved task (`bench/task_suite.py`), not tok/s.
+
 ## Autonomous Keep/Revert Loop
 When optimizing inference throughput (`predicted_per_second`) for a downloaded `MODEL_PATH` and `ENGRAM_PATH`:
 
@@ -32,7 +37,7 @@ When optimizing inference throughput (`predicted_per_second`) for a downloaded `
 
 4. **Keep or Revert**:
    - **KEEP** (commit with measured tok/s delta in commit message) ONLY if:
-     - `predicted_per_second` improves by >= +2% (or VRAM/RAM drops without hurting tok/s), AND
+     - `bench/ab_config.py` returns `KEEP`: at least 5 interleaved pairs, a known and matching RAM tier of at least 3 GiB in every run, a gain of >= +2%, and a 95% interval above 1.0 (or VRAM/RAM drops without hurting tok/s), AND
      - `peak_vram_mib <= 3750` (zero OOM / zero spill to shared GPU memory), AND
      - `sanity_ok == 1`.
    - **REVERT** immediately (`git checkout -- .` or `git reset --hard HEAD`) if throughput regresses, OOMs, or accuracy degrades.

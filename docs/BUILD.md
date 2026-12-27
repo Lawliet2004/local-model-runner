@@ -14,6 +14,19 @@ This project ships a 3-engine CUDA `sm_86` stack for **Qwen4-35B-A3B (`GSQ-RCO-I
 - **Target GPU:** `sm_86` (NVIDIA GeForce RTX 2050 Mobile, 4,096 MiB GDDR6, 112 GB/s, PCIe 4.0 x8 = 13.4 GB/s)
 - **Target CPU:** `-march=native` (AMD Ryzen 5 7535HS — 6 P-cores / 12 threads, AVX2/FMA/F16C)
 
+## Applying Our Engine Changes
+Clone each engine at its base commit (`strata` 3c18849, `avalon` 9c7ae98, `ik_llama.cpp` 6a5d03c), then run:
+```bash
+scripts/engine_patches.sh apply
+```
+`patches/full/` holds the complete change for each engine. The numbered patches are kept as history of single features. Some of them overlap and do not apply on top of each other.
+
+## Page-Locking Experts in RAM
+The default 8 MiB memlock limit stops Strata from page-locking its RAM experts, so copies to the GPU go through the CPU. To raise it, then log out and in:
+```bash
+printf '%s - memlock unlimited\n' "$USER" | sudo tee /etc/security/limits.d/90-strata-memlock.conf
+```
+
 ---
 
 ## 1. Patched Avalon (`engine/avalon/`)
@@ -31,7 +44,7 @@ G14="$PWD/.cuda-toolkit/gcc14"
 export PATH="$CUDA_ROOT/bin:$G14/bin:$PATH"
 export LD_LIBRARY_PATH="$CUDA_ROOT/lib64:$G14/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
 
-git -C engine/avalon apply "$PWD/patches/04-avalon-128k-4gb.patch" "$PWD/patches/05-avalon-arena-and-preload-kv.patch"
+scripts/engine_patches.sh apply
 
 cmake -S engine/avalon -B engine/avalon/build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \

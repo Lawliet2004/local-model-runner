@@ -6,11 +6,7 @@
 models/
 
 # Build & local toolchain artifacts
-engine/llama.cpp/
-engine/ik_llama.cpp/
-engine/avalon/
-engine/strata/
-engine/build/
+engine/
 .cuda-toolkit/
 .venv/
 .venv-hf/
