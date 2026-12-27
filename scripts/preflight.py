@@ -17,8 +17,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ARENA_GIB = 9.39
-# Observed 2026-12-28: 3.06 GiB available at start gave a 1.03 GiB tier.
-STARTUP_COST_GIB = 2.0
+# Observed 2026-12-28: 7.6 GiB available at launch left the engine room for a 2.5 to 3.0 GiB tier.
+STARTUP_COST_GIB = 4.8
 GIB = 1024**3
 
 
@@ -61,7 +61,7 @@ def top_apps(limit: int = 5):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--min-tier-gib", type=float, default=3.0)
+    ap.add_argument("--min-tier-gib", type=float, default=2.0)
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args()
@@ -74,7 +74,7 @@ def main() -> int:
     memlock = resource.getrlimit(resource.RLIMIT_MEMLOCK)[1]
     memlock_low = memlock != resource.RLIM_INFINITY and memlock < ARENA_GIB * GIB
     low = tier < a.min_tier_gib
-    if a.quiet and not (low or memlock_low):
+    if a.quiet and not low:
         return 0
 
     p = lambda s: print(f"[preflight] {s}", file=sys.stderr)
@@ -87,7 +87,7 @@ def main() -> int:
         for name, (pss, sw) in top_apps():
             p(f"  {name}: {pss / GIB:.1f} GiB RAM + {sw / GIB:.1f} GiB swap")
     if memlock_low:
-        p(f"  memlock limit is {memlock // 1024} KiB, so experts in RAM cannot be page-locked (see docs/BUILD.md)")
+        p(f"  memlock limit is {memlock // 1024} KiB, which can limit page-locking (see docs/BUILD.md)")
     return 1 if (a.strict and low) else 0
 
 

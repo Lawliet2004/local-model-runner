@@ -28,7 +28,7 @@ class Verdict(unittest.TestCase):
     def test_ram_tier_rules(self):
         good = [x * 1.1 for x in A]
         self.assertEqual(self.decide(A, good, [3.0] * 9 + [None]), "INVALID")
-        self.assertEqual(self.decide(A, good, [3.0] * 9 + [1.03]), "INVALID")
+        self.assertEqual(self.decide(A, good, [2.0] * 9 + [1.03]), "INVALID")
         self.assertEqual(self.decide(A, good, [3.0] * 5 + [4.0] * 5), "INVALID")
 
     def test_failed_run_is_invalid(self):
@@ -41,7 +41,7 @@ class Parsing(unittest.TestCase):
         self.assertEqual(parse_strata_log(line)["resident_gib"], 1.03)
 
     def test_preflight_estimate(self):
-        self.assertAlmostEqual(estimate_tier_gib(3.06), 1.06)
+        self.assertAlmostEqual(estimate_tier_gib(7.6), 2.8)
         self.assertEqual(estimate_tier_gib(1.0), 0)
         self.assertEqual(estimate_tier_gib(30), 9.39)
         self.assertEqual(meminfo("MemAvailable:    2 kB\n")["MemAvailable"], 2048)

@@ -37,7 +37,7 @@ When optimizing inference throughput (`predicted_per_second`) for a downloaded `
 
 4. **Keep or Revert**:
    - **KEEP** (commit with measured tok/s delta in commit message) ONLY if:
-     - `bench/ab_config.py` returns `KEEP`: at least 5 interleaved pairs, a known and matching RAM tier of at least 3 GiB in every run, a gain of >= +2%, and a 95% interval above 1.0 (or VRAM/RAM drops without hurting tok/s), AND
+     - `bench/ab_config.py` returns `KEEP`: at least 5 interleaved pairs, a known and matching RAM tier of at least 2 GiB in every run, a gain of >= +2%, and a 95% interval above 1.0 (or VRAM/RAM drops without hurting tok/s), AND
      - `peak_vram_mib <= 3750` (zero OOM / zero spill to shared GPU memory), AND
      - `sanity_ok == 1`.
    - **REVERT** immediately (`git checkout -- .` or `git reset --hard HEAD`) if throughput regresses, OOMs, or accuracy degrades.

@@ -32,8 +32,9 @@ const CTX_MAP: Record<Profile, number> = {
   "262k": 262144,
 };
 
-// q4_0 KV found 0 of 3 needles near 120K tokens and 2 of 3 near 97K; recall was intact at 77K.
-const Q4_KV_RECALL_LIMIT_TOKENS = 80_000;
+// With turbo routing and q4_0 KV, recall was intact at 77K tokens, 2 of 3 near 97K and 0 of 3 near 120K.
+// With exact routing the same KV found 3 of 3 at 129K (bench/recall_check.py), so only warn when not exact.
+const APPROX_ROUTING_RECALL_LIMIT_TOKENS = 80_000;
 
 function readState(): State {
   try {
@@ -266,13 +267,13 @@ export default function (pi: ExtensionAPI) {
   pi.on("agent_settled", async (_event, ctx) => {
     if (ctx.model?.provider !== "local-qwen4") return;
     const tokens = ctx.getContextUsage()?.tokens ?? 0;
-    if (tokens <= Q4_KV_RECALL_LIMIT_TOKENS) {
+    if (tokens <= APPROX_ROUTING_RECALL_LIMIT_TOKENS) {
       recallWarned = false;
-    } else if (!recallWarned && readState().profile === "131k") {
+    } else if (!recallWarned && readState().mode !== "exact") {
       recallWarned = true;
       ctx.ui.notify(
-        `Context is ${Math.round(tokens / 1000)}K tokens. This profile can miss details past 80K. ` +
-          "Run /ctx 131k-recall for accurate recall (reloads and re-reads the context, a few minutes), or /compact.",
+        `Context is ${Math.round(tokens / 1000)}K tokens. Mode ${readState().mode} can miss details past 80K. ` +
+          "Run /exact for accurate recall (no reload), or /compact.",
         "warning"
       );
     }
@@ -336,7 +337,7 @@ export default function (pi: ExtensionAPI) {
         const chosen = await ctx.ui.select(`Qwen4-35B-A3B Context Window (current: ${cur.profile})`, [
           "64k — Avalon 64K (best for short/medium persistent sessions)",
           "131k — Strata 131K peak",
-          "131k-recall — Strata 131K, accurate past 80K tokens",
+          "131k-recall — Strata 131K with higher-precision KV, a little slower",
           "262k — Strata 262K max-feasible",
         ]);
         if (!chosen) return;

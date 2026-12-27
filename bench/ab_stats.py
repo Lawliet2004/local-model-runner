@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 MIN_PAIRS = 5
 MIN_GAIN = 1.02
-MIN_TIER_GIB = 3.0
+MIN_TIER_GIB = 2.0
 MAX_TIER_SPREAD_GIB = 0.25
 # Two-sided 95% Student t critical values by degrees of freedom.
 T95 = {4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145}

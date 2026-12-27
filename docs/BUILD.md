@@ -22,7 +22,7 @@ scripts/engine_patches.sh apply
 `patches/full/` holds the complete change for each engine. The numbered patches are kept as history of single features. Some of them overlap and do not apply on top of each other.
 
 ## Page-Locking Experts in RAM
-The default 8 MiB memlock limit stops Strata from page-locking its RAM experts, so copies to the GPU go through the CPU. To raise it, then log out and in:
+Strata page-locks RAM experts so the GPU can read them directly. Low free RAM is the usual reason this is only partial, but when the engine log says `mlock failed (raise ulimit -l)`, raise the limit and then log out and in:
 ```bash
 printf '%s - memlock unlimited\n' "$USER" | sudo tee /etc/security/limits.d/90-strata-memlock.conf
 ```
