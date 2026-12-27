@@ -1,0 +1,106 @@
+{
+  "label": "exact_full",
+  "mode": "exact",
+  "hw": {
+    "peak_vram_mib": 3699,
+    "peak_swap_mib": 7527,
+    "peak_rss_mib": 102,
+    "min_ram_avail_mib": 453,
+    "max_temp_c": 69,
+    "min_clock_mhz": 465,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 1625
+  },
+  "suites": {
+    "blender_3d": [
+      {
+        "id": "3d_pavilion",
+        "passed": false,
+        "detail": "SyntaxError: invalid syntax (<unknown>, line 370)",
+        "wall_tps": 26.35,
+        "tokens": 4096,
+        "finish": "length"
+      },
+      {
+        "id": "3d_mechanical_boolean",
+        "passed": true,
+        "detail": "ast_ok (mock_bpy_note: TypeError: '_MockObj' object is not subscriptable)",
+        "wall_tps": 24.17,
+        "tokens": 2887,
+        "finish": "stop"
+      },
+      {
+        "id": "3d_product_render",
+        "passed": true,
+        "detail": "CREATED_PRIMS: 0 0",
+        "wall_tps": 23.98,
+        "tokens": 4096,
+        "finish": "length"
+      }
+    ],
+    "svg_gen": [
+      {
+        "id": "svg_strata_arch",
+        "passed": true,
+        "detail": "shapes=19 texts=33 png=86739B",
+        "wall_tps": 22.99,
+        "tokens": 3179,
+        "finish": "stop"
+      },
+      {
+        "id": "svg_isometric_rack",
+        "passed": true,
+        "detail": "shapes=47 texts=0 png=106580B",
+        "wall_tps": 24.77,
+        "tokens": 3509,
+        "finish": "stop"
+      },
+      {
+        "id": "svg_data_chart",
+        "passed": true,
+        "detail": "shapes=18 texts=22 png=29332B",
+        "wall_tps": 23.97,
+        "tokens": 1944,
+        "finish": "stop"
+      }
+    ],
+    "website_gen": [
+      {
+        "id": "web_landing",
+        "passed": false,
+        "detail": "incomplete HTML document",
+        "wall_tps": 22.13,
+        "tokens": 6144,
+        "finish": "length"
+      },
+      {
+        "id": "web_kanban",
+        "passed": true,
+        "detail": "js=(scripts=1 chars=5487) desk=(png=39585B) mob=(png=33225B)",
+        "wall_tps": 24.04,
+        "tokens": 3482,
+        "finish": "stop"
+      }
+    ],
+    "game_gen": [
+      {
+        "id": "game_2d_shooter",
+        "passed": true,
+        "detail": "js=(scripts=1 chars=10829) render=(png=44736B)",
+        "wall_tps": 24.0,
+        "tokens": 4592,
+        "finish": "stop"
+      },
+      {
+        "id": "game_3d_tunnel",
+        "passed": true,
+        "detail": "js=(scripts=1 chars=11319) render=(png=79103B)",
+        "wall_tps": 24.01,
+        "tokens": 5307,
+        "finish": "stop"
+      }
+    ]
+  }
+}

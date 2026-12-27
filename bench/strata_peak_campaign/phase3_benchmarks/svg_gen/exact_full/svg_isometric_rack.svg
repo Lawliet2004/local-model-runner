@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2035"/>
+      <stop offset="1" stop-color="#0d1120"/>
+    </linearGradient>
+
+    <!-- Top face: lightest -->
+    <linearGradient id="topFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a5878"/>
+      <stop offset="1" stop-color="#39465f"/>
+    </linearGradient>
+
+    <!-- Left face: mid tone -->
+    <linearGradient id="leftFace" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2c3648"/>
+      <stop offset="1" stop-color="#232c3d"/>
+    </linearGradient>
+
+    <!-- Right face: darkest -->
+    <linearGradient id="rightFace" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b2333"/>
+      <stop offset="1" stop-color="#141b29"/>
+    </linearGradient>
+
+    <!-- Vent slot gradient -->
+    <linearGradient id="vent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0e18"/>
+      <stop offset="1" stop-color="#161d2c"/>
+    </linearGradient>
+
+    <!-- LED glow filters -->
+    <filter id="glowGreen" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glowAmber" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glowBlue" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Soft floor shadow -->
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#bg)"/>
+
+  <!-- Floor shadow under cube -->
+  <ellipse cx="400" cy="470" rx="230" ry="60" fill="url(#shadow)"/>
+
+  <!-- ==================== CUBE ==================== -->
+  <!-- Vertices:
+       top:    (400,120) (580,220) (400,320) (220,220)
+       bottom: (400,440) (580,340) (400,540) (220,440)
+  -->
+
+  <!-- Top face -->
+  <polygon points="400,120 580,220 400,320 220,220" fill="url(#topFace)"/>
+
+  <!-- Left face -->
+  <polygon points="220,220 400,320 400,540 220,440" fill="url(#leftFace)"/>
+
+  <!-- Right face -->
+  <polygon points="400,320 580,220 580,440 400,540" fill="url(#rightFace)"/>
+
+  <!-- Edge highlights for clean vector shading -->
+  <polyline points="220,220 400,120 580,220" fill="none" stroke="#6b7a9c" stroke-width="2" stroke-linecap="round"/>
+  <line x1="400" y1="320" x2="400" y2="540" stroke="#3a4660" stroke-width="2"/>
+  <line x1="220" y1="220" x2="220" y2="440" stroke="#333f56" stroke-width="2"/>
+  <line x1="580" y1="220" x2="580" y2="440" stroke="#2a3448" stroke-width="2"/>
+  <polyline points="220,440 400,540 580,440" fill="none" stroke="#0e1420" stroke-width="2"/>
+
+  <!-- ==================== TOP FACE: cooling vent grid ==================== -->
+  <!-- Vent slots drawn as isometric parallelogram strips -->
+  <g>
+    <polygon points="330,185 470,260 450,271 310,196" fill="url(#vent)"/>
+    <polygon points="350,174 490,249 470,260 330,185" fill="url(#vent)"/>
+    <polygon points="370,163 510,238 490,249 350,174" fill="url(#vent)"/>
+    <polygon points="390,152 530,227 510,238 370,163" fill="url(#vent)"/>
+  </g>
+
+  <!-- Top face status LED strip -->
+  <g filter="url(#glowBlue)">
+    <circle cx="300" cy="235" r="5" fill="#38bdf8"/>
+  </g>
+  <circle cx="300" cy="235" r="2.5" fill="#e0f2fe"/>
+
+  <!-- ==================== LEFT FACE: vent grille ==================== -->
+  <!-- Slots follow the left-face slope (down-right direction) -->
+  <g>
+    <polygon points="245,290 375,362 375,376 245,304" fill="url(#vent)"/>
+    <polygon points="245,315 375,387 375,401 245,329" fill="url(#vent)"/>
+    <polygon points="245,340 375,412 375,426 245,354" fill="url(#vent)"/>
+    <polygon points="245,365 375,437 375,451 245,379" fill="url(#vent)"/>
+    <polygon points="245,390 375,462 375,476 245,404" fill="url(#vent)"/>
+  </g>
+
+  <!-- Left face LED status column -->
+  <g filter="url(#glowGreen)">
+    <circle cx="260" cy="255" r="5" fill="#4ade80"/>
+    <circle cx="280" cy="266" r="5" fill="#4ade80"/>
+    <circle cx="300" cy="277" r="5" fill="#4ade80"/>
+  </g>
+  <circle cx="260" cy="255" r="2.2" fill="#dcfce7"/>
+  <circle cx="280" cy="266" r="2.2" fill="#dcfce7"/>
+  <circle cx="300" cy="277" r="2.2" fill="#dcfce7"/>
+
+  <!-- Amber activity LED (blinking indicator) -->
+  <g filter="url(#glowAmber)">
+    <circle cx="320" cy="288" r="5" fill="#fbbf24">
+      <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <circle cx="320" cy="288" r="2.2" fill="#fef3c7"/>
+
+  <!-- ==================== RIGHT FACE: GPU bay panels ==================== -->
+  <!-- Three GPU module panels with vent slits -->
+  <g>
+    <!-- Panel 1 -->
+    <polygon points="425,335 555,263 555,303 425,375" fill="#101623" stroke="#2b3650" stroke-width="1.5"/>
+    <polygon points="440,345 545,286 545,292 440,351" fill="url(#vent)"/>
+    <polygon points="440,358 545,299 545,305 440,364" fill="url(#vent)"/>
+    <!-- Panel 2 -->
+    <polygon points="425,385 555,313 555,353 425,425" fill="#101623" stroke="#2b3650" stroke-width="1.5"/>
+    <polygon points="440,395 545,336 545,342 440,401" fill="url(#vent)"/>
+    <polygon points="440,408 545,349 545,355 440,414" fill="url(#vent)"/>
+    <!-- Panel 3 -->
+    <polygon points="425,435 555,363 555,403 425,475" fill="#101623" stroke="#2b3650" stroke-width="1.5"/>
+    <polygon points="440,445 545,386 545,392 440,451" fill="url(#vent)"/>
+    <polygon points="440,458 545,399 545,405 440,464" fill="url(#vent)"/>
+  </g>
+
+  <!-- Right face per-GPU status LEDs -->
+  <g filter="url(#glowGreen)">
+    <circle cx="435" cy="345" r="4.5" fill="#4ade80"/>
+    <circle cx="435" cy="395" r="4.5" fill="#4ade80"/>
+    <circle cx="435" cy="445" r="4.5" fill="#4ade80"/>
+  </g>
+  <circle cx="435" cy="345" r="2" fill="#dcfce7"/>
+  <circle cx="435" cy="395" r="2" fill="#dcfce7"/>
+  <circle cx="435" cy="445" r="2" fill="#dcfce7"/>
+
+  <!-- Power LED on right face -->
+  <g filter="url(#glowBlue)">
+    <circle cx="560" cy="250" r="5" fill="#38bdf8">
+      <animate attributeName="opacity" values="1;0.5;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <circle cx="560" cy="250" r="2.2" fill="#e0f2fe"/>
+
+  <!-- Subtle rim light on top-front edge -->
+  <line x1="220" y1="220" x2="400" y2="320" stroke="#546284" stroke-width="1.5" opacity="0.7"/>
+  <line x1="400" y1="320" x2="580" y2="220" stroke="#546284" stroke-width="1.5" opacity="0.7"/>
+</svg>

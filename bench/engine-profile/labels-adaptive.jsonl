@@ -1,0 +1,128 @@
+{"text": "(19 + 11) * 7 is even", "label": "A", "got": "B", "score": -2.746008}
+{"text": "In Python, len(list(range(13, 9))) equals 4", "label": "B", "got": "B", "score": -0.016795}
+{"text": "In Python, 14 % 12 < 18", "label": "A", "got": "A", "score": -0.204011}
+{"text": "In ascending order, 12 comes before 13", "label": "A", "got": "A", "score": -0.008364}
+{"text": "(19 + 8) * 9 is even", "label": "B", "got": "B", "score": -0.026691}
+{"text": "In Python, len(list(range(3, 16))) equals 13", "label": "A", "got": "A", "score": -0.274286}
+{"text": "In Python, 12 % 2 < 9", "label": "A", "got": "A", "score": -0.077681}
+{"text": "In ascending order, 9 comes before 17", "label": "A", "got": "A", "score": -0.015363}
+{"text": "(14 + 19) * 9 is even", "label": "B", "got": "B", "score": -0.175836}
+{"text": "In Python, len(list(range(8, 11))) equals 3", "label": "A", "got": "A", "score": -0.014435}
+{"text": "In Python, 16 % 9 < 3", "label": "B", "got": "A", "score": -2.664711}
+{"text": "In ascending order, 14 comes before 19", "label": "A", "got": "A", "score": -0.001114}
+{"text": "(14 + 17) * 15 is even", "label": "B", "got": "B", "score": -0.031583}
+{"text": "In Python, len(list(range(16, 8))) equals 8", "label": "B", "got": "B", "score": -0.002001}
+{"text": "In Python, 17 % 12 < 7", "label": "A", "got": "A", "score": -0.736661}
+{"text": "In ascending order, 11 comes before 12", "label": "A", "got": "A", "score": -0.014924}
+{"text": "(4 + 7) * 1 is even", "label": "B", "got": "B", "score": -0.04331}
+{"text": "In Python, len(list(range(6, 2))) equals 4", "label": "B", "got": "B", "score": -0.009711}
+{"text": "In Python, 2 % 16 < 14", "label": "A", "got": "A", "score": -0.239651}
+{"text": "In ascending order, 17 comes before 6", "label": "B", "got": "B", "score": -0.01211}
+{"text": "(4 + 1) * 2 is even", "label": "A", "got": "A", "score": -0.228553}
+{"text": "In Python, len(list(range(11, 14))) equals 3", "label": "A", "got": "A", "score": -0.037965}
+{"text": "In Python, 7 % 14 < 6", "label": "B", "got": "A", "score": -5.323802}
+{"text": "In ascending order, 3 comes before 2", "label": "B", "got": "B", "score": -0.017085}
+{"text": "(10 + 1) * 7 is even", "label": "B", "got": "B", "score": -0.020478}
+{"text": "In Python, len(list(range(14, 5))) equals 9", "label": "B", "got": "B", "score": -0.057102}
+{"text": "In Python, 1 % 19 < 10", "label": "A", "got": "A", "score": -0.146875}
+{"text": "In ascending order, 15 comes before 13", "label": "B", "got": "B", "score": -0.009323}
+{"text": "(15 + 9) * 16 is even", "label": "A", "got": "B", "score": -0.85246}
+{"text": "In Python, len(list(range(13, 18))) equals 5", "label": "A", "got": "A", "score": -0.023226}
+{"text": "In Python, 16 % 18 < 7", "label": "B", "got": "A", "score": -2.870479}
+{"text": "In ascending order, 10 comes before 13", "label": "A", "got": "A", "score": -0.001077}
+{"text": "(15 + 12) * 4 is even", "label": "A", "got": "B", "score": -1.824563}
+{"text": "In Python, len(list(range(16, 1))) equals 15", "label": "B", "got": "B", "score": -0.003527}
+{"text": "In Python, 15 % 12 < 19", "label": "A", "got": "A", "score": -0.032114}
+{"text": "In ascending order, 15 comes before 7", "label": "B", "got": "B", "score": -0.007003}
+{"text": "(11 + 6) * 12 is even", "label": "A", "got": "B", "score": -1.334539}
+{"text": "In Python, len(list(range(18, 6))) equals 12", "label": "B", "got": "B", "score": -0.014947}
+{"text": "In Python, 10 % 14 < 6", "label": "B", "got": "A", "score": -3.224297}
+{"text": "In ascending order, 7 comes before 5", "label": "B", "got": "B", "score": -0.007616}
+{"text": "(18 + 1) * 4 is even", "label": "A", "got": "A", "score": -0.16585}
+{"text": "In Python, len(list(range(17, 4))) equals 13", "label": "B", "got": "B", "score": -0.008745}
+{"text": "In Python, 10 % 17 < 1", "label": "B", "got": "B", "score": -0.205647}
+{"text": "In ascending order, 8 comes before 18", "label": "A", "got": "A", "score": -0.006763}
+{"text": "(6 + 15) * 16 is even", "label": "A", "got": "B", "score": -0.855171}
+{"text": "In Python, len(list(range(2, 3))) equals 1", "label": "A", "got": "A", "score": -0.021454}
+{"text": "In Python, 18 % 5 < 14", "label": "A", "got": "A", "score": -0.058754}
+{"text": "In ascending order, 14 comes before 2", "label": "B", "got": "B", "score": -0.052523}
+{"text": "(17 + 6) * 14 is even", "label": "A", "got": "B", "score": -1.52929}
+{"text": "In Python, len(list(range(8, 18))) equals 10", "label": "A", "got": "A", "score": -0.045315}
+{"text": "In Python, 1 % 17 < 3", "label": "A", "got": "A", "score": -0.036736}
+{"text": "In ascending order, 6 comes before 2", "label": "B", "got": "B", "score": -0.11921}
+{"text": "(10 + 15) * 8 is even", "label": "A", "got": "A", "score": -0.158074}
+{"text": "In Python, len(list(range(2, 18))) equals 16", "label": "A", "got": "A", "score": -0.06751}
+{"text": "In Python, 5 % 3 < 19", "label": "A", "got": "A", "score": -0.18156}
+{"text": "In ascending order, 10 comes before 12", "label": "A", "got": "A", "score": -0.041383}
+{"text": "(6 + 8) * 19 is even", "label": "A", "got": "B", "score": -2.31954}
+{"text": "In Python, len(list(range(1, 11))) equals 10", "label": "A", "got": "A", "score": -0.149999}
+{"text": "In Python, 8 % 5 < 11", "label": "A", "got": "A", "score": -0.083401}
+{"text": "In ascending order, 11 comes before 8", "label": "B", "got": "B", "score": -0.201482}
+{"text": "(2 + 10) * 15 is even", "label": "A", "got": "B", "score": -2.638657}
+{"text": "In Python, len(list(range(7, 3))) equals 4", "label": "B", "got": "B", "score": -0.013386}
+{"text": "In Python, 15 % 17 < 2", "label": "B", "got": "B", "score": -0.332878}
+{"text": "In ascending order, 8 comes before 18", "label": "A", "got": "A", "score": -0.010723}
+{"text": "(9 + 4) * 18 is even", "label": "A", "got": "B", "score": -2.382507}
+{"text": "In Python, len(list(range(7, 2))) equals 5", "label": "B", "got": "B", "score": -0.021914}
+{"text": "In Python, 8 % 2 < 14", "label": "A", "got": "A", "score": -0.027368}
+{"text": "In ascending order, 1 comes before 9", "label": "A", "got": "A", "score": -0.056383}
+{"text": "(19 + 18) * 4 is even", "label": "A", "got": "A", "score": -0.168348}
+{"text": "In Python, len(list(range(8, 1))) equals 7", "label": "B", "got": "B", "score": -0.002886}
+{"text": "In Python, 7 % 10 < 12", "label": "A", "got": "A", "score": -0.131806}
+{"text": "In ascending order, 8 comes before 4", "label": "B", "got": "B", "score": -0.079115}
+{"text": "(19 + 3) * 15 is even", "label": "A", "got": "B", "score": -3.365513}
+{"text": "In Python, len(list(range(14, 1))) equals 13", "label": "B", "got": "B", "score": -0.006012}
+{"text": "In Python, 11 % 2 < 14", "label": "A", "got": "A", "score": -0.065516}
+{"text": "In ascending order, 7 comes before 13", "label": "A", "got": "A", "score": -0.016476}
+{"text": "(18 + 10) * 11 is even", "label": "A", "got": "B", "score": -3.798567}
+{"text": "In Python, len(list(range(13, 6))) equals 7", "label": "B", "got": "B", "score": -0.011433}
+{"text": "In Python, 12 % 6 < 16", "label": "A", "got": "A", "score": -0.009239}
+{"text": "In ascending order, 6 comes before 12", "label": "A", "got": "A", "score": -0.037826}
+{"text": "(10 + 13) * 2 is even", "label": "A", "got": "A", "score": -0.113476}
+{"text": "In Python, len(list(range(19, 2))) equals 17", "label": "B", "got": "B", "score": -0.008925}
+{"text": "In Python, 7 % 16 < 19", "label": "A", "got": "A", "score": -0.081644}
+{"text": "In ascending order, 5 comes before 16", "label": "A", "got": "A", "score": -0.024983}
+{"text": "(19 + 6) * 15 is even", "label": "B", "got": "B", "score": -0.076961}
+{"text": "In Python, len(list(range(5, 6))) equals 1", "label": "A", "got": "A", "score": -0.011471}
+{"text": "In Python, 8 % 11 < 17", "label": "A", "got": "A", "score": -0.004491}
+{"text": "In ascending order, 1 comes before 7", "label": "A", "got": "A", "score": -0.027392}
+{"text": "(19 + 16) * 17 is even", "label": "B", "got": "B", "score": -0.423875}
+{"text": "In Python, len(list(range(16, 9))) equals 7", "label": "B", "got": "B", "score": -0.015061}
+{"text": "In Python, 17 % 9 < 15", "label": "A", "got": "A", "score": -0.02848}
+{"text": "In ascending order, 14 comes before 17", "label": "A", "got": "A", "score": -0.101946}
+{"text": "(11 + 3) * 9 is even", "label": "A", "got": "B", "score": -1.257068}
+{"text": "In Python, len(list(range(10, 16))) equals 6", "label": "A", "got": "A", "score": -0.018461}
+{"text": "In Python, 4 % 3 < 6", "label": "A", "got": "A", "score": -0.037624}
+{"text": "In ascending order, 7 comes before 8", "label": "A", "got": "A", "score": -0.064076}
+{"text": "(14 + 10) * 13 is even", "label": "A", "got": "B", "score": -1.987028}
+{"text": "In Python, len(list(range(18, 10))) equals 8", "label": "B", "got": "B", "score": -0.070681}
+{"text": "In Python, 9 % 19 < 5", "label": "B", "got": "A", "score": -2.278907}
+{"text": "In ascending order, 12 comes before 8", "label": "B", "got": "B", "score": -0.037481}
+{"text": "(8 + 5) * 18 is even", "label": "A", "got": "A", "score": -0.58049}
+{"text": "In Python, len(list(range(18, 5))) equals 13", "label": "B", "got": "B", "score": -0.013063}
+{"text": "In Python, 13 % 18 < 2", "label": "B", "got": "B", "score": -0.483482}
+{"text": "In ascending order, 6 comes before 12", "label": "A", "got": "A", "score": -0.037202}
+{"text": "(4 + 15) * 17 is even", "label": "B", "got": "B", "score": -0.108925}
+{"text": "In Python, len(list(range(11, 3))) equals 8", "label": "B", "got": "B", "score": -0.022683}
+{"text": "In Python, 11 % 14 < 17", "label": "A", "got": "A", "score": -0.0222}
+{"text": "In ascending order, 2 comes before 11", "label": "A", "got": "A", "score": -0.02232}
+{"text": "(1 + 13) * 4 is even", "label": "A", "got": "A", "score": -0.016608}
+{"text": "In Python, len(list(range(1, 11))) equals 10", "label": "A", "got": "A", "score": -0.012691}
+{"text": "In Python, 17 % 15 < 16", "label": "A", "got": "A", "score": -0.041999}
+{"text": "In ascending order, 13 comes before 17", "label": "A", "got": "A", "score": -0.02018}
+{"text": "(13 + 1) * 8 is even", "label": "A", "got": "A", "score": -0.036559}
+{"text": "In Python, len(list(range(14, 6))) equals 8", "label": "B", "got": "B", "score": -0.039958}
+{"text": "In Python, 1 % 9 < 11", "label": "A", "got": "A", "score": -0.018903}
+{"text": "In ascending order, 6 comes before 19", "label": "A", "got": "A", "score": -0.014742}
+{"text": "(18 + 12) * 14 is even", "label": "A", "got": "A", "score": -0.155529}
+{"text": "In Python, len(list(range(9, 1))) equals 8", "label": "B", "got": "B", "score": -0.004615}
+{"text": "In Python, 18 % 8 < 4", "label": "A", "got": "A", "score": -0.547648}
+{"text": "In ascending order, 11 comes before 3", "label": "B", "got": "B", "score": -0.008763}
+{"text": "(9 + 14) * 11 is even", "label": "B", "got": "B", "score": -0.025665}
+{"text": "In Python, len(list(range(18, 8))) equals 10", "label": "B", "got": "B", "score": -0.028564}
+{"text": "In Python, 2 % 16 < 10", "label": "A", "got": "A", "score": -0.043303}
+{"text": "In ascending order, 14 comes before 10", "label": "B", "got": "B", "score": -0.015573}
+{"text": "(19 + 16) * 4 is even", "label": "A", "got": "B", "score": -1.650466}
+{"text": "In Python, len(list(range(11, 3))) equals 8", "label": "B", "got": "B", "score": -0.024398}
+{"text": "In Python, 13 % 2 < 10", "label": "A", "got": "A", "score": -0.008474}
+{"text": "In ascending order, 12 comes before 9", "label": "B", "got": "B", "score": -0.027043}

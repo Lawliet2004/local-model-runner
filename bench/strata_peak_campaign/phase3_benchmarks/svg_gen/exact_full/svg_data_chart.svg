@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-label="Qwen4-35B-A3B decode speed by mode at 131K context">
+  <title>Qwen4-35B-A3B Decode Speed (131K context)</title>
+
+  <rect width="800" height="480" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="400" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif"
+        font-size="20" font-weight="bold" fill="#1f2937">
+    Qwen4-35B-A3B Decode Speed — 131K Context
+  </text>
+  <text x="400" y="56" text-anchor="middle" font-family="Helvetica, Arial, sans-serif"
+        font-size="13" fill="#6b7280">
+    tokens per second (tok/s)
+  </text>
+
+  <!-- Y axis label -->
+  <text x="26" y="230" text-anchor="middle" font-family="Helvetica, Arial, sans-serif"
+        font-size="13" fill="#374151" transform="rotate(-90 26 230)">Decode speed (tok/s)</text>
+
+  <!-- Gridlines + Y tick labels (0 to 40, step 5) -->
+  <g stroke="#e5e7eb" stroke-width="1">
+    <line x1="80" y1="400" x2="760" y2="400"/>
+    <line x1="80" y1="357.5" x2="760" y2="357.5"/>
+    <line x1="80" y1="315" x2="760" y2="315"/>
+    <line x1="80" y1="272.5" x2="760" y2="272.5"/>
+    <line x1="80" y1="230" x2="760" y2="230"/>
+    <line x1="80" y1="187.5" x2="760" y2="187.5"/>
+    <line x1="80" y1="145" x2="760" y2="145"/>
+    <line x1="80" y1="102.5" x2="760" y2="102.5"/>
+    <line x1="80" y1="60" x2="760" y2="60"/>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="end">
+    <text x="70" y="404">0</text>
+    <text x="70" y="361.5">5</text>
+    <text x="70" y="319">10</text>
+    <text x="70" y="276.5">15</text>
+    <text x="70" y="234">20</text>
+    <text x="70" y="191.5">25</text>
+    <text x="70" y="149">30</text>
+    <text x="70" y="106.5">35</text>
+    <text x="70" y="64">40</text>
+  </g>
+
+  <!-- Axes -->
+  <g stroke="#9ca3af" stroke-width="1.5">
+    <line x1="80" y1="60" x2="80" y2="400"/>
+    <line x1="80" y1="400" x2="760" y2="400"/>
+  </g>
+
+  <!-- Bars: exact=16.5, fast=17.9, turbo=39.2 -->
+  <g>
+    <rect x="150" y="259.75" width="120" height="140.25" fill="#2563eb"/>
+    <rect x="340" y="247.85" width="120" height="152.15" fill="#059669"/>
+    <rect x="530" y="66.8"  width="120" height="333.2"  fill="#d97706"/>
+  </g>
+
+  <!-- Value labels -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" text-anchor="middle">
+    <text x="210" y="250" fill="#2563eb">16.5</text>
+    <text x="400" y="238" fill="#059669">17.9</text>
+    <text x="590" y="57"  fill="#d97706">39.2</text>
+  </g>
+
+  <!-- X-axis categories -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#374151" text-anchor="middle">
+    <text x="210" y="424">exact</text>
+    <text x="400" y="424">fast</text>
+    <text x="590" y="424">turbo</text>
+  </g>
+  <text x="420" y="448" text-anchor="middle" font-family="Helvetica, Arial, sans-serif"
+        font-size="12" fill="#6b7280">Decoding mode (context length: 131K tokens)</text>
+
+  <!-- Legend -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151">
+    <rect x="150" y="458" width="12" height="12" fill="#2563eb"/>
+    <text x="168" y="468">exact</text>
+    <rect x="240" y="458" width="12" height="12" fill="#059669"/>
+    <text x="258" y="468">fast</text>
+    <rect x="320" y="458" width="12" height="12" fill="#d97706"/>
+    <text x="338" y="468">turbo</text>
+  </g>
+</svg>

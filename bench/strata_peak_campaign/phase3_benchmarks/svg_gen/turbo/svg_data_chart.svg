@@ -1,0 +1,76 @@
+Group 1: center 186.67 → bars start at 186.67 - 54 = 132.67. Bars at x = 132.67, 132.67+32+6=170.67, 170.67+38=208.67.
+Group 2: center 420 → start 366. Bars at 366, 404, 442.
+Group 3: center 653.33 → start 599.33. Bars at 599.33, 637.33, 675.33.
+
+Colors: exact = #4C78A8 (blue), fast = #F2A659? Let's use a clean palette: exact #2E5E8A? Let's do:
+- exact: #3B6FB6
+- fast: #4CAF50? Hmm. Let's pick: exact = #5B8DBE, fast = #F0A04B? Actually typical: blue, orange, green.
+
+Let's use:
+- exact: #4E79A7
+- fast: #F28E2B
+- turbo: #59A14F
+
+Legend at top-right or bottom. Title at top.
+
+Value labels above bars: y = bar_y - 8.
+
+X-axis category labels: "Exact", "Fast", "Turbo" under each group center at y=440. Also maybe sub-label "131K context" as a note.
+
+Y-axis label "tok/s" rotated.
+
+Let me write the SVG.
+
+Gridlines: light gray #E5E7EB, axis lines #9CA3AF.
+
+Tick labels at x=60 (right-aligned), y aligned with gridline + 4 for baseline.
+
+Let me produce final SVG.
+
+Title: "Qwen4-35B-A3B Decode Speed by Quantization Mode (131K Context)" at x=400, y=32, font 20 bold, anchor middle. Subtitle: "tokens per second — higher is better" at y=52? Plot top is 70, so subtitle at y=54 fine.
+
+Legend: place at bottom center? Bottom margin is 60 (420 to 480), x labels at 440. Legend could go top-right inside. Let's put legend at top-right: x from 560 to 770, y ~ 40-60. Hmm, title is centered at 400 with width... title text may extend. Let's put legend below the chart? Bottom area: x labels at y=442, then legend at y=468. That works: legend row at y=466 with swatches.
+
+Legend items: three items centered. Widths: swatch 12x12 + text. Let's compute approximate: "Exact (16.5)" ~ 90px. Let's just place three legend items at x positions: 250, 400, 550 with anchor start after swatch.
+
+Simpler: legend group with three items:
+- item1: rect at x=230, y=458, text at x=246, y=468
+- item2: rect at x=350, y=458, text at 366
+- item3: rect at x=470, y=458, text at 486
+
+Text widths: "Exact" ~ 42px at font 13. So item1 spans 230 to ~292. item2 rect 350 → text 366-410. item3 470 → 486-540. Total from 230 to 540, center ~385. Slightly off-center; adjust to center 400: shift +15. So rects at 245, 365, 485. Fine.
+
+Actually let me include values in legend? No, value labels on bars.
+
+Let me finalize numbers precisely.
+
+Bars:
+1. exact: x=132.67, y=275.63, height=144.38 (420-275.63=144.37)
+2. fast: x=170.67, y=263.13, height=156.88
+3. turbo: x=208.67, y=77.00, height=343.00
+
+Group2:
+4. exact: x=366, y=275.63, h=144.37
+5. fast: x=404, y=263.13, h=156.88
+6. turbo: x=442, y=77, h=343
+
+Group3:
+7. exact: x=599.33, y=275.63
+8. fast: x=637.33, y=263.13
+9. turbo: x=675.33, y=77
+
+Wait — the chart is "comparing Qwen4-35B-A3B decode speeds: exact=16.5, fast=17.9, turbo=39.2". Hmm, is it one group of three bars, or three groups? The prompt says "grouped bar chart ... across 131K context, with ... X-axis categories". So X-axis categories = exact, fast, turbo — three categories, each with one bar? That's a simple bar chart, not grouped. But "grouped bar chart" with X-axis categories... Perhaps categories are the modes and there's a single series. Hmm.
+
+Given ambiguity, I think the cleanest interpretation: X-axis categories are the three modes (exact, fast, turbo), and it's a single-series bar chart. But they said "grouped bar chart". A grouped chart needs multiple series per category. Maybe categories could be... hmm, there's only one data set given.
+
+I'll interpret: X-axis categories = exact / fast / turbo, one bar per category (a bar chart). But to satisfy "grouped", I could... Actually, maybe the intent is that the chart has three bars grouped together in one cluster. I'll go with three categories each with one bar — that's the most faithful to the data. But the request explicitly says grouped bar chart with legend. A legend with three colors (one per mode) works fine.
+
+Hmm, but a "grouped bar chart" with a legend implies multiple series. To be safe and useful, I could do: X categories = exact, fast, turbo; and each category has one bar colored distinctly, legend showing the three modes. That's effectively a categorical bar chart. I'll do that but mention nothing. Actually the instruction says output only the SVG. So I'll just produce it.
+
+Alternatively, I could make it truly grouped: categories exact/fast/turbo with a single series each... no.
+
+Decision: single-series bar chart with three categories, distinct colors per category, legend listing the three modes. That satisfies title, legend, gridlines, value labels, X categories. Good.
+
+Hmm, but "grouped bar chart" — maybe they want bars grouped in the middle. Let me reconsider: maybe they want a chart where the three modes are grouped as one cluster (a "group" of three bars) — that's a single group. With X-axis categories... only one category then. That doesn't make sense with "X-axis categories" plural.
+
+I'll go with three categories, one bar each. Layout: plot x 70–770, three categories

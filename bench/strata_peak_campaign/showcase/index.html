@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Qwen4-35B-A3B Strata — Recent Generations Showcase</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f2430;
+      --border: #2a3040;
+      --text: #e6eaf2;
+      --muted: #9aa4b8;
+      --accent: #4f8cff;
+      --accent-2: #2dd4bf;
+      --good: #22c55e;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    nav.tabs {
+      max-width: 1360px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    nav.tabs button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    nav.tabs button.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1360px;
+      margin: 18px auto 48px;
+      padding: 0 24px;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-weight: 600; font-size: 15px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text);
+    }
+    .pill.pass { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .btn-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-link:hover { border-color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+      padding: 16px;
+    }
+    .grid-1 { padding: 16px; }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pane-label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    iframe.live {
+      width: 100%;
+      height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0b0d12;
+    }
+    .svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+      overflow: auto;
+    }
+    .svg-box img { max-width: 100%; height: auto; display: block; }
+    pre.code {
+      margin: 0;
+      padding: 14px;
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 460px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #dbe3f4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      iframe.live { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Qwen4-35B-A3B on Strata — Recent Generations Showcase</h1>
+      <p>RTX 2050 4 GB VRAM · Single-shot generations from today's Phase 3 campaign (zero manual edits)</p>
+    </div>
+    <div class="controls">
+      <div class="seg" id="mode-seg">
+        <button data-mode="turbo_full" class="active">Turbo (51.5 tok/s)</button>
+        <button data-mode="exact_full">Exact (24.1 tok/s)</button>
+        <button data-mode="compare">Side-by-Side</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="cat-tabs">
+    <button data-cat="games" class="active">Playable Games (2)</button>
+    <button data-cat="websites">Interactive Website (1)</button>
+    <button data-cat="svgs">Vector SVGs (3)</button>
+    <button data-cat="blender">3D Blender Scripts (2)</button>
+  </nav>
+
+  <main id="content"></main>
+
+  <script>
+    const BASE = "../phase3_benchmarks";
+    const ITEMS = {
+      games: [
+        {
+          id: "game_2d_shooter",
+          title: "2D Arcade Space Shooter (HTML5 Canvas + WebAudio Synth)",
+          kind: "iframe",
+          turbo: { path: `${BASE}/game_gen/turbo_full/game_2d_shooter.html`, tps: "52.2 tok/s", tok: "5,358 tok", note: "13.5 KB JS · particles + synth + pause" },
+          exact: { path: `${BASE}/game_gen/exact_full/game_2d_shooter.html`, tps: "24.0 tok/s", tok: "4,592 tok", note: "10.8 KB JS · particles + synth + pause" },
+        },
+        {
+          id: "game_3d_tunnel",
+          title: "3D Perspective Tunnel Runner (Pure JS 3D Projection)",
+          kind: "iframe",
+          turbo: { path: `${BASE}/game_gen/turbo_full/game_3d_tunnel.html`, tps: "51.0 tok/s", tok: "3,895 tok", note: "8.0 KB JS · 3D wireframe + collision" },
+          exact: { path: `${BASE}/game_gen/exact_full/game_3d_tunnel.html`, tps: "24.0 tok/s", tok: "5,307 tok", note: "11.3 KB JS · 3D wireframe + collision" },
+        },
+      ],
+      websites: [
+        {
+          id: "web_kanban",
+          title: "Interactive Kanban Board App (Add, Search, Move, localStorage, Dark/Light)",
+          kind: "iframe",
+          turbo: { path: `${BASE}/website_gen/turbo_full/web_kanban.html`, tps: "56.7 tok/s", tok: "3,914 tok", note: "5.9 KB JS · 1440px & 390px verified" },
+          exact: { path: `${BASE}/website_gen/exact_full/web_kanban.html`, tps: "24.0 tok/s", tok: "3,482 tok", note: "5.5 KB JS · 1440px & 390px verified" },
+        },
+      ],
+      svgs: [
+        {
+          id: "svg_strata_arch",
+          title: "Strata Engine Technical Architecture Diagram",
+          kind: "svg",
+          turbo: { path: `${BASE}/svg_gen/turbo_full/svg_strata_arch.svg`, tps: "51.5 tok/s", tok: "3,749 tok", note: "20 shapes · 38 labels" },
+          exact: { path: `${BASE}/svg_gen/exact_full/svg_strata_arch.svg`, tps: "23.0 tok/s", tok: "3,179 tok", note: "19 shapes · 33 labels" },
+        },
+        {
+          id: "svg_isometric_rack",
+          title: "Isometric 3D GPU Workstation Cube Illustration",
+          kind: "svg",
+          turbo: { path: `${BASE}/svg_gen/turbo_full/svg_isometric_rack.svg`, tps: "54.9 tok/s", tok: "3,614 tok", note: "57 vector primitives" },
+          exact: { path: `${BASE}/svg_gen/exact_full/svg_isometric_rack.svg`, tps: "24.8 tok/s", tok: "3,509 tok", note: "47 vector primitives" },
+        },
+        {
+          id: "svg_data_chart",
+          title: "Qwen4-35B-A3B Decode Speed Grouped Bar Chart",
+          kind: "svg",
+          turbo: { path: `${BASE}/svg_gen/turbo_full/svg_data_chart.svg`, tps: "51.9 tok/s", tok: "1,913 tok", note: "14 shapes · 18 labels" },
+          exact: { path: `${BASE}/svg_gen/exact_full/svg_data_chart.svg`, tps: "24.0 tok/s", tok: "1,944 tok", note: "18 shapes · 22 labels" },
+        },
+      ],
+      blender: [
+        {
+          id: "3d_mechanical_boolean",
+          title: "Articulated Mechanical Bracket (Boolean Cutouts + Metallic PBR)",
+          kind: "code",
+          turbo: { path: `${BASE}/blender_3d/turbo_full/3d_mechanical_boolean.py`, tps: "49.5 tok/s", tok: "2,674 tok", note: "Valid Python AST · BOOLEAN + Principled BSDF" },
+          exact: { path: `${BASE}/blender_3d/exact_full/3d_mechanical_boolean.py`, tps: "24.2 tok/s", tok: "2,887 tok", note: "Valid Python AST · BOOLEAN + Principled BSDF" },
+        },
+        {
+          id: "3d_product_render",
+          title: "Studio Product Render Scene (3-Point Area Lighting + PBR)",
+          kind: "code",
+          turbo: { path: `${BASE}/blender_3d/turbo_full/3d_product_render.py`, tps: "49.5 tok/s", tok: "3,539 tok", note: "Valid Python AST · 3-point AREA lights" },
+          exact: { path: `${BASE}/blender_3d/exact_full/3d_product_render.py`, tps: "24.0 tok/s", tok: "4,096 tok", note: "Valid Python AST · 3-point AREA lights" },
+        },
+      ],
+    };
+
+    let currentMode = "turbo_full";
+    let currentCat = "games";
+
+    function paneHTML(label, info, kind) {
+      const openBtn = `<a class="btn-link" href="${info.path}" target="_blank" rel="noopener">Open Fullscreen ↗</a>`;
+      let body = "";
+      if (kind === "iframe") {
+        body = `<iframe class="live" src="${info.path}" loading="lazy"></iframe>`;
+      } else if (kind === "svg") {
+        body = `<div class="svg-box"><img src="${info.path}" alt="${label}" /></div>`;
+      } else {
+        const cid = "code-" + Math.random().toString(36).slice(2);
+        body = `<pre class="code" id="${cid}">Loading ${info.path}...</pre>`;
+        setTimeout(() => {
+          fetch(info.path).then(r => r.text()).then(t => {
+            const el = document.getElementById(cid);
+            if (el) el.textContent = t;
+          }).catch(err => {
+            const el = document.getElementById(cid);
+            if (el) el.textContent = "Failed to load: " + err;
+          });
+        }, 0);
+      }
+      return `
+        <div class="pane">
+          <div class="pane-label">
+            <span><strong>${label}</strong> · ${info.tps} · ${info.tok} · ${info.note}</span>
+            ${openBtn}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("content");
+      const list = ITEMS[currentCat] || [];
+      root.innerHTML = list.map(item => {
+        const panes = currentMode === "compare"
+          ? `<div class="grid-2">${paneHTML("Turbo (51.5 tok/s)", item.turbo, item.kind)}${paneHTML("Exact (24.1 tok/s)", item.exact, item.kind)}</div>`
+          : `<div class="grid-1">${paneHTML(currentMode === "turbo_full" ? "Turbo (TS=3, PR=2.5)" : "Exact (TS=0, PR=0)", currentMode === "turbo_full" ? item.turbo : item.exact, item.kind)}</div>`;
+        return `
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">${item.title}</div>
+              <div class="meta">
+                <span class="pill pass">PASS</span>
+                <span class="pill">${item.id}</span>
+              </div>
+            </div>
+            ${panes}
+          </section>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("mode-seg").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-mode]");
+      if (!btn) return;
+      currentMode = btn.dataset.mode;
+      document.querySelectorAll("#mode-seg button").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    document.getElementById("cat-tabs").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-cat]");
+      if (!btn) return;
+      currentCat = btn.dataset.cat;
+      document.querySelectorAll("#cat-tabs button").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

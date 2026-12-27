@@ -1,0 +1,14 @@
+{
+  "arg_overrides": {
+    "--prefill": "128",
+    "--vram-reserve-mib": "584",
+    "--suffix-draft": "0"
+  },
+  "env_overrides": {},
+  "tail_skip": 3,
+  "prior": 3.0,
+  "best_wall_tps": 52.59,
+  "best_passed": 8,
+  "best_vram": 3731,
+  "best_tag": "p1_s0_r584"
+}

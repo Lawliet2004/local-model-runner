@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tunnel Runner</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; background:#000; overflow:hidden; font-family:'Courier New', monospace; }
+  #game { display:block; width:100%; height:100%; }
+  .overlay {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:18px;
+    background:rgba(0,0,10,0.85); color:#0ff; text-align:center; z-index:10;
+  }
+  .overlay h1 { font-size:42px; letter-spacing:6px; text-shadow:0 0 12px #0ff; }
+  .overlay p { color:#8ff; font-size:14px; line-height:1.6; }
+  .overlay .score-big { font-size:28px; color:#fff; }
+  button {
+    background:transparent; color:#0ff; border:2px solid #0ff;
+    padding:12px 34px; font-size:18px; font-family:inherit;
+    letter-spacing:3px; cursor:pointer; border-radius:4px;
+    transition:background .2s, color .2s;
+  }
+  button:hover { background:#0ff; color:#000; }
+  .hidden { display:none !important; }
+  #hud {
+    position:absolute; top:12px; left:14px; color:#0ff;
+    font-size:18px; z-index:5; text-shadow:0 0 6px #0ff;
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">SCORE: <span id="score">0</span></div>
+
+<div id="startScreen" class="overlay">
+  <h1>TUNNEL RUNNER</h1>
+  <p>Dodge the wireframe gates flying at you.<br>
+     Arrow keys / WASD move your ship up, down, left, right.<br>
+     Pass through each gate's opening to score.<br>
+     Speed increases over time. Good luck.</p>
+  <button id="startBtn">START</button>
+</div>
+
+<div id="gameOverScreen" class="overlay hidden">
+  <h1>GAME OVER</h1>
+  <div class="score-big">SCORE: <span id="finalScore">0</span></div>
+  <button id="restartBtn">RESTART</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const hud = document.getElementById("hud");
+  const scoreEl = document.getElementById("score");
+  const startScreen = document.getElementById("startScreen");
+  const overScreen = document.getElementById("gameOverScreen");
+  const finalScoreEl = document.getElementById("finalScore");
+
+  // ---------- world constants ----------
+  const TUNNEL_R = 220;        // tunnel radius in world units
+  const PLAYER_Z = 60;         // player's depth plane
+  const SPAWN_Z = 2400;        // where obstacles/stars appear
+  const DESPAWN_Z = 20;        // remove when past camera
+  const RING_COUNT = 14;
+  const RING_SPACING = 160;
+  const PLAYER_SIZE = 14;      // player hitbox half-extent
+
+  let W = 0, H = 0, focal = 0;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    focal = Math.min(W, H) * 0.9;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // ---------- game state ----------
+  let state = "start";         // start | playing | over
+  let player = { x: 0, y: 0 };
+  let speed = 14;              // world units per frame
+  let score = 0;
+  let obstacles = [];          // { z, hx, hy, hw, hh, hue, scored }
+  let rings = [];              // { z }
+  let stars = [];              // { x, y, z }
+  let spawnTimer = 0;
+  let elapsed = 0;
+  let keys = {};
+  let rafId = null;
+
+  // ---------- input ----------
+  window.addEventListener("keydown", function (e) {
+    keys[e.code] = true;
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    if ((e.code === "Enter" || e.code === "Space")) {
+      if (state === "start") startGame();
+      else if (state === "over") startGame();
+    }
+  });
+  window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("restartBtn").addEventListener("click", startGame);
+
+  // ---------- helpers ----------
+  function project(x, y, z) {
+    const s = focal / z;
+    return { x: W / 2 + x * s, y: H / 2 + y * s, s: s };
+  }
+
+  function resetWorld() {
+    player.x = 0; player.y = 0;
+    speed = 14; score = 0; elapsed = 0; spawnTimer = 0;
+    obstacles = [];
+    rings = [];
+    for (let i = 0; i < RING_COUNT; i++) {
+      rings.push({ z: DESPAWN_Z + i * RING_SPACING });
+    }
+    stars = [];
+    for (let i = 0; i < 120; i++) {
+      stars.push({
+        x: (Math.random() * 2 - 1) * TUNNEL_R * 2.2,
+        y: (Math.random() * 2 - 1) * TUNNEL_R * 2.2,
+        z: DESPAWN_Z + Math.random() * (SPAWN_Z - DESPAWN_Z)
+      });
+    }
+  }
+
+  function startGame() {
+    resetWorld();
+    state = "playing";
+    startScreen.classList.add("hidden");
+    overScreen.classList.add("hidden");
+    hud.classList.remove("hidden");
+    scoreEl.textContent = "0";
+    if (rafId === null) loop();
+  }
+
+  function gameOver() {
+    state = "over";
+    finalScoreEl.textContent = score;
+    overScreen.classList.remove("hidden");
+  }
+
+  function spawnObstacle() {
+    // gate: full wall covering tunnel cross-section with a hole
+    const hw = 55 + Math.random() * 30;   // hole half-width
+    const hh = 55 + Math.random() * 30;   // hole half-height
+    const limit = TUNNEL_R - hw - 20;
+    const hx = (Math.random() * 2 - 1) * Math.max(0, limit);
+    const hy = (Math.random() * 2 - 1) * Math.max(0, limit);
+    obstacles.push({
+      z: SPAWN_Z,
+      hx: hx, hy: hy, hw: hw, hh: hh,
+      hue: 180 + Math.random() * 120,
+      scored: false
+    });
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    elapsed += dt;
+    speed = 14 + elapsed * 0.35; // difficulty ramp
+    if (speed > 40) speed = 40;
+
+    // player movement
+    const move = 6 + speed * 0.15;
+    if (keys["ArrowLeft"] || keys["KeyA"]) player.x -= move;
+    if (keys["ArrowRight"]|| keys["KeyD"]) player.x += move;
+    if (keys["ArrowUp"]   || keys["KeyW"]) player.y -= move;
+    if (keys["ArrowDown"] || keys["KeyS"]) player.y += move;
+
+    // clamp inside tunnel circle
+    const maxR = TUNNEL_R - PLAYER_SIZE - 4;
+    const d = Math.hypot(player.x, player.y);
+    if (d > maxR) {
+      player.x *= maxR / d;
+      player.y *= maxR / d;
+    }
+
+    // rings scroll
+    for (const r of rings) {
+      r.z -= speed;
+      if (r.z < DESPAWN_Z) r.z += RING_COUNT * RING_SPACING;
+    }
+
+    // stars scroll
+    for (const s of stars) {
+      s.z -= speed;
+      if (s.z < DESPAWN_Z) {
+        s.z = SPAWN_Z;
+        s.x = (Math.random() * 2 - 1) * TUNNEL_R * 2.2;
+        s.y = (Math.random() * 2 - 1) * TUNNEL_R * 2.2;
+      }
+    }
+
+    // obstacle spawning (distance-based)
+    spawnTimer += speed;
+    const gap = Math.max(260, 420 - elapsed * 2);
+    if (spawnTimer >= gap) {
+      spawnTimer = 0;
+      spawnObstacle();
+    }
+
+    // obstacles move + collision
+    for (let i = obstacles.length - 1; i >= 0; i--) {

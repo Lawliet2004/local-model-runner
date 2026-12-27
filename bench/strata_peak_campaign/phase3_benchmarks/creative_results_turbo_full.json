@@ -1,0 +1,106 @@
+{
+  "label": "turbo_full",
+  "mode": "turbo",
+  "hw": {
+    "peak_vram_mib": 3699,
+    "peak_swap_mib": 7387,
+    "peak_rss_mib": 34,
+    "min_ram_avail_mib": 434,
+    "max_temp_c": 73,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 768
+  },
+  "suites": {
+    "blender_3d": [
+      {
+        "id": "3d_pavilion",
+        "passed": false,
+        "detail": "SyntaxError: '(' was never closed (<unknown>, line 342)",
+        "wall_tps": 49.55,
+        "tokens": 4096,
+        "finish": "length"
+      },
+      {
+        "id": "3d_mechanical_boolean",
+        "passed": true,
+        "detail": "ast_ok (mock_bpy_note: AttributeError: 'types.SimpleNamespace' object has no attribute 'collection')",
+        "wall_tps": 49.45,
+        "tokens": 2674,
+        "finish": "stop"
+      },
+      {
+        "id": "3d_product_render",
+        "passed": true,
+        "detail": "ast_ok (mock_bpy_note: AttributeError: 'types.SimpleNamespace' object has no attribute 'curves')",
+        "wall_tps": 49.5,
+        "tokens": 3539,
+        "finish": "stop"
+      }
+    ],
+    "svg_gen": [
+      {
+        "id": "svg_strata_arch",
+        "passed": true,
+        "detail": "shapes=20 texts=38 png=90781B",
+        "wall_tps": 51.51,
+        "tokens": 3749,
+        "finish": "stop"
+      },
+      {
+        "id": "svg_isometric_rack",
+        "passed": true,
+        "detail": "shapes=57 texts=0 png=81038B",
+        "wall_tps": 54.91,
+        "tokens": 3614,
+        "finish": "stop"
+      },
+      {
+        "id": "svg_data_chart",
+        "passed": true,
+        "detail": "shapes=14 texts=18 png=23911B",
+        "wall_tps": 51.92,
+        "tokens": 1913,
+        "finish": "stop"
+      }
+    ],
+    "website_gen": [
+      {
+        "id": "web_landing",
+        "passed": false,
+        "detail": "incomplete HTML document",
+        "wall_tps": 48.23,
+        "tokens": 6144,
+        "finish": "length"
+      },
+      {
+        "id": "web_kanban",
+        "passed": true,
+        "detail": "js=(scripts=1 chars=5979) desk=(png=27066B) mob=(png=25957B)",
+        "wall_tps": 56.71,
+        "tokens": 3914,
+        "finish": "stop"
+      }
+    ],
+    "game_gen": [
+      {
+        "id": "game_2d_shooter",
+        "passed": true,
+        "detail": "js=(scripts=1 chars=13509) render=(png=26013B)",
+        "wall_tps": 52.25,
+        "tokens": 5358,
+        "finish": "stop"
+      },
+      {
+        "id": "game_3d_tunnel",
+        "passed": true,
+        "detail": "js=(scripts=1 chars=8016) render=(png=104265B)",
+        "wall_tps": 51.03,
+        "tokens": 3895,
+        "finish": "stop"
+      }
+    ]
+  }
+}

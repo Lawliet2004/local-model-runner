@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <linearGradient id="gpuGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="540" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="480" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">
+    Strata LLM Inference Engine — Memory Hierarchy
+  </text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748b">
+    Cold-to-hot expert pipeline with speculative decoding
+  </text>
+
+  <!-- ================= NVMe SSD ================= -->
+  <g>
+    <rect x="20" y="110" width="190" height="280" rx="10" fill="#ffffff"
+          stroke="#475569" stroke-width="2"/>
+    <rect x="20" y="110" width="190" height="46" rx="10" fill="#475569"/>
+    <rect x="20" y="140" width="190" height="16" fill="#475569"/>
+    <text x="115" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">NVMe SSD</text>
+    <text x="115" y="180" text-anchor="middle" font-size="11" fill="#64748b">Tier 0 · Cold Storage</text>
+    <text x="36" y="215" font-size="13" fill="#0f172a">• Engram store</text>
+    <text x="36" y="245" font-size="13" fill="#0f172a">• Cold experts</text>
+    <text x="36" y="275" font-size="13" fill="#0f172a">  (disk-resident)</text>
+    <text x="36" y="305" font-size="13" fill="#0f172a">• Checkpoint shards</text>
+    <text x="36" y="335" font-size="13" fill="#0f172a">• Sparse expert index</text>
+  </g>
+
+  <!-- ================= DDR5 RAM ================= -->
+  <g>
+    <rect x="270" y="110" width="190" height="280" rx="10" fill="#ffffff"
+          stroke="#0e7490" stroke-width="2"/>
+    <rect x="270" y="110" width="190" height="46" rx="10" fill="#0e7490"/>
+    <rect x="270" y="140" width="190" height="16" fill="#0e7490"/>
+    <text x="365" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">DDR5 RAM</text>
+    <text x="365" y="180" text-anchor="middle" font-size="11" fill="#64748b">Tier 1 · Warm Tier</text>
+    <text x="286" y="215" font-size="13" fill="#0f172a">• Resident experts</text>
+    <text x="286" y="245" font-size="13" fill="#0f172a">• KV cache</text>
+    <text x="286" y="275" font-size="13" fill="#0f172a">• Prefetch / staging buffer</text>
+    <text x="286" y="305" font-size="13" fill="#0f172a">• Expert router tables</text>
+  </g>
+
+  <!-- ================= PCIe 4.0 x8 ================= -->
+  <g>
+    <rect x="520" y="110" width="140" height="280" rx="10" fill="#fff7ed"
+          stroke="#c2410c" stroke-width="2"/>
+    <rect x="520" y="110" width="140" height="46" rx="10" fill="#c2410c"/>
+    <rect x="520" y="140" width="140" height="16" fill="#c2410c"/>
+    <text x="590" y="139" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">PCIe 4.0 x8</text>
+    <text x="590" y="180" text-anchor="middle" font-size="11" fill="#9a3412">Interconnect</text>
+    <text x="590" y="215" text-anchor="middle" font-size="13" fill="#0f172a">DMA transfer</text>
+    <text x="590" y="245" text-anchor="middle" font-size="13" fill="#0f172a">Expert streaming</text>
+    <text x="590" y="275" text-anchor="middle" font-size="13" fill="#0f172a">~16 GB/s</text>
+    <text x="590" y="305" text-anchor="middle" font-size="13" fill="#0f172a">Bandwidth cap</text>
+  </g>
+
+  <!-- ================= RTX 2050 VRAM ================= -->
+  <g>
+    <rect x="720" y="110" width="220" height="280" rx="10" fill="url(#gpuGrad)"
+          stroke="#1e3a8a" stroke-width="2"/>
+    <rect x="720" y="110" width="220" height="46" rx="10" fill="#3b82f6"/>
+    <rect x="720" y="140" width="220" height="16" fill="#3b82f6"/>
+    <text x="830" y="139" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">RTX 205

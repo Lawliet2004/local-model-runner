@@ -1,0 +1,37 @@
+{
+  "run1_cold": {
+    "prompt_tokens": 4262,
+    "ttft_s": 11.112,
+    "prefill_tps": 383.55
+  },
+  "run1_turn2": {
+    "prompt_tokens": 4288,
+    "ttft_s": 2.388
+  },
+  "slot_save": {
+    "status": 507,
+    "res": {
+      "error": {
+        "code": 507,
+        "message": "session file: not enough disk space (157 MiB plus a reserve of 4096 MiB needed, 660 MiB free)",
+        "type": "server_error",
+        "kind": "storage"
+      }
+    },
+    "files": []
+  },
+  "run2_new_chat_same_sys": {
+    "prompt_tokens": 4269,
+    "ttft_s": 1.38,
+    "prefill_tps": 3094.07
+  },
+  "root_ttft_speedup": 8.05,
+  "hw": {
+    "peak_vram_mib": 3731,
+    "peak_swap_mib": 18654,
+    "min_ram_avail_mib": 547,
+    "max_temp_c": 64,
+    "safety_tripped": false,
+    "trip_reason": ""
+  }
+}

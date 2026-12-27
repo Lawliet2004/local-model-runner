@@ -1,0 +1,286 @@
+[
+  {
+    "tag": "avalon_4k",
+    "engine": "avalon",
+    "target_ctx": 4096,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3663,
+      "peak_swap_mib": 12361,
+      "min_ram_avail_mib": 7281,
+      "max_temp_c": 66,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 4568,
+      "completion_tokens": 256,
+      "ttft_s": 45.894,
+      "wall_prefill_tps": 99.53,
+      "wall_decode_tps": 23.13,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "prompt_tps": [
+        99.64
+      ],
+      "eval_tps": [
+        23.03
+      ],
+      "preloaded": null,
+      "oom": false
+    }
+  },
+  {
+    "tag": "avalon_16k",
+    "engine": "avalon",
+    "target_ctx": 16384,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3663,
+      "peak_swap_mib": 12232,
+      "min_ram_avail_mib": 7842,
+      "max_temp_c": 71,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 18958,
+      "completion_tokens": 256,
+      "ttft_s": 158.779,
+      "wall_prefill_tps": 119.4,
+      "wall_decode_tps": 25.89,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "prompt_tps": [
+        119.43
+      ],
+      "eval_tps": [
+        25.78
+      ],
+      "preloaded": null,
+      "oom": false
+    }
+  },
+  {
+    "tag": "avalon_32k",
+    "engine": "avalon",
+    "target_ctx": 32768,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3663,
+      "peak_swap_mib": 12484,
+      "min_ram_avail_mib": 8206,
+      "max_temp_c": 74,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 38051,
+      "completion_tokens": 256,
+      "ttft_s": 297.582,
+      "wall_prefill_tps": 127.87,
+      "wall_decode_tps": 18.82,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "prompt_tps": [
+        127.89
+      ],
+      "eval_tps": [
+        18.75
+      ],
+      "preloaded": null,
+      "oom": false
+    }
+  },
+  {
+    "tag": "avalon_46k",
+    "engine": "avalon",
+    "target_ctx": 48000,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3663,
+      "peak_swap_mib": 12662,
+      "min_ram_avail_mib": 7885,
+      "max_temp_c": 73,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 55877,
+      "completion_tokens": 256,
+      "ttft_s": 433.728,
+      "wall_prefill_tps": 128.83,
+      "wall_decode_tps": 21.03,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "prompt_tps": [
+        128.85
+      ],
+      "eval_tps": [
+        20.94
+      ],
+      "preloaded": null,
+      "oom": false
+    }
+  },
+  {
+    "tag": "strata_4k",
+    "engine": "strata",
+    "target_ctx": 4096,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3735,
+      "peak_swap_mib": 11846,
+      "min_ram_avail_mib": 370,
+      "max_temp_c": 70,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 4568,
+      "completion_tokens": 256,
+      "ttft_s": 10.623,
+      "wall_prefill_tps": 430.01,
+      "wall_decode_tps": 23.06,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "resident_gib": null,
+      "resident_experts": null,
+      "vram_slots": null,
+      "mtp_dropped": false,
+      "layer_major_refused": false,
+      "layer_major_ran": false,
+      "expert_hit_pct": null,
+      "mtp_accept_pct": null,
+      "ram_adapts": null,
+      "engine_done_tps": [
+        22.5
+      ],
+      "prefill_lines": []
+    }
+  },
+  {
+    "tag": "strata_16k",
+    "engine": "strata",
+    "target_ctx": 16384,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3737,
+      "peak_swap_mib": 11732,
+      "min_ram_avail_mib": 452,
+      "max_temp_c": 72,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 18958,
+      "completion_tokens": 256,
+      "ttft_s": 38.078,
+      "wall_prefill_tps": 497.87,
+      "wall_decode_tps": 18.69,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "resident_gib": null,
+      "resident_experts": null,
+      "vram_slots": null,
+      "mtp_dropped": false,
+      "layer_major_refused": false,
+      "layer_major_ran": false,
+      "expert_hit_pct": null,
+      "mtp_accept_pct": null,
+      "ram_adapts": null,
+      "engine_done_tps": [
+        18.2
+      ],
+      "prefill_lines": []
+    }
+  },
+  {
+    "tag": "strata_32k",
+    "engine": "strata",
+    "target_ctx": 32768,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3737,
+      "peak_swap_mib": 11530,
+      "min_ram_avail_mib": 460,
+      "max_temp_c": 74,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 38051,
+      "completion_tokens": 256,
+      "ttft_s": 77.788,
+      "wall_prefill_tps": 489.16,
+      "wall_decode_tps": 18.03,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "resident_gib": null,
+      "resident_experts": null,
+      "vram_slots": null,
+      "mtp_dropped": false,
+      "layer_major_refused": false,
+      "layer_major_ran": false,
+      "expert_hit_pct": null,
+      "mtp_accept_pct": null,
+      "ram_adapts": null,
+      "engine_done_tps": [
+        17.5
+      ],
+      "prefill_lines": []
+    }
+  },
+  {
+    "tag": "strata_46k",
+    "engine": "strata",
+    "target_ctx": 48000,
+    "ok": true,
+    "needle_found": true,
+    "hw": {
+      "peak_vram_mib": 3737,
+      "peak_swap_mib": 12101,
+      "min_ram_avail_mib": 384,
+      "max_temp_c": 74,
+      "safety_tripped": false,
+      "trip_reason": ""
+    },
+    "turn": {
+      "prompt_tokens": 55877,
+      "completion_tokens": 256,
+      "ttft_s": 117.449,
+      "wall_prefill_tps": 475.75,
+      "wall_decode_tps": 18.71,
+      "sanity_ok": true
+    },
+    "engine_log": {
+      "resident_gib": null,
+      "resident_experts": null,
+      "vram_slots": null,
+      "mtp_dropped": false,
+      "layer_major_refused": false,
+      "layer_major_ran": false,
+      "expert_hit_pct": null,
+      "mtp_accept_pct": null,
+      "ram_adapts": null,
+      "engine_done_tps": [
+        18.3
+      ],
+      "prefill_lines": []
+    }
+  }
+]

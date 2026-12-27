@@ -1,0 +1,27 @@
+{
+  "key": "ram-0",
+  "name": "ram-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-23T22:40:38.471452+00:00",
+  "cache": 547,
+  "reused": 0,
+  "engine_ms": 55804.0,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1099,
+  "decode": 19.693928750627194,
+  "prefill": 115.26951494916236,
+  "wall_decode": 19.48445492143711,
+  "acceptance": 0.6213872832369942,
+  "test_methods": 4,
+  "peak_vram_mib": 3715,
+  "peak_rss_mib": 8111,
+  "min_mem_avail_mib": 300,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

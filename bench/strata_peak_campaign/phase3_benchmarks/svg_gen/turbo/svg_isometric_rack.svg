@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <!-- Face gradients for clean vector shading -->
+    <linearGradient id="topFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4a5568"/>
+      <stop offset="100%" stop-color="#2d3748"/>
+    </linearGradient>
+    <linearGradient id="leftFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b3441"/>
+      <stop offset="100%" stop-color="#1a222d"/>
+    </linearGradient>
+    <linearGradient id="rightFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171e27"/>
+      <stop offset="100%" stop-color="#0d1218"/>
+    </linearGradient>
+
+    <!-- LED glow gradients -->
+    <radialGradient id="ledGreen" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#c8ffe4"/>
+      <stop offset="40%" stop-color="#34ff9d"/>
+      <stop offset="100%" stop-color="#0f9e5f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ledAmber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff3d6"/>
+      <stop offset="40%" stop-color="#ffb02e"/>
+      <stop offset="100%" stop-color="#b26a00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ledRed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd6e0"/>
+      <stop offset="40%" stop-color="#ff4d6d"/>
+      <stop offset="100%" stop-color="#a3003a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft glow filter for LEDs -->
+    <filter id="glow" x="-80%" y="-80%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Ground shadow -->
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="#0b0f14"/>
+
+  <!-- Ground shadow beneath the cube -->
+  <ellipse cx="400" cy="510" rx="230" ry="60" fill="url(#shadow)"/>
+
+  <!-- ================= CUBE FACES ================= -->
+  <!-- Top face: T(400,100) R(600,200) B(400,300) L(200,200) -->
+  <polygon points="400,100 600,200 400,300 200,200" fill="url(#topFace)" stroke="#5a6779" stroke-width="1.5"/>
+
+  <!-- Left face: L(200,200) B(400,300) B'(400,500) L'(200,400) -->
+  <polygon points="200,200 400,300 400,500 200,400" fill="url(#leftFace)" stroke="#3d4a5c" stroke-width="1.5"/>
+
+  <!-- Right face: B(400,300) R(600,200) R'(600,400) B'(400,500) -->
+  <polygon points="400,300 600,200 600,400 400,500" fill="url(#rightFace)" stroke="#2a3546" stroke-width="1.5"/>
+
+  <!-- Crisp edge highlights -->
+  <polyline points="200,200 400,100 600,200" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round"/>
+  <line x1="400" y1="300" x2="400" y2="500" stroke="#4a5a70" stroke-width="2"/>
+
+  <!-- ================= TOP FACE: GPU MODULE PANELS ================= -->
+  <!-- Two GPU slot panels drawn as isometric parallelograms -->
+  <g>
+    <polygon points="330,135 470,205 470,235 330,165" fill="#1c242f" stroke="#4a5a70" stroke-width="1"/>
+    <polygon points="330,185 470,255 470,285 330,215" fill="#1c242f" stroke="#4a5a70" stroke-width="1"/>
+    <!-- Slot handle bars -->
+    <line x1="345" y1="150" x2="455" y2="205" stroke="#6b7d95" stroke-width="3" stroke-linecap="round"/>
+    <line x1="345" y1="200" x2="455" y2="255" stroke="#6b7d95" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Top-face vent grille (isometric slats) -->
+  <g stroke="#5a6779" stroke-width="3" stroke-linecap="round">
+    <line x1="255" y1="182" x2="345" y2="227"/>
+    <line x1="275" y1="172" x2="365" y2="217"/>
+    <line x1="295" y1="162" x2="385" y2="207"/>
+    <line x1="415" y1="162" x2="505" y2="207"/>
+    <line x1="435" y1="172" x2="525" y2="217"/>
+    <line x1="455" y1="182" x2="545

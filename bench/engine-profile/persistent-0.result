@@ -1,0 +1,30 @@
+{
+  "key": "persistent-0",
+  "name": "persistent-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T00:42:20.016360+00:00",
+  "cache": 547,
+  "correct": 13,
+  "label_ppl": 1.5655233663822714,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 71443.8,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1241,
+  "decode": 17.370296652753634,
+  "prefill": 92.30321332707166,
+  "wall_decode": 17.197035455796954,
+  "acceptance": 0.5262054507337526,
+  "test_methods": 4,
+  "peak_vram_mib": 3675,
+  "peak_rss_mib": 10250,
+  "min_mem_avail_mib": 2824,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

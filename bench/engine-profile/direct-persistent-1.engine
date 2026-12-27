@@ -1,0 +1,292 @@
+[strata] 2026-12-24 10:49:22 engine started: /home/papan/Desktop/Projects/local model runner/engine/strata/engine/build-local-profile/strata --serve --pack /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/pack --native /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/qwen4-iq2s-trunk40.gguf --native-dense-gguf /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/qwen4-iq2s-trunk40.gguf --ple-gguf /home/papan/Desktop/Projects/local model runner/models/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file --mtp /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/mtp-rt-blk40 --mtp-q4 head --mtp-draft-vocab /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/mtp-rt-blk40/draft_vocab_en.bin --expert-profile /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/expert-profile.bin --expert-cache auto --prefill 256 --max-context 131072 --kv k8v4 --kv-resident 4096 --spec 4 --suffix-draft 3 --vram-reserve-mib 280 --pool-cores 2,4,6,8,10 --host-core first --aux-cpus auto --conversation-cache-mib 128 --prompt-cache 2 --prompt-cache-tail --resident-budget-gib 3 --conversation-cache-min-tokens 1024
+strata: sm_86 (Ampere): 19 speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept; ADAPT_FETCH is on because this card has 16 GiB of memory or less, it does not give bit-for-bit the same text, STRATA_ADAPT_FETCH=0 turns it off): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT QFUSE SMALL_UNR ADAPT_FETCH
+strata generate: memory guard: limit 14.8 GiB (source: meminfo), current 7.2 GiB, reclaimable cache credited 0.0 GiB; available 7.7 GiB (MemAvailable 7.7 GiB), floor 2560 MiB
+strata generate: PCIe probe: 13.4 GB/s host->device (best of 13.4 13.4 13.4 13.4) -> pcie_frac 0.37 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/pack experts (largest blob 1.35 MB), token embedding BF16 in mapped host memory (970 MiB, 1.0 s)
+strata generate: 172 MiB of weights loaded from /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/pack in 0.1 s (392 canonical tensors skipped: served natively)
+native dense: blk.3.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+strata: STRATA_HC_Q8=1: 0.33 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 494 native projection matrices, 1190.03 MiB of weights, in 0.6 s
+strata generate: PLE direct read probe: 131394 rows/s (fine)
+strata generate: the SSD is kept awake while rows are read: one page of the table after 100 ms without a read, until 60 s after the last request (STRATA_SSD_KEEPALIVE=0 turns it off)
+strata generate: profile /home/papan/Desktop/Projects/local model runner/models/strata-iq2s/expert-profile.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: KV streaming: 4096 of 131072 cells per QSA layer in VRAM, the K/V in 1.00 GiB of pinned RAM
+strata generate: PLE on, table 160003584 rows of /home/papan/Desktop/Projects/local model runner/models/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file
+strata generate: short of GPU memory: 1.32 GiB is free, and the draft layer (0.48 GiB), the head (0.33 GiB) and a working cache need about 2.54 GiB: this start runs without the draft layer (decode is slower; STRATA_MTP_KEEP=1 keeps it)
+strata generate: experimental native Q5_K head, 349634560 bytes, in 0.2 s
+strata generate: GPU 0: NVIDIA GeForce RTX 2050, compute capability 8.6
+strata generate: experts via mmap (--mmap-experts; the GGUF shards in place, no experts.bin)
+strata generate: the file tier reads unbuffered (STRATA_UNBUFFERED_LOAD=1)
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 18 (automatic), participating threads: 6
+strata generate: 5 pool workers on logical processors 2,4,6,8,10, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 2,4,...,10 (5 workers, your --pool-cores list, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 1 (on; 23 threads placed so far)
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 1122 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert cache auto: 0.81 GiB free, 280 MiB reserved (+0 MiB for the draft head) -> 583 slots
+strata generate: expert cache 574 slots, 0.53 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 574 of 574 slots from the profile in 0.9 s (664 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 5 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.78)
+strata generate: token graph hit path: 574 resident experts, decided on the device
+prefill: CPU share rule: the card's link reads 13.4 GB/s and 9666 of 10240 experts are not on it (9.7 GB, a stream floor of 719 ms), 5 pool workers: chunks up to 3072 tokens take the share, experts of up to 8 tokens go to the CPU. STRATA_PREFILL_CPU_SHARE_AUTO=0 keeps 3,072 and 8; STRATA_PREFILL_CPU_SHARE_MAX / _NT set them by hand.
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata: prompt kernels: chunks of 3072 tokens or more run 34 of 40 layers on the fused kernels and 6 on the FP16 path; shorter chunks run 34 on the staged fused entry and 6 on the FP16 path.
+FileExpertSource: RAM budget 3.00 GiB: 3280 of the 8.85 GiB of experts the GPU cache does not hold, by profile rank; the rest are read from the files
+FileExpertSource: the prompt path's lend region: 0 of its 441 slots keep their experts in RAM too (0.00 GiB of the budget's remaining 0.00 GiB)
+FileExpertSource: allocating 3.00 GiB page-locked cache complement
+FileExpertSource: 0.67 GiB really free for a 3.00 GiB page-locked complement; the model files' cached pages were released: 3.30 GiB free
+FileExpertSource: the rest comes from reclaimed cache of other files: page-locking it in steps, as far as the RAM allows (#1250)
+FileExpertSource: WARNING: only 2.00 of 3.00 GiB could be page-locked (the RAM left would fall under the reserve); the rest is resident but pageable, so its copies to the GPU go through the CPU (#1250)
+FileExpertSource: copied cache complement through layer 8/40 (0.60 GiB, 0 s)
+FileExpertSource: copied cache complement through layer 16/40 (1.08 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 24/40 (1.71 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 32/40 (2.16 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 40/40 (3.00 GiB, 1 s)
+FileExpertSource: mapped pinned cache complement ready: resident 3.00 GiB, pinned 2.00 GiB in 3 s; WARNING: only 2.00 of 3.00 GiB could be page-locked (the RAM left would fall under the reserve); the rest is resident but pageable, so its copies to the GPU go through the CPU (#1250); mlock failed (raise ulimit -l)
+FileExpertSource: 0 of the prompt path's 441 lendable slots keep their experts in RAM too (the others are read from the file when lent: not enough RAM for them)
+FileExpertSource: WARNING: 441 of 441 lendable slots (100%) will read their experts from the pack during a long prompt; expect a slower prompt read on 50K+ token prompts (one measurement: 18% uncovered cost 26%). Raise --resident-budget-gib (the lend region comes after the ranked experts) and restart; the line above should read N of N.
+strata generate: WARNING: a prompt chunk of 256 tokens lends 441 cache slots to the prompt path, but only 0 of their experts fit in RAM: the others are read from the SSD on every chunk, and prompts can read ~3x slower than with --prefill auto (#669). A larger --resident-budget-gib (the lend region comes after the ranked experts), or a smaller --prefill, keeps them all in RAM
+strata generate: resident RAM mode: 3.00 GiB of experts in RAM (page-locked), 574 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)
+strata generate: the file tier reads unbuffered (STRATA_UNBUFFERED_LOAD=1)
+strata generate: the mapped view of the experts stays open (not Windows)
+strata: the CPU prefill share is not armed by default: only 1.0 GiB of RAM is free (the share needs 0.27 GiB and 3.0 GiB left over). STRATA_PREFILL_CPU_SHARE=auto turns it on anyway
+strata serve: the prompt path borrows 441 CUDA0 cache slots (0.41 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 12 tokens, 71.7 MiB of device buffers
+strata serve: conversation cache: no SSD tier: no data folder (--pack is not under <data>/packs; --conversation-spill-dir sets one)
+strata serve: PCIe share: start 0.35 from 5 pool workers (assumed 20 GB/s of expert bytes) and the 13.4 GB/s link (was 0.37)
+strata serve: STRATA_ADAPT_FETCH=2 (the default for this card) is not used in this run (the resident RAM mode)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 193 MiB of VRAM free with everything loaded - LOW: requests may stall; add --vram-reserve-mib 599 to the config's args (or lower --max-context)
+strata verify: capturing the 1-token window (193 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 13.2 ms
+strata ab: GATE=STRATA_CPU_IQ_ALL_EXACT1 active=1
+strata verify: capturing the 2-token window (181 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 8.8 ms
+strata verify: capturing the 3-token window (169 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error) in 9.9 ms
+strata verify: capturing the 4-token window (157 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 8.8 ms
+strata verify: capturing the 5-token window (145 MiB of VRAM free)
+strata verify: captured the 5-token window (upload no error, sync no error) in 11.6 ms
+strata verify: capturing the 6-token window (133 MiB of VRAM free)
+strata verify: captured the 6-token window (upload no error, sync no error) in 8.4 ms
+strata verify: capturing the 12-token window (119 MiB of VRAM free)
+strata verify: captured the 12-token window (upload no error, sync no error) in 29.3 ms
+strata serve: window warm-up: ms per width 1:94 2:174 3:145 4:172 5:195 6:201 12:424, total 1496 ms
+strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+strata serve: 97 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 704 to the config's args, or lower --max-context.
+strata serve: prompt 37 tokens = 0 reused + 37 read in 2013 ms (18.4 tok/s), 1 generated in 79 ms (12.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 0 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 4.4% (13 hits / 297 lookups); 23 more read by the GPU over PCIe or from another GPU (7.2% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 0 exchanged with the VRAM tier, 5501 blob reads from the file
+strata serve: expert tiers: GPU 13 hits this request; since the start RAM 5034 blobs, files 5501 blobs 5151.1 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 11679.3 MB from storage (8066 major faults) for 5151.1 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 619 layers with a blob to read (4658 such experts, 4797 ready beside them, 1614 pool batches); per such layer: R 3.519 ms, C_r 1.022 ms, C_c 0.733 ms, the decode waited 2.335 ms; total waited 1445.5 ms, min(R, C_r) 584.0 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1961 ms (18.9 tok/s), 1 generated in 62 ms (16.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 4.8% (14 hits / 294 lookups); 26 more read by the GPU over PCIe or from another GPU (8.1% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 0 exchanged with the VRAM tier, 8718 blob reads from the file
+strata serve: expert tiers: GPU 14 hits this request; since the start RAM 8009 blobs, files 8718 blobs 7786.5 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2669.8 MB from storage (505 major faults) for 2635.4 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 304 layers with a blob to read (2706 such experts, 2839 ready beside them, 666 pool batches); per such layer: R 3.858 ms, C_r 1.153 ms, C_c 0.840 ms, the decode waited 2.865 ms; total waited 871.1 ms, min(R, C_r) 345.4 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1847 ms (20.0 tok/s), 1 generated in 57 ms (17.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 4.8% (14 hits / 292 lookups); 28 more read by the GPU over PCIe or from another GPU (8.8% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 0 exchanged with the VRAM tier, 11951 blob reads from the file
+strata serve: expert tiers: GPU 14 hits this request; since the start RAM 10978 blobs, files 11951 blobs 10448.1 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2694.5 MB from storage (30 major faults) for 2661.6 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 309 layers with a blob to read (2737 such experts, 2849 ready beside them, 677 pool batches); per such layer: R 3.346 ms, C_r 0.905 ms, C_c 0.648 ms, the decode waited 2.479 ms; total waited 765.9 ms, min(R, C_r) 276.4 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1745 ms (21.2 tok/s), 1 generated in 102 ms (9.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 4.5% (13 hits / 290 lookups); 30 more read by the GPU over PCIe or from another GPU (9.4% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 0 exchanged with the VRAM tier, 15184 blob reads from the file
+strata serve: expert tiers: GPU 13 hits this request; since the start RAM 14036 blobs, files 15184 blobs 13087.2 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2671.5 MB from storage (26 major faults) for 2639.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 306 layers with a blob to read (2710 such experts, 2842 ready beside them, 638 pool batches); per such layer: R 3.243 ms, C_r 0.872 ms, C_c 0.622 ms, the decode waited 2.389 ms; total waited 731.1 ms, min(R, C_r) 264.6 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1786 ms (20.7 tok/s), 1 generated in 52 ms (19.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 25.6% (77 hits / 301 lookups); 19 more read by the GPU over PCIe or from another GPU (5.9% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 74 exchanged with the VRAM tier, 18298 blob reads from the file
+strata serve: expert tiers: GPU 77 hits this request; since the start RAM 16468 blobs, files 18298 blobs 15704.9 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2650.2 MB from storage (34 major faults) for 2617.8 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 308 layers with a blob to read (2685 such experts, 2324 ready beside them, 671 pool batches); per such layer: R 3.386 ms, C_r 0.734 ms, C_c 0.663 ms, the decode waited 2.670 ms; total waited 822.5 ms, min(R, C_r) 224.8 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1813 ms (20.4 tok/s), 1 generated in 54 ms (18.5 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 24.2% (72 hits / 298 lookups); 22 more read by the GPU over PCIe or from another GPU (6.9% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 74 exchanged with the VRAM tier, 21414 blob reads from the file
+strata serve: expert tiers: GPU 72 hits this request; since the start RAM 18911 blobs, files 21414 blobs 18299.6 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2626.5 MB from storage (4 major faults) for 2594.7 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 308 layers with a blob to read (2654 such experts, 2382 ready beside them, 673 pool batches); per such layer: R 3.251 ms, C_r 0.714 ms, C_c 0.642 ms, the decode waited 2.564 ms; total waited 789.7 ms, min(R, C_r) 218.9 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1747 ms (21.2 tok/s), 1 generated in 50 ms (19.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 25.7% (77 hits / 300 lookups); 20 more read by the GPU over PCIe or from another GPU (6.2% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 74 exchanged with the VRAM tier, 24480 blob reads from the file
+strata serve: expert tiers: GPU 77 hits this request; since the start RAM 21369 blobs, files 24480 blobs 20831.8 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2563.4 MB from storage (1 major faults) for 2532.2 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 307 layers with a blob to read (2600 such experts, 2390 ready beside them, 661 pool batches); per such layer: R 3.057 ms, C_r 0.631 ms, C_c 0.542 ms, the decode waited 2.453 ms; total waited 753.1 ms, min(R, C_r) 193.0 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1757 ms (21.1 tok/s), 1 generated in 78 ms (12.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 26.8% (79 hits / 295 lookups); 25 more read by the GPU over PCIe or from another GPU (7.8% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 74 exchanged with the VRAM tier, 27603 blob reads from the file
+strata serve: expert tiers: GPU 79 hits this request; since the start RAM 23866 blobs, files 27603 blobs 23393.1 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2592.8 MB from storage (4 major faults) for 2561.3 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 305 layers with a blob to read (2609 such experts, 2383 ready beside them, 635 pool batches); per such layer: R 3.127 ms, C_r 0.662 ms, C_c 0.570 ms, the decode waited 2.499 ms; total waited 762.2 ms, min(R, C_r) 201.0 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1455 ms (25.4 tok/s), 1 generated in 43 ms (23.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 42.0% (128 hits / 305 lookups); 15 more read by the GPU over PCIe or from another GPU (4.7% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 125 exchanged with the VRAM tier, 30429 blob reads from the file
+strata serve: expert tiers: GPU 128 hits this request; since the start RAM 26024 blobs, files 30429 blobs 25713.7 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2349.2 MB from storage (1 major faults) for 2320.6 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 300 layers with a blob to read (2384 such experts, 2127 ready beside them, 627 pool batches); per such layer: R 2.900 ms, C_r 0.560 ms, C_c 0.530 ms, the decode waited 2.354 ms; total waited 706.1 ms, min(R, C_r) 167.6 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1545 ms (23.9 tok/s), 1 generated in 48 ms (20.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 41.7% (125 hits / 300 lookups); 20 more read by the GPU over PCIe or from another GPU (6.2% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 125 exchanged with the VRAM tier, 33279 blob reads from the file
+strata serve: expert tiers: GPU 125 hits this request; since the start RAM 28163 blobs, files 33279 blobs 28083.9 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2399.4 MB from storage (15 major faults) for 2370.2 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 303 layers with a blob to read (2431 such experts, 2087 ready beside them, 631 pool batches); per such layer: R 2.910 ms, C_r 0.542 ms, C_c 0.507 ms, the decode waited 2.392 ms; total waited 724.7 ms, min(R, C_r) 163.5 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1664 ms (22.2 tok/s), 1 generated in 47 ms (21.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 41.6% (127 hits / 305 lookups); 15 more read by the GPU over PCIe or from another GPU (4.7% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 125 exchanged with the VRAM tier, 36144 blob reads from the file
+strata serve: expert tiers: GPU 127 hits this request; since the start RAM 30291 blobs, files 36144 blobs 30442.2 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2401.9 MB from storage (3566 major faults) for 2358.3 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 304 layers with a blob to read (2420 such experts, 2107 ready beside them, 658 pool batches); per such layer: R 3.186 ms, C_r 0.799 ms, C_c 0.621 ms, the decode waited 2.632 ms; total waited 800.1 ms, min(R, C_r) 198.1 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: PCIe share: the CPU pool takes 59 us per missed expert (16.6 GB/s of expert bytes), the link 13.4 GB/s -> pcie_frac 0.45 (was 0.35; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1681 ms (22.0 tok/s), 1 generated in 108 ms (9.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 41.9% (129 hits / 308 lookups); 12 more read by the GPU over PCIe or from another GPU (3.8% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 125 exchanged with the VRAM tier, 39061 blob reads from the file
+strata serve: expert tiers: GPU 129 hits this request; since the start RAM 32459 blobs, files 39061 blobs 32842.1 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2495.7 MB from storage (16232 major faults) for 2399.9 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 311 layers with a blob to read (2434 such experts, 2158 ready beside them, 653 pool batches); per such layer: R 3.333 ms, C_r 0.744 ms, C_c 0.636 ms, the decode waited 2.691 ms; total waited 837.0 ms, min(R, C_r) 229.7 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1398 ms (26.5 tok/s), 1 generated in 42 ms (23.5 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 51.5% (158 hits / 307 lookups); 13 more read by the GPU over PCIe or from another GPU (4.1% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 175 exchanged with the VRAM tier, 41662 blob reads from the file
+strata serve: expert tiers: GPU 158 hits this request; since the start RAM 34365 blobs, files 41662 blobs 34995.9 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2214.5 MB from storage (8350 major faults) for 2153.8 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 297 layers with a blob to read (2216 such experts, 1771 ready beside them, 616 pool batches); per such layer: R 3.084 ms, C_r 0.537 ms, C_c 0.587 ms, the decode waited 2.600 ms; total waited 772.2 ms, min(R, C_r) 158.7 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1318 ms (28.1 tok/s), 1 generated in 50 ms (20.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 53.3% (162 hits / 304 lookups); 16 more read by the GPU over PCIe or from another GPU (5.0% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 175 exchanged with the VRAM tier, 44263 blob reads from the file
+strata serve: expert tiers: GPU 162 hits this request; since the start RAM 36271 blobs, files 44263 blobs 37160.9 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2194.2 MB from storage (589 major faults) for 2165.1 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 297 layers with a blob to read (2228 such experts, 1751 ready beside them, 609 pool batches); per such layer: R 2.860 ms, C_r 0.467 ms, C_c 0.510 ms, the decode waited 2.448 ms; total waited 727.0 ms, min(R, C_r) 138.5 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1442 ms (25.7 tok/s), 1 generated in 50 ms (20.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 50.6% (156 hits / 308 lookups); 12 more read by the GPU over PCIe or from another GPU (3.8% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 175 exchanged with the VRAM tier, 46873 blob reads from the file
+strata serve: expert tiers: GPU 156 hits this request; since the start RAM 38172 blobs, files 46873 blobs 39372.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2241.6 MB from storage (812 major faults) for 2211.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 302 layers with a blob to read (2275 such experts, 1729 ready beside them, 624 pool batches); per such layer: R 2.899 ms, C_r 0.492 ms, C_c 0.529 ms, the decode waited 2.450 ms; total waited 739.9 ms, min(R, C_r) 148.3 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 37 tokens = 0 reused + 37 read in 1383 ms (26.8 tok/s), 1 generated in 87 ms (11.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 49.5% (152 hits / 307 lookups); 13 more read by the GPU over PCIe or from another GPU (4.1% of all 320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 175 exchanged with the VRAM tier, 49542 blob reads from the file
+strata serve: expert tiers: GPU 152 hits this request; since the start RAM 40151 blobs, files 49542 blobs 41586.3 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2243.2 MB from storage (389 major faults) for 2214.4 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 302 layers with a blob to read (2252 such experts, 1777 ready beside them, 615 pool batches); per such layer: R 2.874 ms, C_r 0.483 ms, C_c 0.522 ms, the decode waited 2.406 ms; total waited 726.6 ms, min(R, C_r) 145.2 ms
+strata serve: KV streaming: 94.74% of 1900 block reads hit VRAM, 0.4 MiB read from RAM
+strata serve: conversation cache: skip parking (37 tokens, below the 1024 minimum; parked=0)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata serve: prompt 1077 tokens = 0 reused + 1077 read in 8792 ms (122.5 tok/s), 45 generated in 2804 ms (16.0 tok/s), drafts accepted 6 of 12, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 35.4% (5291 hits / 14939 lookups); 1381 more read by the GPU over PCIe or from another GPU (8.5% of all 16320 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 489 exchanged with the VRAM tier, 55060 blob reads from the file
+strata serve: resident RAM: 673 experts moved in in place of unused ones, 569 of them out of a stage buffer (STRATA_RAM_ADAPT)
+strata serve: expert tiers: GPU 5291 hits this request; since the start RAM 55004 blobs, files 55060 blobs 64546.4 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 23357.7 MB from storage (33524 major faults) for 22960.1 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 1336 layers with a blob to read (3514 such experts, 4790 ready beside them, 2648 pool batches); per such layer: R 1.175 ms, C_r 0.210 ms, C_c 0.135 ms, the decode waited 0.982 ms; total waited 1311.4 ms, min(R, C_r) 280.1 ms
+strata serve: KV streaming: 98.11% of 148470 block reads hit VRAM, 11.3 MiB read from RAM
+strata serve: suffix drafts: 6 windows, 6 of 12 drafts accepted
+strata serve: PCIe share: the CPU pool takes 56 us per missed expert (17.7 GB/s of expert bytes), the link 13.4 GB/s -> pcie_frac 0.40 (was 0.45; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: prompt 1151 tokens = 1121 reused + 30 read in 739 ms (40.6 tok/s), 52 generated in 2497 ms (20.8 tok/s), drafts accepted 11 of 21, 2 checkpoints
+strata serve: checkpoint pool: this request took 0 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 44.6% (8143 hits / 18265 lookups); 1575 more read by the GPU over PCIe or from another GPU (7.9% of all 19840 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 1105 exchanged with the VRAM tier, 59329 blob reads from the file
+strata serve: resident RAM: 1420 experts moved in in place of unused ones, 1276 of them out of a stage buffer (STRATA_RAM_ADAPT)
+strata serve: expert tiers: GPU 8143 hits this request; since the start RAM 65049 blobs, files 59329 blobs 67898.6 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 3406.4 MB from storage (2351 major faults) for 3352.2 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 1301 layers with a blob to read (3425 such experts, 6162 ready beside them, 2588 pool batches); per such layer: R 1.164 ms, C_r 0.323 ms, C_c 0.153 ms, the decode waited 0.875 ms; total waited 1138.1 ms, min(R, C_r) 409.7 ms
+strata serve: KV streaming: 99.27% of 413390 block reads hit VRAM, 12.1 MiB read from RAM
+strata serve: suffix drafts: 14 windows, 11 of 21 drafts accepted
+strata serve: conversation cache: skip parking (snapshot 200 MiB exceeds available budget)
+strata serve: prompt 129070 tokens = 0 reused + 129070 read in 1051826 ms (122.7 tok/s), 384 generated in 17321 ms (22.2 tok/s), drafts accepted 118 of 226, 2 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 45.0% (64846 hits / 144176 lookups); 13264 more read by the GPU over PCIe or from another GPU (8.4% of all 157440 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 5416 exchanged with the VRAM tier, 79971 blob reads from the file
+strata serve: resident RAM: 5017 experts moved in in place of unused ones, 4831 of them out of a stage buffer (STRATA_RAM_ADAPT)
+strata serve: expert tiers: GPU 64846 hits this request; since the start RAM 1374845 blobs, files 79971 blobs 2468488.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2419269.3 MB from storage (99382 major faults) for 2400589.4 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 6533 layers with a blob to read (15991 such experts, 37468 ready beside them, 12941 pool batches); per such layer: R 1.116 ms, C_r 0.358 ms, C_c 0.130 ms, the decode waited 0.793 ms; total waited 5180.4 ms, min(R, C_r) 2279.1 ms
+strata serve: KV streaming: 78.00% of 2541790 block reads hit VRAM, 2252.5 MiB read from RAM - OVERFLOW (too few resident cells)
+strata serve: suffix drafts: 76 windows, 118 of 226 drafts accepted
+strata serve: prompt 129472 tokens = 129453 reused + 19 read in 420 ms (45.2 tok/s), 741 generated in 34958 ms (21.2 tok/s), drafts accepted 168 of 399, 2 checkpoints
+strata serve: decode expert cache hit rate: 45.7% (130753 hits / 285859 lookups); 25181 more read by the GPU over PCIe or from another GPU (8.1% of all 311040 routed)
+strata serve: resident RAM: 3.00 GiB of experts in RAM, 13964 exchanged with the VRAM tier, 118972 blob reads from the file
+strata serve: resident RAM: 11134 experts moved in in place of unused ones, 10856 of them out of a stage buffer (STRATA_RAM_ADAPT)
+strata serve: expert tiers: GPU 130753 hits this request; since the start RAM 1505477 blobs, files 118972 blobs 2498526.2 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 30447.5 MB from storage (281 major faults) for 30038.1 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 13541 layers with a blob to read (31286 such experts, 72708 ready beside them, 26790 pool batches); per such layer: R 1.060 ms, C_r 0.335 ms, C_c 0.124 ms, the decode waited 0.763 ms; total waited 10335.1 ms, min(R, C_r) 4427.8 ms
+strata serve: KV streaming: 79.94% of 7625440 block reads hit VRAM, 6162.0 MiB read from RAM - OVERFLOW (too few resident cells)
+strata serve: suffix drafts: 133 windows, 168 of 399 drafts accepted

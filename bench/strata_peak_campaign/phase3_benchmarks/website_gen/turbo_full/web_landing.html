@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Strata Engine — run a 35B Mixture-of-Experts model locally on just 4GB of VRAM.">
+<title>Strata Engine — 35B MoE on 4GB VRAM</title>
+<style>
+  /* ============ RESET & TOKENS ============ */
+  :root{
+    --bg:#0b0e14;
+    --bg-2:#11151f;
+    --card:#161b26;
+    --border:#242b3a;
+    --text:#e6e9f0;
+    --muted:#8b93a7;
+    --accent:#4f8cff;
+    --accent-2:#7c5cff;
+    --good:#3ddc84;
+    --warn:#ffb020;
+    --bad:#ff5c5c;
+    --radius:12px;
+    --nav-h:64px;
+    --maxw:1100px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .container{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+
+  /* ============ STICKY NAV ============ */
+  .nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(11,14,20,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    height:var(--nav-h);
+  }
+  .nav-inner{
+    max-width:var(--maxw);margin:0 auto;padding:0 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    height:var(--nav-h);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand .logo{
+    width:28px;height:28px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:.8rem;color:#fff;font-weight:800;
+  }
+  .nav-links{display:flex;gap:24px;align-items:center}
+  .nav-links a{color:var(--muted);font-size:.95rem}
+  .nav-links a:hover{color:var(--text);text-decoration:none}
+  .btn{
+    display:inline-block;padding:10px 18px;border-radius:8px;
+    font-weight:600;font-size:.95rem;cursor:pointer;border:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,140,255,.35);text-decoration:none;color:#fff}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{border-color:var(--accent);text-decoration:none}
+  .nav-toggle{
+    display:none;background:none;border:none;color:var(--text);
+    font-size:1.5rem;cursor:pointer;padding:6px;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    padding:70px 0 60px;
+    background:
+      radial-gradient(1000px 500px at 70% -10%, rgba(79,140,255,.18), transparent 60%),
+      radial-gradient(800px 400px at 20% 110%, rgba(124,92,255,.15), transparent 60%);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start;
+  }
+  .hero h1{
+    font-size:clamp(2rem,4.5vw,3.2rem);
+    line-height:1.15;margin-bottom:16px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{color:var(--muted);font-size:1.05rem;margin-bottom:24px;max-width:520px}
+  .hero .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .badges{display:flex;gap:10px;flex-wrap:wrap}
+  .badge{
+    font-size:.78rem;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;padding:4px 12px;
+    background:var(--bg-2);
+  }
+
+  /* ============ CALCULATOR CARD ============ */
+  .calc{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:24px;
+    box-shadow:0 12px 40px rgba(0,0,0,.35);
+  }
+  .calc h2{font-size:1.05rem;margin-bottom:4px}
+  .calc .sub{color:var(--muted);font-size:.85rem;margin-bottom:18px}
+  .calc label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 6px}
+  .calc select,.calc input[type=range]{width:100%}
+  .calc select{
+    background:var(--bg-2);color:var(--text);
+    border:1px solid var(--border);border-radius:8px;
+    padding:10px;font-size:.95rem;
+  }
+  .calc select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input[type=range]{accent-color:var(--accent);cursor:pointer}
+  .range-row{display:flex;justify-content:space-between;align-items:center}
+  .range-val{font-weight:700;color:var(--text);font-size:.9rem}
+  .result{
+    margin-top:20px;padding:16px;border-radius:10px;
+    background:var(--bg-2);border:1px solid var(--border);
+    text-align:center;
+  }
+  .result .tok{
+    font-size:2rem;font-weight:800;
+    background:linear-gradient(135deg,var(--good),var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .result .unit{color:var(--muted);font-size:.85rem}
+  .result .detail{font-size:.8rem;color:var(--muted);margin-top:8px}
+  .vram-meter{
+    margin-top:14px;height:10px;border-radius:6px;
+    background:var(--bg-2);border:1px solid var(--border);overflow:hidden;
+  }
+  .vram-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--good),var(--warn),var(--bad));
+    transition:width .3s ease;
+  }
+  .vram-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:6px}
+
+  /* ============ SECTIONS ============ */
+  section{padding:64px 0}
+  .section-title{font-size:1.8rem;text-align:center;margin-bottom:8px}
+  .section-sub{color:var(--muted);text-align:center;margin-bottom:40px;max-width:640px;margin-left:auto;margin-right:auto}
+
+  /* ============ FEATURE GRID ============ */
+  .features{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  }
+  .feature-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:24px;
+    transition:transform .15s ease,border-color .15s ease;
+  }
+  .feature-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .feature-icon{
+    width:44px;height:44px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;margin-bottom:14px;
+  }
+  .feature-card h3{font-size:1.05rem;margin-bottom:8px}
+  .feature-card p{color:var(--muted);font-size:.92rem}
+
+  /* ============ COMPARISON TABLE ============ */
+  .table-wrap{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);overflow-x:auto;
+  }
+  table{width:100%;border-collapse:collapse;min-width:640px}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}
+  th{background:var(--bg-2);color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  .highlight-col{color:var(--good);font-weight:700}
+  .yes{color:var(--good)} .no{color:var(--bad)}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;border:1px solid var(--border)}
+  .tag.win{border-color:var(--good);color:var(--good)}
+
+  /* ============ CTA BAND ============ */
+  .cta-band{
+    text-align:center;background:var(--bg-2);
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  }
+  .cta-band h2{font-size:1.6rem;margin-bottom:10px}
+  .cta-band p{color:var(--muted);margin-bottom:20px}
+
+  /* ============ FOOTER ============ */
+  footer{padding:32px 0;color:var(--muted);font-size:.85rem;text-align:center}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .features{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .nav-toggle{display:block}
+    .nav-links{
+      position:absolute;top:var(--nav-h);left:0;right:0;
+      background:var(--bg-2);border-bottom:1px solid var(--border);
+      flex-direction:column;gap:0;padding:8px 0;
+      display:none;
+    }
+    .nav-links.open{display:flex}
+    .nav-links a{padding:12px 20px;width:100%}
+    .features{grid-template-columns:1fr}
+    section{padding:44px 0}
+    .hero{padding:40px 0}
+    .hero .cta-row .btn{flex:1;text-align:center}
+    /* Table becomes stacked cards on very small screens */
+    @media (max-width:520px){
+      table{min-width:0}
+      table,thead,tr,td{display:block;width:100%}
+      thead{display:none}
+      tr{border-bottom:1px solid var(--border);padding:10px 0}
+      td{border-bottom:none;padding:6px 16px}
+      td::before{
+        content:attr(data-label);
+        display:block;font-size:.72rem;color:var(--muted);
+        text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;
+      }
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ STICKY NAV ============ -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="logo">SE</span> Strata Engine
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <div class="nav-links" id="navLinks">
+      <a href="#features">Features</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#compare">Compare</a>
+      <a href="#download" class="btn btn-primary">Download</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO + CALCULATOR ============ -->
+<header class="hero" id="top">
+  <div class="container hero-grid">
+    <div>
+      <h1>A 35B MoE model.<br><span class="grad">4GB of VRAM.</span><br>Zero cloud calls.</h1>
+      <p class="lead">
+        Strata Engine runs a 35-billion-parameter Mixture-of-Experts model entirely on your
+        GPU using expert-tiered quantization and dynamic KV-cache paging — no server,
+        no API, no telemetry.
+      </p>
+      <div class="cta-row">
+        <a href="#download" class="btn btn-primary">Get Strata Engine</a>
+        <a href="#calculator" class="btn btn-ghost">Try the calculator</a>
+      </div>
+      <div class="badges">
+        <span class="badge">Windows · Linux · macOS</span>
+        <span class="badge">CUDA / ROCm / Metal</span>
+        <span class="badge">Apache-2.0 core</span>
+        <span class="badge">&lt; 30 MB installer</span>
+      </div>
+    </div>
+
+    <!-- Interactive throughput calculator -->
+    <div class="calc" id="calculator">
+      <h2>⚡ Live Throughput Calculator</h2>
+      <p class="sub">Estimate decode speed for your hardware. All math runs locally in your browser.</p>
+
+      <label for="quant">Quantization tier</label>
+      <select id="quant">
+        <option value="2.5">2.5-bit (expert-tiered, ~4.0 GB resident)</option>
+        <option value="3">3-bit (hybrid, ~4.4 GB + offload)</option>
+        <option value="4">4-bit (full offload mode)</option>
+      </select>
+
+      <div class="range-row">
+        <label for="bandwidth">Memory bandwidth (GB/s)</label>
+        <span class="range-val" id="bandwidthVal">60</span>
+      </div>
+      <input type="range" id="bandwidth" min="20" max="200" step="5" value="60">
+
+      <div class="range-row">
+        <label for="ctx">Context length (K tokens)</label>
+        <span class="range-val" id="ctxVal">8</span>
+      </div>
+      <input type="range" id="ctx" min="1" max="32" step="1" value="8">
+
+      <div class="result">
+        <div class="tok" id="tokPerSec">—</div>
+        <div class="unit">tokens / second (decode)</div>
+        <div class="detail" id="calcDetail"></div>
+      </div>
+
+      <div class="vram-meter"><div class="vram-fill" id="vramFill"></div></div>
+      <div class="vram-label">
+        <span>VRAM used</span><span id="vramUsed">0.0 GB / 4.0 GB</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ FEATURE GRID ============ -->
+<section id="features">
+  <div class="container">
+    <h2 class="section-title">Built for tight VRAM budgets</h2>
+    <p class="section-sub">Three core techniques let a 35B MoE fit inside consumer-grade 4GB cards without sacrificing quality.</p>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🧩</div>
+        <h3>Expert-Tiered Quantization</h3>
+        <p>Only the ~6B active experts per token are loaded at high precision; dormant experts stay at 2.5-bit in system RAM and are paged in on demand. Weights never exceed your VRAM budget.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📟</div>
+        <h3>Dynamic KV-Cache Paging</h3>
+        <p>The KV cache grows and shrinks per request with a paged allocator, so long contexts don't blow up your VRAM. 32K context on a 4GB card, no fixed pre-allocation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Fully Offline & Private</h3>
+        <p>No network calls, no telemetry, no account. Inference happens 100% on-device. Prompt data never leaves your machine — auditable and air-gap friendly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARISON TABLE ============ -->
+<section id="compare" style="background:var(--bg-2)">
+  <div class="container">
+    <h2 class="section-title">Strata Engine vs. the alternatives</h2>
+    <p class="section-sub">How a local 35B MoE stacks up against cloud APIs and other local runtimes.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Strata Engine</th>
+            <th>Cloud API (35B class)</th>
+            <th>Generic local runner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Capability">Min VRAM required</td>
+            <td class="highlight-col" data-label="Strata Engine">4 GB</td>
+            <td data-label="Cloud API">— (server-side)</td>
+            <td data-label="Generic local runner">16–24 GB</td>
+          </tr>
+          <tr>
+            <td data-label="Capability">Decode throughput (typical)</td>
+            <td class="highlight-col" data-label="Strata Engine">25–60 tok/s</td>
+            <td data-label="Cloud API">30–80 tok/s</td>
+            <td data-label="Generic local runner">5–15 tok/s</td>
+          </tr>
+          <tr>
+            <td data-label="Capability">Runs offline</td>
+            <td class="yes" data-label="Strata Engine">✔ Yes</td>
+            <td class="no" data-label="Cloud API">✘ No</td>
+            <td class="yes" data-label="Generic local runner">✔ Yes</td>
+          </tr>
+          <tr>
+            <td data-label="Capability">Per-token cost</td>
+            <td class="highlight-col" data-label="Strata Engine">$0.00</td>
+            <td data-label="Cloud API">$0.001–0.01</td>
+            <td data-label="Generic local runner">$0.00 (electricity)</td>
+          </tr>
+          <tr>
+            <td data-label="Capability">Max context on 4GB card</td>
+            <td class="highlight-col" data-label="Strata Engine">32K</td>
+            <td data-label="Cloud API">varies</td>
+            <td class="no" data-label="Generic local runner">4K (OOM)</td>
+          </tr>
+          <tr>
+            <td data-label="Capability">Hardware reach</td>
+            <td data-label="Strata Engine"><span class="tag win">GTX 1650 → RTX 4060</span></td>
+            <td data-label="Cloud API"><span class="tag">any device</span></td>
+            <td data-label="Generic local runner"><span class="tag">high-end GPUs only</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section class="cta-band" id="download">
+  <div class="container">
+    <h2>Run 35B on the GPU you already own.</h2>
+    <p>Free, open-source, and under 30 MB. Works on 4GB VRAM out of the box.</p>
+    <a href="#top" class="btn btn-primary">Download Strata Engine v1.0</a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    © 2025 Strata Engine Project · Apache-2.0 core · Model weights licensed separately.<br>
+    Throughput estimates are illustrative; actual performance varies by hardware and prompt.
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Mobile nav toggle ---------- */
+  var toggle = document.getElementById('navToggle');
+  var links  = document.getElementById('navLinks');
+  toggle.addEventListener('click', function(){
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.textContent = open ? '✕' : '☰';
+  });
+  // Close menu when a link is clicked (mobile)
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded','false');
+      toggle.textContent = '☰';
+    });
+  });
+
+  /* ---------- Throughput calculator ----------
+     Model assumptions (documented, illustrative):
+     - 35B total MoE params, ~6B ACTIVE params per decoded token.
+     - Bytes read per token ≈ activeParams * bits/8 + KV-cache attention read.
+     - Decode speed ≈ bandwidth / bytesReadPerToken (memory-bound regime).
+     - KV cache scales with context; resident VRAM tracks quant tier.
+  ------------------------------------------------ */
+  var ACTIVE_PARAMS_B = 6;      // billions of active params per token
+  var KV_PER_K_TOKEN  = 0.35;   // GB of KV cache per 1K tokens (approx)
+  var VRAM_BUDGET     = 4.0;    // GB
+
+  var quantEl   = document.getElementById('quant');
+  var bwEl      = document.getElementById('bandwidth');
+  var ctxEl     = document.getElementById('ctx');
+  var bwVal     = document.getElementById('bandwidthVal');
+  var ctxVal    = document.getElementById('ctxVal');
+  var tokEl     = document.getElementById('tokPerSec');
+  var detailEl  = document.getElementById('calcDetail');
+  var fillEl    = document.getElementById('vramFill');
+  var usedEl    = document.getElementById('vramUsed');
+
+  function update(){
+    var bits = parseFloat(quantEl.value);
+    var bw   = parseFloat(bwEl.value);
+    var ctxK = parseFloat(ctxEl.value);
+
+    bwVal.textContent  = bw;
+    ctxVal.textContent = ctxK;
+
+    // Resident weight footprint for the chosen tier (GB)

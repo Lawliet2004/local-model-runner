@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" role="img" aria-label="Grouped bar chart of Qwen4-35B-A3B decode speeds">
+  <rect width="800" height="480" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="400" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">Qwen4-35B-A3B Decode Speed</text>
+  <text x="400" y="56" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6b7280">131K context window · tokens per second</text>
+
+  <!-- Plot area: x 80..760, y 60..400 (0..40 tok/s, 8.5 px per unit) -->
+  <rect x="80" y="60" width="680" height="340" fill="#f9fafb"/>
+
+  <!-- Y gridlines + labels -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="end">
+    <line x1="80" y1="400"   x2="760" y2="400"   stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="404">0</text>
+    <line x1="80" y1="357.5" x2="760" y2="357.5" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="361.5">5</text>
+    <line x1="80" y1="315"   x2="760" y2="315"   stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="319">10</text>
+    <line x1="80" y1="272.5" x2="760" y2="272.5" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="276.5">15</text>
+    <line x1="80" y1="230"   x2="760" y2="230"   stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="234">20</text>
+    <line x1="80" y1="187.5" x2="760" y2="187.5" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="191.5">25</text>
+    <line x1="80" y1="145"   x2="760" y2="145"   stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="149">30</text>
+    <line x1="80" y1="102.5" x2="760" y2="102.5" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="106.5">35</text>
+    <line x1="80" y1="60"    x2="760" y2="60"    stroke="#e5e7eb" stroke-width="1"/>
+    <text x="72" y="64">40</text>
+  </g>
+
+  <!-- Y axis title -->
+  <text x="26" y="230" transform="rotate(-90 26 230)" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#374151">tok/s</text>
+
+  <!-- Axes -->
+  <line x1="80" y1="60" x2="80" y2="400" stroke="#9ca3af" stroke-width="1.5"/>
+  <line x1="80" y1="400" x2="760" y2="400" stroke="#9ca3af" stroke-width="1.5"/>
+
+  <!-- Bars -->
+  <g>
+    <!-- exact = 16.5 -> height 140.25, y 259.75 -->
+    <rect x="148.33" y="259.75" width="90" height="140.25" fill="#2563eb"/>
+    <text x="193.33" y="252" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">16.5</text>
+
+    <!-- fast = 17.9 -> height 152.15, y 247.85 -->
+    <rect x="374.99" y="247.85" width="90" height="152.15" fill="#059669"/>
+    <text x="419.99" y="240" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">17.9</text>
+
+    <!-- turbo = 39.2 -> height 333.2, y 66.8 -->
+    <rect x="601.66" y="66.8" width="90" height="333.2" fill="#dc2626"/>
+    <text x="646.66" y="59" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">39.2</text>
+  </g>
+
+  <!-- X-axis categories -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#374151" text-anchor="middle">
+    <text x="193.33" y="424">exact</text>
+    <text x="419.99" y="424">fast</text>
+    <text x="646.66" y="424">turbo</text>
+  </g>
+  <text x="420" y="446" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280">decoding mode</text>
+
+  <!-- Legend -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#374151">
+    <rect x="150" y="460" width="12" height="12" fill="#2563eb"/>
+    <text x="168" y="470">exact</

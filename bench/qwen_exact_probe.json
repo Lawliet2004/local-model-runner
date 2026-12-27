@@ -1,0 +1,36 @@
+{
+  "cell": "qwen4_131k",
+  "label": "exact_probe",
+  "engine": "qwen4",
+  "profile": "131k",
+  "mode": "exact",
+  "ok": true,
+  "load_s": 15.02,
+  "expert_cache_mib": 547,
+  "prompt_tokens": 129850,
+  "completion_tokens": 374,
+  "pp_wall_s": 1112.14,
+  "pp_tps": 116.8,
+  "tg_wall_s": 28.54,
+  "tg_tps_avg": 13.1,
+  "tg_tps_median_chunk": 12.66,
+  "tg_tps_peak_chunk": 24.24,
+  "log_stats": {
+    "done_tps": 13.1,
+    "cache_hit_pct": 40.7,
+    "accept_pct": 63.716814159292035
+  },
+  "needles_found": [
+    "ORION-7391-KILO",
+    "VEGA-4826-SIERRA",
+    "LYRA-9154-DELTA"
+  ],
+  "needle_recall": "3/3",
+  "has_nan": false,
+  "is_loop": false,
+  "sanity_ok": true,
+  "answer_preview": "## 1. Needle values (exact strings)\n\n| Variable | Value |\n|---|---|\n| `NEEDLE_EARLY_ALPHA_CODE` | `ORION-7391-KILO` |\n| `NEEDLE_MID_BETA_CODE` | `VEGA-4826-SIERRA` |\n| `NEEDLE_LATE_GAMMA_CODE` | `LYRA-9154-DELTA` |\n\n## 2. Fibonacci function\n\n```python\ndef fib_list(n: int) -> list[int]:\n    \"\"\"Return the first n Fibonacci numbers (F0=0, F1=1). Empty list for n <= 0.\"\"\"\n    if n <= 0:\n        return",
+  "peak_vram_mib": 3671,
+  "peak_rss_mib": 7921,
+  "min_mem_avail_mib": 857
+}

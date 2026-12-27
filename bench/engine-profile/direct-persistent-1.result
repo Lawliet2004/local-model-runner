@@ -1,0 +1,30 @@
+{
+  "key": "direct-persistent-1",
+  "name": "direct-persistent-1",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T05:19:21.315814+00:00",
+  "cache": 547,
+  "correct": 14,
+  "label_ppl": 1.4298636105709392,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 52278.5,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1143,
+  "decode": 21.86367244660807,
+  "prefill": 122.68622594776537,
+  "wall_decode": 21.664192677581408,
+  "acceptance": 0.4576,
+  "test_methods": 4,
+  "peak_vram_mib": 3673,
+  "peak_rss_mib": 7545,
+  "min_mem_avail_mib": 704,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

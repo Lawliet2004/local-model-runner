@@ -1,0 +1,122 @@
+diff --git a/engine/include/strata/core/expert_source.hpp b/engine/include/strata/core/expert_source.hpp
+index 6a3ddb1..92eb1c8 100644
+--- a/engine/include/strata/core/expert_source.hpp
++++ b/engine/include/strata/core/expert_source.hpp
+@@ -1130,6 +1130,12 @@ private:
+     int64_t gate_closed_w_ = 0, gate_flips_ = 0;
+     std::vector<Fill> async_todo_;
+     std::vector<std::thread> async_th_;
++    // One outstanding batch per source. Keep the Linux AIO context alive across layers.
++    std::thread direct_reader_;
++    std::mutex direct_mu_;
++    std::condition_variable direct_cv_;
++    std::function<void()> direct_job_;
++    bool direct_stop_ = false, direct_pending_ = false;
+     std::atomic<size_t> async_next_{0};
+     std::atomic<int64_t> async_end_ns_{0};
+     std::chrono::steady_clock::time_point async_t0_{};
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 9431dc1..7552d30 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -1689,6 +1689,15 @@ bool FileExpertSource::open(const std::string& pack_dir, int64_t n_layers, int64
+ 
+ void FileExpertSource::close() {
+     prefetch_end();
++    if (direct_reader_.joinable()) {
++        {
++            std::lock_guard<std::mutex> lock(direct_mu_);
++            direct_stop_ = true;
++        }
++        direct_cv_.notify_one();
++        direct_reader_.join();
++        direct_stop_ = false;
++    }
+     ram_stop();
+     io_stop();
+     inputs_.clear();
+@@ -2627,6 +2636,39 @@ int64_t FileExpertSource::prefetch_begin(int64_t layer, const int64_t* experts,
+     };
+     const size_t nt = direct ? std::min<size_t>(4, (async_todo_.size() + 15) / 16)
+                              : std::min<size_t>(async_todo_.size(), (size_t) std::max(1, fetch_threads_));
++#if defined(__linux__)
++    // Recreating a thread for each layer also destroys its thread-local io_setup
++    // context. That teardown can dominate the entire decode on a small RAM tier.
++    static const bool reuse = [] {
++        const char* v = std::getenv("STRATA_REUSE_AIO");
++        return v && std::atoi(v) == 1;
++    }();
++    if (direct && nt == 1 && reuse) {
++        if (!direct_reader_.joinable()) {
++            direct_reader_ = std::thread([this] {
++                std::unique_lock<std::mutex> lock(direct_mu_);
++                for (;;) {
++                    direct_cv_.wait(lock, [this] { return direct_stop_ || direct_job_; });
++                    if (direct_stop_) return;
++                    auto job = std::move(direct_job_);
++                    direct_job_ = nullptr;
++                    lock.unlock();
++                    job();
++                    lock.lock();
++                    direct_pending_ = false;
++                    direct_cv_.notify_all();
++                }
++            });
++        }
++        {
++            std::lock_guard<std::mutex> lock(direct_mu_);
++            direct_job_ = work;
++            direct_pending_ = true;
++        }
++        direct_cv_.notify_one();
++        return np;
++    }
++#endif
+     for (size_t t = 0; t < nt; ++t) async_th_.emplace_back(work);
+     return np;
+ }
+@@ -2664,7 +2706,12 @@ bool FileExpertSource::zc_roles(int64_t layer, int64_t expert, const uint8_t** p
+ }
+ 
+ void FileExpertSource::prefetch_end() {
+-    if (async_th_.empty()) return;
++    if (async_th_.empty()) {
++        if (!direct_reader_.joinable()) return;
++        std::unique_lock<std::mutex> lock(direct_mu_);
++        if (async_todo_.empty()) return;
++        direct_cv_.wait(lock, [this] { return !direct_pending_; });
++    }
+     for (std::thread& t : async_th_) t.join();
+     async_th_.clear();
+     async_fill_us_ = (double) async_end_ns_.load(std::memory_order_relaxed) / 1e3;
+diff --git a/engine/tests/core/file_expert_source_test.cpp b/engine/tests/core/file_expert_source_test.cpp
+index bb3ca48..1128dd3 100644
+--- a/engine/tests/core/file_expert_source_test.cpp
++++ b/engine/tests/core/file_expert_source_test.cpp
+@@ -195,8 +195,8 @@ void test_native_variable_layout() {
+     using namespace strata::kernels::cpu;
+     constexpr int64_t layers = 2;
+     constexpr int64_t experts = 3;
+-    constexpr int64_t embedding = 2560;
+-    constexpr int64_t feed_forward = 640;
++    constexpr int64_t embedding = H;
++    constexpr int64_t feed_forward = FF;
+     TempDirectory dir;
+ 
+     NativeFmt first_fmt, second_fmt;
+@@ -642,6 +642,15 @@ void test_unbuffered_reads() {
+ #endif
+     require(source.unbuffered(), "set_unbuffered succeeded but the source is not unbuffered");
+     const int64_t batch[experts] = {0, 1, 2};
++#if defined(__linux__)
++    if (const char* v = std::getenv("STRATA_REUSE_AIO"); v && std::atoi(v) == 1) {
++        for (int64_t l = 0; l < layers; ++l) {
++            uint8_t pending[experts]{};
++            require(source.prefetch_begin(l, batch, experts, pending) > 0, "async batch did not start");
++            source.prefetch_end();
++        }
++    }
++#endif
+     source.prefetch(1, batch, experts);   // layer 1 in one batch: three adjacent blobs
+     for (int64_t l = 0; l < layers; ++l)
+         for (int64_t e = 0; e < experts; ++e) {

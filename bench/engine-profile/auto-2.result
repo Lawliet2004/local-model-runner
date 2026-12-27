@@ -1,0 +1,30 @@
+{
+  "key": "auto-2",
+  "name": "auto-2",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T10:15:45.277692+00:00",
+  "cache": 439,
+  "correct": 16,
+  "label_ppl": 1.4208751718907364,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 64207.3,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1312,
+  "decode": 20.433813600634195,
+  "prefill": 534.3088381967004,
+  "wall_decode": 20.243725047904213,
+  "acceptance": 0.6401273885350318,
+  "test_methods": 4,
+  "peak_vram_mib": 3671,
+  "peak_rss_mib": 8116,
+  "min_mem_avail_mib": 760,
+  "coding": {
+    "generated_ok": false,
+    "independent": 12,
+    "total": 12,
+    "detail": "     # header only, no data\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=1)\n",
+    "error": ""
+  }
+}

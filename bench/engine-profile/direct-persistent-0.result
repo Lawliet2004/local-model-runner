@@ -1,0 +1,30 @@
+{
+  "key": "direct-persistent-0",
+  "name": "direct-persistent-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T01:43:24.536058+00:00",
+  "cache": 547,
+  "correct": 15,
+  "label_ppl": 1.4038132023600303,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 66461.9,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1415,
+  "decode": 21.290393443461593,
+  "prefill": 120.62326866367887,
+  "wall_decode": 21.14213991294731,
+  "acceptance": 0.5144230769230769,
+  "test_methods": 4,
+  "peak_vram_mib": 3673,
+  "peak_rss_mib": 8717,
+  "min_mem_avail_mib": 555,
+  "coding": {
+    "generated_ok": false,
+    "independent": 12,
+    "total": 12,
+    "detail": "\"))  # header only, no rows\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=1)\n",
+    "error": ""
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "key": "baseline-0",
+  "name": "baseline-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-23T22:17:55.069991+00:00",
+  "cache": 547,
+  "reused": 0,
+  "engine_ms": 75186.0,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1085,
+  "decode": 14.430878089005931,
+  "prefill": 119.20538827728696,
+  "wall_decode": 14.114971934868498,
+  "acceptance": 0.6403785488958991,
+  "test_methods": 4,
+  "peak_vram_mib": 3715,
+  "peak_rss_mib": 7382,
+  "min_mem_avail_mib": 316,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

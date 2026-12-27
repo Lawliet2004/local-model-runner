@@ -1,0 +1,30 @@
+{
+  "key": "adaptive-0",
+  "name": "adaptive-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T00:16:12.203168+00:00",
+  "cache": 547,
+  "correct": 15,
+  "label_ppl": 1.4473079577673014,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 61659.100000000006,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1153,
+  "decode": 18.69959178774909,
+  "prefill": 88.88896325158507,
+  "wall_decode": 18.49028549923341,
+  "acceptance": 0.5700483091787439,
+  "test_methods": 4,
+  "peak_vram_mib": 3675,
+  "peak_rss_mib": 8781,
+  "min_mem_avail_mib": 2473,
+  "coding": {
+    "generated_ok": false,
+    "independent": 12,
+    "total": 12,
+    "detail": "lidate(\"id,qty\\n\u90e8\u4ef6-7,12\\n\u03a9-3,0\\n\"))\n                    ^^^^^^^^\nNameError: name 'validate' is not defined\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (errors=4)\n",
+    "error": ""
+  }
+}

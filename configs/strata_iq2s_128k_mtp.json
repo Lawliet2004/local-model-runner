@@ -1,7 +1,7 @@
 {
-  "exe": "/home/papan/Desktop/Projects/qwen4a35b runner/engine/strata/engine/build-q4lite/strata",
+  "exe": "/home/papan/Desktop/Projects/local model runner/engine/strata/engine/build-q4lite/strata",
   "model_name": "qwen4-35b-a3b",
-  "tokenizer": "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/pack/tokenizer",
+  "tokenizer": "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/pack/tokenizer",
   "aliases": ["qwen4-35b-a3b", "Qwen4-35B-A3B"],
   "reasoning_budget_tokens": 2048,
   "sampling": {
@@ -10,14 +10,14 @@
     "min_p": 0.05
   },
   "args": [
-    "--pack", "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/pack",
-    "--native", "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/qwen4-iq2s-trunk40.gguf",
-    "--native-dense-gguf", "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/qwen4-iq2s-trunk40.gguf",
-    "--ple-gguf", "/home/papan/Desktop/Projects/qwen4a35b runner/models/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file",
-    "--mtp", "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/mtp-rt-blk40",
+    "--pack", "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/pack",
+    "--native", "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/qwen4-iq2s-trunk40.gguf",
+    "--native-dense-gguf", "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/qwen4-iq2s-trunk40.gguf",
+    "--ple-gguf", "/home/papan/Desktop/Projects/local model runner/models/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file",
+    "--mtp", "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/mtp-rt-blk40",
     "--mtp-q4", "all",
-    "--mtp-draft-vocab", "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/mtp-rt-blk40/draft_vocab_en.bin",
-    "--expert-profile", "/home/papan/Desktop/Projects/qwen4a35b runner/models/strata-iq2s/expert-profile.bin",
+    "--mtp-draft-vocab", "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/mtp-rt-blk40/draft_vocab_en.bin",
+    "--expert-profile", "/home/papan/Desktop/Projects/local model runner/models/strata-iq2s/expert-profile.bin",
     "--expert-cache", "auto",
     "--prefill", "256",
     "--max-context", "131072",

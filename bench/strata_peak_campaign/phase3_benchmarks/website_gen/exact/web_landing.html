@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strata Engine — 35B MoE Inference on 4GB VRAM</title>
+<meta name="description" content="Strata Engine: local 35B Mixture-of-Experts inference on just 4GB of VRAM. Fast, quantized, offline-first.">
+<style>
+  /* ============ RESET & TOKENS ============ */
+  :root{
+    --bg:#0b0e14;
+    --bg-2:#11151f;
+    --card:#161b26;
+    --border:#232a38;
+    --text:#e8ecf3;
+    --muted:#8b94a7;
+    --accent:#4f8cff;
+    --accent-2:#7c5cff;
+    --good:#3ddc84;
+    --warn:#ffb020;
+    --bad:#ff5c5c;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --maxw:1120px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .container{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  section{padding:72px 0}
+  h2.section-title{font-size:1.9rem;margin-bottom:8px}
+  p.section-sub{color:var(--muted);margin-bottom:32px;max-width:640px}
+
+  /* ============ STICKY NAV ============ */
+  .nav{
+    position:sticky;top:0;z-index:100;
+    background:rgba(11,14,20,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    max-width:var(--maxw);margin:0 auto;padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand .logo{
+    width:28px;height:28px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:.8rem;font-weight:800;color:#fff;
+  }
+  .nav-links{display:flex;gap:22px;align-items:center}
+  .nav-links a{color:var(--muted);font-size:.95rem}
+  .nav-links a:hover{color:var(--text);text-decoration:none}
+  .btn{
+    display:inline-block;padding:10px 18px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;font-weight:600;border:none;cursor:pointer;font-size:.95rem;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);text-decoration:none;color:#fff}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .btn.ghost:hover{border-color:var(--accent)}
+  .nav-toggle{
+    display:none;background:none;border:1px solid var(--border);border-radius:8px;
+    color:var(--text);font-size:1.2rem;padding:6px 12px;cursor:pointer;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    padding:80px 0 64px;
+    background:
+      radial-gradient(1000px 500px at 20% -10%, rgba(79,140,255,.18), transparent),
+      radial-gradient(800px 400px at 85% 10%, rgba(124,92,255,.15), transparent);
+  }
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+  .hero h1{font-size:2.6rem;line-height:1.15;margin-bottom:16px}
+  .hero h1 .grad{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{color:var(--muted);font-size:1.05rem;margin-bottom:24px;max-width:520px}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .badges{display:flex;gap:10px;flex-wrap:wrap}
+  .badge{
+    font-size:.78rem;color:var(--muted);border:1px solid var(--border);
+    border-radius:999px;padding:5px 12px;background:var(--bg-2);
+  }
+
+  /* ============ CALCULATOR ============ */
+  .calc-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);
+  }
+  .calc-card h3{font-size:1.05rem;margin-bottom:4px}
+  .calc-card .hint{font-size:.8rem;color:var(--muted);margin-bottom:18px}
+  .calc-row{margin-bottom:16px}
+  .calc-row label{
+    display:flex;justify-content:space-between;font-size:.85rem;
+    color:var(--muted);margin-bottom:6px;
+  }
+  .calc-row label output{color:var(--text);font-weight:600}
+  input[type=range]{
+    width:100%;appearance:none;height:6px;border-radius:4px;
+    background:var(--border);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    appearance:none;width:18px;height:18px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    border:2px solid #fff2;cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;border:2px solid #fff2;
+    background:var(--accent);cursor:pointer;
+  }
+  .seg{display:flex;gap:6px;margin-bottom:16px}
+  .seg button{
+    flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--border);
+    background:var(--bg-2);color:var(--muted);cursor:pointer;font-size:.85rem;
+    transition:all .15s ease;
+  }
+  .seg button.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;border-color:transparent;font-weight:600;
+  }
+  .result{
+    margin-top:18px;padding:16px;border-radius:10px;
+    background:var(--bg-2);border:1px solid var(--border);text-align:center;
+  }
+  .result .tps{font-size:2rem;font-weight:800;color:var(--good)}
+  .result .tps-label{font-size:.8rem;color:var(--muted)}
+  .result .meta{font-size:.78rem;color:var(--muted);margin-top:8px}
+  .fit-note{font-size:.8rem;margin-top:10px;text-align:center}
+  .fit-note.ok{color:var(--good)}
+  .fit-note.over{color:var(--warn)}
+
+  /* ============ FEATURE GRID ============ */
+  .features{background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .feature-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:24px;transition:transform .15s ease,border-color .15s ease;
+  }
+  .feature-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .feature-card .icon{
+    width:44px;height:44px;border-radius:12px;margin-bottom:14px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  }
+  .feature-card h3{font-size:1.05rem;margin-bottom:8px}
+  .feature-card p{color:var(--muted);font-size:.92rem}
+
+  /* ============ COMPARISON TABLE ============ */
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
+  table{width:100%;border-collapse:collapse;min-width:640px}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}
+  th{background:var(--bg-2);color:var(--muted);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  td.ours{color:var(--text);font-weight:600}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600}
+  .pill.good{background:rgba(61,220,132,.15);color:var(--good)}
+  .pill.warn{background:rgba(255,176,32,.15);color:var(--warn)}
+  .pill.bad{background:rgba(255,92,92,.15);color:var(--bad)}
+
+  /* ============ CTA BAND ============ */
+  .cta-band{
+    text-align:center;background:linear-gradient(135deg,rgba(79,140,255,.12),rgba(124,92,255,.12));
+    border-top:1px solid var(--border);
+  }
+  .cta-band h2{font-size:1.8rem;margin-bottom:10px}
+  .cta-band

@@ -1,0 +1,252 @@
+diff --git a/ggml/include/ggml-backend.h b/ggml/include/ggml-backend.h
+index 1e6f580..8c611bd 100644
+--- a/ggml/include/ggml-backend.h
++++ b/ggml/include/ggml-backend.h
+@@ -460,6 +460,11 @@ extern "C" {
+     GGML_API ggml_backend_buffer_t      ggml_backend_cpu_buffer_from_ptr(void * ptr, size_t size);
+     GGML_API ggml_backend_buffer_type_t ggml_backend_cpu_buffer_type(void);
+ 
++    // Runtime MoE tail-skip gear control (-1 = env default, 0 = exact, 1..9 = tail-skip rank)
++    GGML_API void ggml_moe_cache_set_tail_skip(int rank);
++    GGML_API int  ggml_moe_cache_get_tail_skip(void);
++    GGML_API int  ggml_moe_cache_get_default_tail_skip(void);
++
+ #ifdef  __cplusplus
+ }
+ #endif
+diff --git a/ggml/src/ggml-backend-moe-cache.h b/ggml/src/ggml-backend-moe-cache.h
+index 069a0cc..67a4679 100644
+--- a/ggml/src/ggml-backend-moe-cache.h
++++ b/ggml/src/ggml-backend-moe-cache.h
+@@ -347,6 +347,11 @@ struct ggml_moe_cache_api {
+     // GGML_CUDA_MOE_CACHE_MIN_EXPERT_KB, is never discovered: its layer has no shape); 1 otherwise, an unknown layer
+     // included (a draft's, before its first presentation)
+     int  (*hosts)(void * session, const void * gate, const void * up, const void * down);
++    // Runtime per-request MoE tail-skip gear shifting: rank < 0 restores startup env default,
++    // 0 = exact (all routed experts), 1..9 = skip missed experts routed only at rank >= R.
++    void (*set_tail_skip)(int rank);
++    int  (*get_tail_skip)(void);
++    int  (*get_default_tail_skip)(void);
+ };
+ 
+ GGML_API struct ggml_moe_cache_api ggml_moe_cache;
+diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
+index d2717de..1e0872e 100644
+--- a/ggml/src/ggml-backend.cpp
++++ b/ggml/src/ggml-backend.cpp
+@@ -24,6 +24,20 @@ void ggml_moe_cache_unregister(const void * owner) {
+     }
+ }
+ 
++void ggml_moe_cache_set_tail_skip(int rank) {
++    if (ggml_moe_cache.set_tail_skip) {
++        ggml_moe_cache.set_tail_skip(rank);
++    }
++}
++
++int ggml_moe_cache_get_tail_skip(void) {
++    return ggml_moe_cache.get_tail_skip ? ggml_moe_cache.get_tail_skip() : 0;
++}
++
++int ggml_moe_cache_get_default_tail_skip(void) {
++    return ggml_moe_cache.get_default_tail_skip ? ggml_moe_cache.get_default_tail_skip() : 0;
++}
++
+ #include <assert.h>
+ #include <limits.h>
+ #include <stdarg.h>
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index f3eb624..fb4e78f 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -20,6 +20,7 @@
+ #include "mtmd-helper.h"
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <cstddef>
+ #include <cinttypes>
+ #include <exception>
+@@ -29,6 +30,9 @@
+ #include <utility>
+ #include <fstream>
+ 
++// Runtime server-level baseline MoE tail-skip gear (-1 = startup env default, 0 = exact, 1..9 = rank)
++static std::atomic<int> g_server_moe_tail_skip{-1};
++
+ // fix problem with std::min and std::max
+ #if defined(_WIN32)
+ #define WIN32_LEAN_AND_MEAN
+@@ -2066,6 +2070,14 @@ private:
+             return false;
+         }
+ 
++        // Apply per-request MoE tail-skip gear override (or restore server baseline) with zero reload / zero KV loss.
++        if (task.params.moe_tail_skip >= 0) {
++            ggml_moe_cache_set_tail_skip(task.params.moe_tail_skip);
++            SLT_DBG(slot, "moe_tail_skip override = %d\n", ggml_moe_cache_get_tail_skip());
++        } else {
++            ggml_moe_cache_set_tail_skip(g_server_moe_tail_skip.load(std::memory_order_relaxed));
++        }
++
+         SLT_DBG(slot, "launching slot : %s\n", safe_json_to_str(slot.to_json()).c_str());
+ 
+         // initialize samplers
+@@ -5787,6 +5799,52 @@ void server_routes::init_routes() {
+         return res;
+     };
+ 
++    this->get_moe_gear = [this](const server_http_req &) {
++        auto res = create_response();
++        const int active = ggml_moe_cache_get_tail_skip();
++        const int def    = ggml_moe_cache_get_default_tail_skip();
++        const char * mode = active == 0 ? "exact" : (active >= 7 ? "fast" : "turbo");
++        res->ok(json{
++            {"tail_skip", active},
++            {"default_tail_skip", def},
++            {"mode", mode},
++            {"engine", "avalon"},
++            {"slot_save_enabled", !params.slot_save_path.empty()},
++        });
++        return res;
++    };
++
++    this->post_moe_gear = [this](const server_http_req & req) {
++        auto res = create_response();
++        try {
++            const json data = json::parse(req.body);
++            int rank = -1;
++            if (data.contains("tail_skip")) {
++                rank = data.at("tail_skip").get<int>();
++            } else if (data.contains("mode")) {
++                const std::string m = data.at("mode").get<std::string>();
++                if (m == "exact") rank = 0;
++                else if (m == "fast") rank = 7;
++                else if (m == "turbo") rank = 6;
++                else rank = -1;
++            }
++            g_server_moe_tail_skip.store(rank, std::memory_order_relaxed);
++            ggml_moe_cache_set_tail_skip(rank);
++            const int active = ggml_moe_cache_get_tail_skip();
++            const int def    = ggml_moe_cache_get_default_tail_skip();
++            const char * mode = active == 0 ? "exact" : (active >= 7 ? "fast" : "turbo");
++            res->ok(json{
++                {"tail_skip", active},
++                {"default_tail_skip", def},
++                {"mode", mode},
++                {"engine", "avalon"},
++            });
++        } catch (const std::exception & e) {
++            res->error(format_error_response(std::string("Invalid /moe/gear payload: ") + e.what(), ERROR_TYPE_INVALID_REQUEST));
++        }
++        return res;
++    };
++
+     this->get_props = [this](const server_http_req &) {
+         auto res = create_response(true);
+         // note: do NOT use ctx_server here, this endpoint must be accessible during sleep
+diff --git a/tools/server/server-context.h b/tools/server/server-context.h
+index ddbb150..7f33718 100644
+--- a/tools/server/server-context.h
++++ b/tools/server/server-context.h
+@@ -133,6 +133,8 @@ struct server_routes {
+     server_http_context::handler_t get_metrics;
+     server_http_context::handler_t get_slots;
+     server_http_context::handler_t post_slots;
++    server_http_context::handler_t get_moe_gear;
++    server_http_context::handler_t post_moe_gear;
+     server_http_context::handler_t get_props;
+     server_http_context::handler_t post_props;
+     server_http_context::handler_t post_infill;
+diff --git a/tools/server/server-schema.cpp b/tools/server/server-schema.cpp
+index 54e126a..d5bca7f 100644
+--- a/tools/server/server-schema.cpp
++++ b/tools/server/server-schema.cpp
+@@ -68,6 +68,10 @@ std::vector<std::unique_ptr<field>> make_llama_cmpl_schema(const common_params &
+         ->set_hard_limits(0, INT32_MAX)
+         ->set_desc("Min chunk size to attempt reusing from the cache via KV shifting. See --cache-reuse arg"));
+ 
++    add((new field_num("moe_tail_skip", params.moe_tail_skip))
++        ->set_hard_limits(-1, 9)
++        ->set_desc("Per-request MoE tail-skip rank override (-1 = server default, 0 = exact lossless, 1..9 = skip missed tail experts)"));
++
+     // TODO: implement t_max_prompt_ms
+     // add((new field_num("t_max_prompt_ms", params.t_max_prompt_ms))
+ 
+diff --git a/tools/server/server-task.h b/tools/server/server-task.h
+index 6eb7386..c6cbf40 100644
+--- a/tools/server/server-task.h
++++ b/tools/server/server-task.h
+@@ -66,6 +66,7 @@ struct task_params {
+     int32_t n_cmpl    =  1; // number of completions to generate from this prompt
+ 
+     int32_t n_cache_reuse = 0; // min chunk size to attempt reusing from the cache via KV shifting (0 = disabled)
++    int32_t moe_tail_skip = -1; // per-request MoE tail-skip override (-1 = server default, 0 = exact, 1..9 = rank)
+ 
+     int64_t t_max_prompt_ms  = -1; // TODO: implement
+     int64_t t_max_predict_ms = -1; // if positive, limit the generation phase to this time limit
+diff --git a/tools/server/server.cpp b/tools/server/server.cpp
+index 871e827..aeb81e7 100644
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -302,6 +302,9 @@ int llama_server(common_params & params, int argc, char ** argv, server_child &
+     // Save & load slots
+     ctx_http.get ("/slots",                    ex_wrapper(routes.get_slots));
+     ctx_http.post("/slots/:id_slot",           ex_wrapper(routes.post_slots));
++    // Runtime MoE tail-skip gear control (zero reload / zero KV loss)
++    ctx_http.get ("/moe/gear",                 ex_wrapper(routes.get_moe_gear));
++    ctx_http.post("/moe/gear",                 ex_wrapper(routes.post_moe_gear));
+ 
+     // resumable streaming: a child binds the local session factories, the router binds
+     // proxies that resolve the owning child, see server-stream.h
+diff --git a/ggml/src/ggml-cuda/moe-cache.cu b/ggml/src/ggml-cuda/moe-cache.cu
+index 21ab738..280d714 100644
+--- a/ggml/src/ggml-cuda/moe-cache.cu
++++ b/ggml/src/ggml-cuda/moe-cache.cu
+@@ -10822,12 +10844,34 @@ static void moe_cache_cpu_counts(uint64_t * rows, uint64_t * experts, uint64_t *
+     *later   = g_moe_cpu_later.load(std::memory_order_relaxed);
+ }
+ 
+-static int moe_hosted_tail_skip(moe_hosted_state & st, moe_hosted_layer & layer, int rows, int32_t * cpu_rows, int n_cpu) {
+-    static const int rank = [] {
++static int moe_cache_get_default_tail_skip(void) {
++    static const int def_rank = [] {
+         const char * v = getenv("GGML_CUDA_MOE_TAIL_SKIP");
+         const int r = v ? atoi(v) : 7;
+         return r > 0 && r < 10 ? r : 0;
+     }();
++    return def_rank;
++}
++
++static std::atomic<int> g_moe_tail_skip_override{-1};
++
++static void moe_cache_set_tail_skip(int rank) {
++    if (rank < 0) {
++        g_moe_tail_skip_override.store(-1, std::memory_order_relaxed);
++    } else if (rank == 0 || rank >= 10) {
++        g_moe_tail_skip_override.store(0, std::memory_order_relaxed);
++    } else {
++        g_moe_tail_skip_override.store(rank, std::memory_order_relaxed);
++    }
++}
++
++static int moe_cache_get_tail_skip(void) {
++    const int ov = g_moe_tail_skip_override.load(std::memory_order_relaxed);
++    return ov >= 0 ? ov : moe_cache_get_default_tail_skip();
++}
++
++static int moe_hosted_tail_skip(moe_hosted_state & st, moe_hosted_layer & layer, int rows, int32_t * cpu_rows, int n_cpu) {
++    const int rank = moe_cache_get_tail_skip();
+     if (rank == 0 || n_cpu == 0 || rows > moe_small_pass_max() * layer.n_used) {
+         return n_cpu;
+     }
+@@ -14562,6 +14606,9 @@ void ggml_moe_cache_register(const void * owner) {
+     ggml_moe_cache.borrows = moe_cache_borrows;
+     ggml_moe_cache.stats = moe_cache_stats;
+     ggml_moe_cache.cpu_counts = moe_cache_cpu_counts;
++    ggml_moe_cache.set_tail_skip = moe_cache_set_tail_skip;
++    ggml_moe_cache.get_tail_skip = moe_cache_get_tail_skip;
++    ggml_moe_cache.get_default_tail_skip = moe_cache_get_default_tail_skip;
+ }
+ 
+ #endif

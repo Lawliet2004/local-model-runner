@@ -1,0 +1,60 @@
+{
+  "label": "fast",
+  "mode": "fast",
+  "passed": 2,
+  "total": 3,
+  "hw": {
+    "peak_vram_mib": 3675,
+    "peak_swap_mib": 9340,
+    "peak_rss_mib": 30,
+    "min_ram_avail_mib": 498,
+    "max_temp_c": 65,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 595
+  },
+  "log_stats": {
+    "vram_slots": null,
+    "expert_hit_pct_mean": null,
+    "expert_hit_pct_last": null,
+    "pcie_pct_mean": null,
+    "drafts_accepted": 0,
+    "drafts_attempted": 0,
+    "mtp_accept_pct": 0.0,
+    "kv_vram_hit_pct_mean": null,
+    "kv_overflow": false,
+    "io_wait_ms_total": 0.0,
+    "decode_timing_samples": [],
+    "verify_profile_samples": [],
+    "commit_timing_samples": [],
+    "tail_skip_mentions": 0
+  },
+  "tasks": [
+    {
+      "task": "pi_bugfix",
+      "passed": true,
+      "detail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK",
+      "rc": 0,
+      "wall_s": 72.56,
+      "error": null
+    },
+    {
+      "task": "pi_feature",
+      "passed": true,
+      "detail": "ok",
+      "rc": 0,
+      "wall_s": 165.51,
+      "error": null
+    },
+    {
+      "task": "pi_refactor",
+      "passed": false,
+      "detail": "Command '['node', '/home/papan/.local/lib/node_modules/@earendil-works/pi-coding-agent/dist/cli.js', '-ne', '--provider', 'local-qwen4', '--model', 'qwen4-35b-a3b', '--append-system-prompt', '/home/papan/Desktop/Projects/local model runner/skills/qwen-iterate/SKILL.md', '--append-system-prompt', 'Limit work to 6 rounds.', '-p', 'Refactor `legacy.py` into clean helper functions (`compute_subtotal`, `apply_bulk_discount`, `process_orders`) with type hints while keeping `process_orders` 100% backwards compatible, then run `python3 -m unittest test_legacy.py` to verify.']' timed out after 360 seconds",
+      "rc": -1,
+      "wall_s": 360.12,
+      "error": "Command '['node', '/home/papan/.local/lib/node_modules/@earendil-works/pi-coding-agent/dist/cli.js', '-ne', '--provider', 'local-qwen4', '--model', 'qwen4-35b-a3b', '--append-system-prompt', '/home/papan/Desktop/Projects/local model runner/skills/qwen-iterate/SKILL.md', '--append-system-prompt', 'Limit work to 6 rounds.', '-p', 'Refactor `legacy.py` into clean helper functions (`compute_subtotal`, `apply_bulk_discount`, `process_orders`) with type hints while keeping `process_orders` 100% backwards compatible, then run `python3 -m unittest test_legacy.py` to verify.']' timed out after 360 seconds"
+    }
+  ]
+}

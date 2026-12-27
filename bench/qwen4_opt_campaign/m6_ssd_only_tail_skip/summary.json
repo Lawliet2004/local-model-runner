@@ -1,0 +1,472 @@
+{
+  "experiment": "m6_ssd_only_tail_skip",
+  "ssd_vs_exact": {
+    "metric": "ssd_skip3_vs_exact",
+    "a": [
+      21.34,
+      20.89,
+      19.79
+    ],
+    "b": [
+      40.63,
+      40.47,
+      39.56
+    ],
+    "a_median": 20.89,
+    "b_median": 40.47,
+    "paired_ratios": [
+      1.9039,
+      1.9373,
+      1.999
+    ],
+    "median_ratio": 1.9373,
+    "mean_ratio": 1.9467
+  },
+  "all_vs_exact": {
+    "metric": "all_skip3_vs_exact",
+    "a": [
+      21.34,
+      20.89,
+      19.79
+    ],
+    "b": [
+      46.22,
+      41.33,
+      49.58
+    ],
+    "a_median": 20.89,
+    "b_median": 46.22,
+    "paired_ratios": [
+      2.1659,
+      1.9785,
+      2.5053
+    ],
+    "median_ratio": 2.1659,
+    "mean_ratio": 2.2165
+  },
+  "results": [
+    {
+      "tag": "exact_p0",
+      "arm": "exact",
+      "pair": 0,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 21.34,
+      "hw": {
+        "peak_vram_mib": 3695,
+        "peak_swap_mib": 9951,
+        "min_ram_avail_mib": 652,
+        "max_temp_c": 66,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          23.7,
+          19.6
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 22.93,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 19.76,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "ssd_skip3_p0",
+      "arm": "ssd_skip3",
+      "pair": 0,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 40.63,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 9877,
+        "min_ram_avail_mib": 685,
+        "max_temp_c": 65,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          44.8,
+          36.2
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 44.41,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 36.86,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "all_skip3_p0",
+      "arm": "all_skip3",
+      "pair": 0,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 46.22,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 9884,
+        "min_ram_avail_mib": 867,
+        "max_temp_c": 67,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          53.5,
+          38.8
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 52.88,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 39.55,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "exact_p1",
+      "arm": "exact",
+      "pair": 1,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 20.89,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 12801,
+        "min_ram_avail_mib": 2231,
+        "max_temp_c": 63,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          22.8,
+          19.3
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 22.3,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 19.49,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "ssd_skip3_p1",
+      "arm": "ssd_skip3",
+      "pair": 1,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 40.47,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 9971,
+        "min_ram_avail_mib": 1164,
+        "max_temp_c": 67,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          45.0,
+          36.1
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 44.51,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 36.43,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "all_skip3_p1",
+      "arm": "all_skip3",
+      "pair": 1,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 41.33,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 12730,
+        "min_ram_avail_mib": 2512,
+        "max_temp_c": 66,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          40.7,
+          41.9
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 40.37,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 42.3,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "exact_p2",
+      "arm": "exact",
+      "pair": 2,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 19.79,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 11128,
+        "min_ram_avail_mib": 887,
+        "max_temp_c": 66,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          23.9,
+          16.3
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 23.2,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 16.37,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "ssd_skip3_p2",
+      "arm": "ssd_skip3",
+      "pair": 2,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 39.56,
+      "hw": {
+        "peak_vram_mib": 3699,
+        "peak_swap_mib": 10602,
+        "min_ram_avail_mib": 1415,
+        "max_temp_c": 67,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          42.9,
+          35.7
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 42.75,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 36.38,
+          "comp_toks": 384
+        }
+      ]
+    },
+    {
+      "tag": "all_skip3_p2",
+      "arm": "all_skip3",
+      "pair": 2,
+      "ok": false,
+      "passed": 1,
+      "total": 2,
+      "mean_decode_tps": 49.58,
+      "hw": {
+        "peak_vram_mib": 3697,
+        "peak_swap_mib": 9803,
+        "min_ram_avail_mib": 803,
+        "max_temp_c": 65,
+        "safety_tripped": false,
+        "trip_reason": ""
+      },
+      "log": {
+        "resident_gib": null,
+        "resident_experts": null,
+        "vram_slots": null,
+        "mtp_dropped": false,
+        "layer_major_refused": false,
+        "layer_major_ran": false,
+        "expert_hit_pct": null,
+        "mtp_accept_pct": null,
+        "ram_adapts": null,
+        "engine_done_tps": [
+          51.6,
+          48.1
+        ],
+        "prefill_lines": []
+      },
+      "turns": [
+        {
+          "task": "mod_math",
+          "passed": false,
+          "wall_decode_tps": 51.0,
+          "comp_toks": 384
+        },
+        {
+          "task": "lru_code",
+          "passed": true,
+          "wall_decode_tps": 48.16,
+          "comp_toks": 384
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+[
+  {
+    "tag": "knob_base_exact",
+    "ok": true,
+    "mean_decode_tps": 12.14,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 512,
+        "ttft_s": 4.108,
+        "wall_decode_tps": 10.84,
+        "passed": false
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 10.908,
+        "wall_decode_tps": 13.45,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        10.7,
+        13.8
+      ],
+      "hit_pct": [
+        15.3,
+        17.3
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3693,
+      "peak_swap_mib": 21371,
+      "min_ram_avail_mib": 732,
+      "max_temp_c": 62,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_ram_adapt2",
+    "ok": true,
+    "mean_decode_tps": 8.74,
+    "passed": 2,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 424,
+        "ttft_s": 3.603,
+        "wall_decode_tps": 7.16,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 8.99,
+        "wall_decode_tps": 10.32,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        7.2,
+        10.4
+      ],
+      "hit_pct": [
+        13.5,
+        17.3
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3693,
+      "peak_swap_mib": 21640,
+      "min_ram_avail_mib": 666,
+      "max_temp_c": 61,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_moe_sh9",
+    "ok": true,
+    "mean_decode_tps": 11.64,
+    "passed": 0,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 512,
+        "ttft_s": 3.982,
+        "wall_decode_tps": 9.35,
+        "passed": false
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 10.906,
+        "wall_decode_tps": 13.93,
+        "passed": false
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        9.2,
+        14.5
+      ],
+      "hit_pct": [
+        14.5,
+        17.1
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3693,
+      "peak_swap_mib": 20396,
+      "min_ram_avail_mib": 700,
+      "max_temp_c": 61,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_coupled_draft",
+    "ok": true,
+    "mean_decode_tps": 9.86,
+    "passed": 2,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 421,
+        "ttft_s": 4.173,
+        "wall_decode_tps": 8.15,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 10.281,
+        "wall_decode_tps": 11.57,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        8.3,
+        11.9
+      ],
+      "hit_pct": [
+        13.2,
+        17.0
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3691,
+      "peak_swap_mib": 19462,
+      "min_ram_avail_mib": 777,
+      "max_temp_c": 62,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_adapt_overlap",
+    "ok": true,
+    "mean_decode_tps": 9.57,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 445,
+        "ttft_s": 3.354,
+        "wall_decode_tps": 8.27,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 12.439,
+        "wall_decode_tps": 10.88,
+        "passed": false
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        8.5,
+        11.3
+      ],
+      "hit_pct": [
+        13.3,
+        17.2
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3693,
+      "peak_swap_mib": 20260,
+      "min_ram_avail_mib": 770,
+      "max_temp_c": 62,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_async_launch",
+    "ok": true,
+    "mean_decode_tps": 13.85,
+    "passed": 2,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 512,
+        "ttft_s": 2.993,
+        "wall_decode_tps": 10.99,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 9.736,
+        "wall_decode_tps": 16.71,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        10.8,
+        17.3
+      ],
+      "hit_pct": [
+        13.7,
+        17.2
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3693,
+      "peak_swap_mib": 18764,
+      "min_ram_avail_mib": 664,
+      "max_temp_c": 61,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_fuse_wait",
+    "ok": true,
+    "mean_decode_tps": 17.0,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 512,
+        "ttft_s": 3.051,
+        "wall_decode_tps": 14.8,
+        "passed": false
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 5.415,
+        "wall_decode_tps": 19.2,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        14.6,
+        19.5
+      ],
+      "hit_pct": [
+        16.9,
+        18.7
+      ],
+      "pcie_pct": [
+        12.3,
+        10.0
+      ]
+    },
+    "hw": {
+      "peak_vram_mib": 3695,
+      "peak_swap_mib": 19550,
+      "min_ram_avail_mib": 522,
+      "max_temp_c": 67,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_head_alias_r320",
+    "ok": true,
+    "mean_decode_tps": 15.46,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 413,
+        "ttft_s": 4.34,
+        "wall_decode_tps": 12.66,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 4.295,
+        "wall_decode_tps": 18.27,
+        "passed": false
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        13.0,
+        19.1
+      ],
+      "hit_pct": [
+        47.1,
+        53.0
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3569,
+      "peak_swap_mib": 18938,
+      "min_ram_avail_mib": 527,
+      "max_temp_c": 62,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "knob_head_alias_k8v4",
+    "ok": true,
+    "mean_decode_tps": 13.48,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 454,
+        "ttft_s": 5.449,
+        "wall_decode_tps": 10.98,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 3.661,
+        "wall_decode_tps": 15.99,
+        "passed": false
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        11.4,
+        16.4
+      ],
+      "hit_pct": [
+        45.3,
+        53.8
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3571,
+      "peak_swap_mib": 19384,
+      "min_ram_avail_mib": 589,
+      "max_temp_c": 60,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  }
+]

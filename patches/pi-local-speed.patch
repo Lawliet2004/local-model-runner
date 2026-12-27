@@ -1,0 +1,134 @@
+--- a/.local/bin/pi
++++ b/.local/bin/pi
+@@ -13,6 +13,22 @@
+         ;;
+ esac
+ 
++# Start the selected local provider once, before Pi loads its extensions.
++for ((i=1; i<=$#; i++)); do
++    case "${!i}" in
++        --) break ;;
++        --thinking) ((++i)); if [[ "${!i:-}" == off ]]; then THINK=off; else THINK=on; fi; continue ;;
++        --thinking=off) THINK=off; continue ;;
++        --thinking=*) THINK=on; continue ;;
++        --provider) ((++i)); provider_arg="${!i:-}" ;;
++        --provider=*) provider_arg="${!i#*=}" ;;
++        *) continue ;;
++    esac
++    case "$provider_arg" in
++        local-qwen4) ENGINE=qwen4 ;;
++        local-minicpm5) ENGINE=minicpm5 ;;
++    esac
++done
+ ENGINE="${ENGINE:-minicpm5}"
+ if [[ "${ENGINE}" == "qwen" || "${ENGINE}" == "strata" ]]; then ENGINE="qwen4"; fi
+ if [[ "${ENGINE}" == "cpm" ]]; then ENGINE="minicpm5"; fi
+@@ -33,6 +49,8 @@
+     LAUNCH_SCRIPT="${REPO_ROOT}/scripts/launch_minicpm5.sh"
+ fi
+ 
++# Preserve Strata's reasoning default. /think off skips it per request.
++if [[ "$ENGINE" == qwen4 ]]; then THINK="${THINK:-on}"; fi
+ THINK="${THINK:-off}"
+ LOG_FILE="${LOG_FILE:-/tmp/local-pi-server.log}"
+ PID_FILE="/tmp/local-pi-server.pid"
+@@ -126,4 +144,4 @@
+     fi
+ fi
+ 
+-node "${REAL_PI}" --provider "${PROVIDER}" --model "${MODEL_ID}" --thinking "${THINK}" "$@"
++node "${REAL_PI}" --provider "${PROVIDER}" --model "${MODEL_ID}" --thinking off "$@"
+--- a/.pi/agent/extensions/minicpm5-control.ts
++++ b/.pi/agent/extensions/minicpm5-control.ts
+@@ -137,6 +137,15 @@
+   if (resolved.engine === "qwen4" && resolved.profile === "64k") {
+     resolved.profile = "131k";
+   }
++  // Keep the prompt cache when a command reselects the active settings.
++  const current = readState();
++  if (current.engine === resolved.engine && current.profile === resolved.profile &&
++      current.mode === resolved.mode && current.port === resolved.port &&
++      (current.think === resolved.think || resolved.engine === "qwen4") &&
++      await checkHealth(resolved.port)) {
++    if (current.think !== resolved.think) writeState(resolved);
++    return true;
++  }
+   notify(`Reloading ${meta.label} (${resolved.profile} | mode=${resolved.mode}${resolved.engine === "minicpm5" ? ` | think=${resolved.think}` : ""})...`, "info");
+ 
+   killCurrentServer();
+@@ -210,7 +219,7 @@
+   if (s.engine === "minicpm5") {
+     return `MiniCPM5 ${s.profile} · mode:${s.mode} · think:${s.think}`;
+   }
+-  return `Qwen4 ${s.profile} · mode:${s.mode}`;
++  return `Qwen4 ${s.profile} · mode:${s.mode} · think:${s.think}`;
+ }
+ 
+ function engineFromModel(model: any): Engine | null {
+@@ -220,20 +229,33 @@
+   return null;
+ }
+ 
++function forEngine(cur: State, engine: Engine): State {
++  if (cur.engine === engine) return cur;
++  const qwen = engine === "qwen4";
++  return { ...cur, engine, port: ENGINE_META[engine].port,
++    profile: qwen ? "131k" : "262k", mode: qwen ? "fast" : "exact", think: qwen ? "on" : "off" };
++}
++
+ function readSyncedState(ctx: any): State {
+   const s = readState();
+   const activeEngine = engineFromModel(ctx?.model);
+-  if (activeEngine && activeEngine !== s.engine) {
+-    const profile: Profile = activeEngine === "qwen4" && s.profile === "64k" ? "131k" : s.profile;
+-    return { ...s, engine: activeEngine, profile, port: ENGINE_META[activeEngine].port };
+-  }
+-  return s;
++  return activeEngine ? forEngine(s, activeEngine) : s;
+ }
+ 
+ export default function (pi: ExtensionAPI) {
+   let internalModelSwitch = false;
++  // Strata defaults to thinking unless the template receives an explicit flag.
++  pi.on("before_provider_request", (event, ctx) => {
++    if (ctx.model?.provider !== "local-qwen4") return;
++    const body = event.payload as { chat_template_kwargs?: Record<string, unknown> };
++    if (!body || typeof body !== "object") return;
++    return { ...body, chat_template_kwargs: {
++      enable_thinking: readState().think === "on", ...body.chat_template_kwargs,
++    }};
++  });
+ 
+   pi.on("session_start", async (_event, ctx) => {
++    if (!engineFromModel(ctx.model)) return;
+     const synced = readSyncedState(ctx);
+     ctx.ui.setStatus("local-llm", statusBadge(synced));
+     if (!(await checkHealth(synced.port))) {
+@@ -249,13 +271,12 @@
+     const target = engineFromModel(event.model);
+     if (!target) return;
+     const cur = readState();
+-    const nextProfile: Profile = target === "qwen4" && cur.profile === "64k" ? "131k" : cur.profile;
+-    const next: State = { ...cur, engine: target, profile: nextProfile, port: ENGINE_META[target].port };
++    const next = forEngine(cur, target);
+     if (cur.engine === target && (await checkHealth(next.port))) {
+       ctx.ui.setStatus("local-llm", statusBadge(next));
+       return;
+     }
+-    ctx.ui.setStatus("local-llm", `Loading ${ENGINE_META[target].label} (${nextProfile})...`);
++    ctx.ui.setStatus("local-llm", `Loading ${ENGINE_META[target].label} (${next.profile})...`);
+     const ok = await restartServer(next, (m, k) => ctx.ui.notify(m, k));
+     if (ok) ctx.ui.setStatus("local-llm", statusBadge(next));
+   });
+@@ -289,9 +310,8 @@
+         pick = chosen.split(" ")[0] as Engine;
+       }
+       const meta = ENGINE_META[pick];
+-      const nextProfile: Profile = pick === "qwen4" && cur.profile === "64k" ? "131k" : cur.profile;
+-      const next: State = { ...cur, engine: pick, profile: nextProfile, port: meta.port };
+-      ctx.ui.setStatus("local-llm", `Loading ${meta.label} (${nextProfile})...`);
++      const next = forEngine(cur, pick);
++      ctx.ui.setStatus("local-llm", `Loading ${meta.label} (${next.profile})...`);
+       const ok = await restartServer(next, (m, k) => ctx.ui.notify(m, k));
+       if (ok) {
+         const targetModel = ctx.modelRegistry.find(meta.provider, meta.modelId);

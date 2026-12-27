@@ -1,0 +1,30 @@
+{
+  "key": "major-0",
+  "name": "major-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T07:44:13.395190+00:00",
+  "cache": 547,
+  "correct": 15,
+  "label_ppl": 1.4038132023600303,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 54589.9,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1095,
+  "decode": 20.058655538845098,
+  "prefill": 123.93906405989476,
+  "wall_decode": 19.84122248619095,
+  "acceptance": 0.5132075471698113,
+  "test_methods": 4,
+  "peak_vram_mib": 3673,
+  "peak_rss_mib": 8607,
+  "min_mem_avail_mib": 710,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

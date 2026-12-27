@@ -9,7 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 MODEL_PATH="${1:-${PROJECT_ROOT}/models/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf}"
-PROFILE="${2:-turbo}"
+PROFILE="${2:-${PROFILE:-turbo}}"
+MODE="${MODE:-}"
 shift $(( $# >= 2 ? 2 : $# )) || true
 
 PORT="${PORT:-8081}"
@@ -26,6 +27,12 @@ KV_V="${KV_V:-q4_0}"
 DRAFT_MAX="${DRAFT_MAX:-}"
 REASONING_EFFORT="${REASONING_EFFORT:-low}"
 REASONING_BUDGET="${REASONING_BUDGET:-2048}"
+if [[ "${LLAMA_ARG_REASONING:-on}" == "off" ]]; then
+    REASONING_EFFORT=none
+    REASONING_BUDGET=0
+fi
+SLOT_SAVE_PATH="${SLOT_SAVE_PATH:-${HOME}/.pi/agent/avalon-slots}"
+mkdir -p "${SLOT_SAVE_PATH}"
 USE_FRSPEC="${USE_FRSPEC:-1}"
 TAIL_SKIP="${TAIL_SKIP:-}"
 CPU_OVERLAP="${CPU_OVERLAP:-0}"
@@ -48,11 +55,21 @@ if [[ ! -x "${SERVER_BIN}" ]]; then
 fi
 
 case "${PROFILE}" in
-    exact|64k|balanced)
+    exact|64k|balanced|persistent)
         CTX_SIZE=65536
-        TAIL_SKIP="${TAIL_SKIP:-0}"
-        DRAFT_MAX="${DRAFT_MAX:-4}"
-        HOSTED_THREADS="${HOSTED_THREADS:-8}"
+        if [[ "${MODE}" == "turbo" ]]; then
+            TAIL_SKIP="${TAIL_SKIP:-6}"
+            DRAFT_MAX="${DRAFT_MAX:-5}"
+            HOSTED_THREADS="${HOSTED_THREADS:-6}"
+        elif [[ "${MODE}" == "fast" ]]; then
+            TAIL_SKIP="${TAIL_SKIP:-7}"
+            DRAFT_MAX="${DRAFT_MAX:-5}"
+            HOSTED_THREADS="${HOSTED_THREADS:-6}"
+        else
+            TAIL_SKIP="${TAIL_SKIP:-0}"
+            DRAFT_MAX="${DRAFT_MAX:-5}"
+            HOSTED_THREADS="${HOSTED_THREADS:-8}"
+        fi
         ;;
     turbo)
         # KL 0.0126 tail-skip=7 + MTP K=5 + 1,080 preloaded GPU experts (~38-42 tok/s @ 64K)
@@ -148,7 +165,9 @@ exec "${SERVER_BIN}" \
     --min-p 0.05 \
     --repeat-penalty 1.08 \
     --repeat-last-n 256 \
-    --ctx-checkpoints 4 \
+    --ctx-checkpoints 8 \
     --cache-ram 512 \
+    --slots \
+    --slot-save-path "${SLOT_SAVE_PATH}" \
     "${SPEC_ARGS[@]}" \
     "$@"

@@ -1,0 +1,30 @@
+{
+  "key": "auto-0",
+  "name": "auto-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T10:03:44.026717+00:00",
+  "cache": 439,
+  "correct": 13,
+  "label_ppl": 1.4582174279415665,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 53583.90000000001,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1085,
+  "decode": 20.24861945472427,
+  "prefill": 534.6851108610482,
+  "wall_decode": 20.058610719834086,
+  "acceptance": 0.5341614906832298,
+  "test_methods": 4,
+  "peak_vram_mib": 3675,
+  "peak_rss_mib": 7692,
+  "min_mem_avail_mib": 701,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

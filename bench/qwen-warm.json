@@ -1,0 +1,20 @@
+[
+  {
+    "reused": 0,
+    "decode_ms": 133475.2,
+    "output_tokens": 1792,
+    "prompt_tokens": 129076,
+    "ttft": 1153.3181090120015,
+    "decode": 13.425715039198291,
+    "recall": 3
+  },
+  {
+    "reused": 16384,
+    "decode_ms": 113126.1,
+    "output_tokens": 1559,
+    "prompt_tokens": 129076,
+    "ttft": 978.8752348099988,
+    "decode": 13.781081465727183,
+    "recall": 3
+  }
+]

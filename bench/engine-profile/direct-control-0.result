@@ -1,0 +1,30 @@
+{
+  "key": "direct-control-0",
+  "name": "direct-control-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T01:08:00.076267+00:00",
+  "cache": 547,
+  "correct": 15,
+  "label_ppl": 1.4473079577673014,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 78061.8,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1163,
+  "decode": 14.898452251933724,
+  "prefill": 139.7032714402865,
+  "wall_decode": 14.670879247783281,
+  "acceptance": 0.565359477124183,
+  "test_methods": 4,
+  "peak_vram_mib": 3675,
+  "peak_rss_mib": 8700,
+  "min_mem_avail_mib": 982,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

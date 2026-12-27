@@ -1,0 +1,248 @@
+[
+  {
+    "tag": "pf8k_base",
+    "ok": true,
+    "mean_decode_tps": 6.36,
+    "passed": 1,
+    "total": 1,
+    "turns": [
+      {
+        "name": "long_prefill",
+        "prompt_tokens": 13817,
+        "ttft_s": 29.308,
+        "wall_prefill_tps": 471.44,
+        "wall_decode_tps": 6.36,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        6.2
+      ],
+      "hit_pct": [
+        7.0
+      ],
+      "pcie_pct": [
+        3.2
+      ]
+    },
+    "hw": {
+      "peak_vram_mib": 3735,
+      "peak_swap_mib": 18822,
+      "min_ram_avail_mib": 489,
+      "max_temp_c": 70,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "pf8k_ha_r220",
+    "ok": true,
+    "mean_decode_tps": 6.44,
+    "passed": 1,
+    "total": 1,
+    "turns": [
+      {
+        "name": "long_prefill",
+        "prompt_tokens": 13817,
+        "ttft_s": 21.062,
+        "wall_prefill_tps": 656.02,
+        "wall_decode_tps": 6.44,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        6.3
+      ],
+      "hit_pct": [
+        18.5
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3731,
+      "peak_swap_mib": 18338,
+      "min_ram_avail_mib": 457,
+      "max_temp_c": 71,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "ha_ssdfast_p0",
+    "ok": true,
+    "mean_decode_tps": 34.52,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 285,
+        "ttft_s": 3.134,
+        "wall_decode_tps": 32.3,
+        "passed": false
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 2.575,
+        "wall_decode_tps": 36.74,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        32.0,
+        39.9
+      ],
+      "hit_pct": [
+        51.3,
+        59.6
+      ],
+      "pcie_pct": [
+        8.0,
+        8.4
+      ]
+    },
+    "hw": {
+      "peak_vram_mib": 3741,
+      "peak_swap_mib": 18406,
+      "min_ram_avail_mib": 634,
+      "max_temp_c": 64,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "ha_ssdfast_prior1p0",
+    "ok": true,
+    "mean_decode_tps": 46.02,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 512,
+        "ttft_s": 2.927,
+        "wall_decode_tps": 39.56,
+        "passed": true
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 3.705,
+        "wall_decode_tps": 52.48,
+        "passed": false
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        48.0,
+        59.4
+      ],
+      "hit_pct": [
+        83.8,
+        87.1
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3739,
+      "peak_swap_mib": 18381,
+      "min_ram_avail_mib": 778,
+      "max_temp_c": 66,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "ha_turbo_prior1p0",
+    "ok": true,
+    "mean_decode_tps": 37.16,
+    "passed": 1,
+    "total": 2,
+    "turns": [
+      {
+        "name": "lru_code",
+        "comp_tokens": 456,
+        "ttft_s": 4.599,
+        "wall_decode_tps": 31.08,
+        "passed": false
+      },
+      {
+        "name": "mod_math",
+        "comp_tokens": 512,
+        "ttft_s": 4.282,
+        "wall_decode_tps": 43.24,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        34.3,
+        48.3
+      ],
+      "hit_pct": [
+        92.5,
+        94.4
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3739,
+      "peak_swap_mib": 18579,
+      "min_ram_avail_mib": 567,
+      "max_temp_c": 66,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "262k_base",
+    "ok": false,
+    "error": "Strata failed to start; see /home/papan/Desktop/Projects/local model runner/bench/qwen4_opt_campaign/v2_opt_sweep/262k_base.log",
+    "hw": {
+      "peak_vram_mib": 3731,
+      "peak_swap_mib": 16621,
+      "min_ram_avail_mib": 1564,
+      "max_temp_c": 58,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  },
+  {
+    "tag": "262k_lm_ram4_ha",
+    "ok": true,
+    "mean_decode_tps": 4.73,
+    "passed": 1,
+    "total": 1,
+    "turns": [
+      {
+        "name": "long_prefill",
+        "prompt_tokens": 13817,
+        "ttft_s": 25.926,
+        "wall_prefill_tps": 532.94,
+        "wall_decode_tps": 4.73,
+        "passed": true
+      }
+    ],
+    "log_metrics": {
+      "done_tps": [
+        4.6
+      ],
+      "hit_pct": [
+        19.0
+      ],
+      "pcie_pct": []
+    },
+    "hw": {
+      "peak_vram_mib": 3663,
+      "peak_swap_mib": 18180,
+      "min_ram_avail_mib": 592,
+      "max_temp_c": 69,
+      "safety_tripped": false,
+      "trip_reason": ""
+    }
+  }
+]

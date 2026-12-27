@@ -1,0 +1,197 @@
+{
+  "get_gear": {
+    "status": 200,
+    "data": {
+      "engine": "strata",
+      "dynamic_gear": true,
+      "tail_skip": 0,
+      "tail_skip_ssd": false,
+      "default_tail_skip": 0,
+      "default_tail_skip_ssd": false,
+      "mode": "exact",
+      "slot_save_enabled": false
+    }
+  },
+  "dynamic_runs": [
+    {
+      "label": "exact_0",
+      "wall_decode_tps": 15.44,
+      "comp_tokens": 450,
+      "passed": true
+    },
+    {
+      "label": "ssd_fast_3",
+      "wall_decode_tps": 31.56,
+      "comp_tokens": 450,
+      "passed": true
+    },
+    {
+      "label": "turbo_3",
+      "wall_decode_tps": 33.85,
+      "comp_tokens": 450,
+      "passed": true
+    },
+    {
+      "label": "back_to_exact_0",
+      "wall_decode_tps": 18.62,
+      "comp_tokens": 450,
+      "passed": true
+    }
+  ],
+  "log_metrics": {
+    "done_tps": [
+      15.5,
+      31.4,
+      34.4,
+      19.0
+    ],
+    "hit_pct": [
+      14.6,
+      19.6,
+      30.6,
+      15.9
+    ],
+    "pcie_pct": [
+      10.3,
+      15.2,
+      11.0,
+      12.1
+    ]
+  },
+  "hw": {
+    "peak_vram_mib": 3695,
+    "peak_swap_mib": 19076,
+    "min_ram_avail_mib": 586,
+    "max_temp_c": 67,
+    "safety_tripped": false,
+    "trip_reason": ""
+  },
+  "prior_and_renorm": [
+    {
+      "tag": "gear_ssd_fast_base",
+      "ok": true,
+      "mean_decode_tps": 25.64,
+      "passed": 1,
+      "total": 2,
+      "turns": [
+        {
+          "name": "lru_code",
+          "comp_tokens": 512,
+          "ttft_s": 2.052,
+          "wall_decode_tps": 25.21,
+          "passed": true
+        },
+        {
+          "name": "mod_math",
+          "comp_tokens": 512,
+          "ttft_s": 1.864,
+          "wall_decode_tps": 26.08,
+          "passed": false
+        }
+      ],
+      "log_metrics": {
+        "done_tps": [
+          25.1,
+          26.2
+        ],
+        "hit_pct": [
+          17.4,
+          21.2
+        ],
+        "pcie_pct": []
+      },
+      "hw": {
+        "peak_vram_mib": 3693,
+        "peak_swap_mib": 18126,
+        "min_ram_avail_mib": 577,
+        "max_temp_c": 62,
+        "safety_tripped": false,
+        "trip_reason": ""
+      }
+    },
+    {
+      "tag": "gear_ssd_fast_prior1p5",
+      "ok": true,
+      "mean_decode_tps": 31.52,
+      "passed": 1,
+      "total": 2,
+      "turns": [
+        {
+          "name": "lru_code",
+          "comp_tokens": 512,
+          "ttft_s": 3.145,
+          "wall_decode_tps": 27.3,
+          "passed": true
+        },
+        {
+          "name": "mod_math",
+          "comp_tokens": 512,
+          "ttft_s": 1.585,
+          "wall_decode_tps": 35.75,
+          "passed": false
+        }
+      ],
+      "log_metrics": {
+        "done_tps": [
+          27.0,
+          35.4
+        ],
+        "hit_pct": [
+          34.1,
+          33.7
+        ],
+        "pcie_pct": []
+      },
+      "hw": {
+        "peak_vram_mib": 3693,
+        "peak_swap_mib": 18728,
+        "min_ram_avail_mib": 607,
+        "max_temp_c": 65,
+        "safety_tripped": false,
+        "trip_reason": ""
+      }
+    },
+    {
+      "tag": "gear_turbo_prior2p0_renorm",
+      "ok": true,
+      "mean_decode_tps": 32.43,
+      "passed": 0,
+      "total": 2,
+      "turns": [
+        {
+          "name": "lru_code",
+          "comp_tokens": 512,
+          "ttft_s": 6.214,
+          "wall_decode_tps": 19.07,
+          "passed": false
+        },
+        {
+          "name": "mod_math",
+          "comp_tokens": 512,
+          "ttft_s": 1.614,
+          "wall_decode_tps": 45.79,
+          "passed": false
+        }
+      ],
+      "log_metrics": {
+        "done_tps": [
+          18.5,
+          45.5
+        ],
+        "hit_pct": [
+          58.4,
+          59.1
+        ],
+        "pcie_pct": []
+      },
+      "hw": {
+        "peak_vram_mib": 3683,
+        "peak_swap_mib": 20180,
+        "min_ram_avail_mib": 660,
+        "max_temp_c": 65,
+        "safety_tripped": false,
+        "trip_reason": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tunnel Runner</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #000; font-family: 'Courier New', monospace;
+  }
+  #game { display: block; width: 100vw; height: 100vh; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px;
+    background: rgba(0,0,0,0.75); color: #0ff; text-align: center; z-index: 10;
+  }
+  .overlay h1 { margin: 0; letter-spacing: 4px; text-shadow: 0 0 12px #0ff; }
+  .overlay p { color: #9ff; margin: 0; }
+  .overlay button {
+    background: transparent; color: #0ff; border: 2px solid #0ff;
+    padding: 12px 32px; font-family: inherit; font-size: 18px;
+    cursor: pointer; letter-spacing: 2px;
+  }
+  .overlay button:hover { background: #0ff; color: #000; }
+  #hud {
+    position: absolute; top: 12px; left: 12px; color: #0ff;
+    font-size: 20px; z-index: 5; text-shadow: 0 0 8px #0ff;
+  }
+  .hidden { display: none !important; }
+  #gameover h1 { color: #f55; text-shadow: 0 0 12px #f55; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">SCORE: <span id="score">0</span></div>
+
+<div id="start" class="overlay">
+  <h1>TUNNEL RUNNER</h1>
+  <p>Dodge the walls with holes using arrow keys.<br>Speed increases over time. Good luck.</p>
+  <button id="startBtn">START</button>
+</div>
+
+<div id="gameover" class="overlay hidden">
+  <h1>GAME OVER</h1>
+  <p>Final score: <span id="finalScore">0</span></p>
+  <button id="restartBtn">RESTART</button>
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const hud = document.getElementById('hud');
+  const scoreEl = document.getElementById('score');
+  const startScreen = document.getElementById('start');
+  const overScreen = document.getElementById('gameover');
+  const finalScoreEl = document.getElementById('finalScore');
+
+  // ---- World constants ----
+  const TUNNEL_R = 300;      // tunnel radius in world units
+  const FOV = 420;           // perspective focal length
+  const PLAYER_Z = 30;       // player's depth
+  const FAR_Z = 2400;        // spawn depth
+  const PLAYER_SIZE = 26;    // player collision radius
+
+  let W = 0, H = 0, cx = 0, cy = 0;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    cx = W / 2; cy = H / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- Game state ----
+  let state = 'start';       // 'start' | 'playing' | 'over'
+  let px = 0, py = 0;        // player position (tunnel cross-section)
+  let speed = 6;             // world units per frame
+  let score = 0;
+  let obstacles = [];        // {z, hx, hy, holeR, passed}
+  let rings = [];            // z positions of tunnel rings
+  let stars = [];
+  let spawnTimer = 0;
+  let keys = {};
+  let t = 0;
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 140; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        b: 0.3 + Math.random() * 0.7
+      });
+    }
+  }
+
+  function resetGame() {
+    px = 0; py = 0;
+    speed = 6;
+    score = 0;
+    obstacles = [];
+    rings = [];
+    spawnTimer = 0;
+    t = 0;
+    for (let z = 100; z < FAR_Z; z += 120) rings.push(z);
+    initStars();
+    scoreEl.textContent = '0';
+  }
+
+  function spawnObstacle() {
+    // hole center somewhere inside the tunnel cross-section
+    const maxOffset = TUNNEL_R - 90;
+    const hx = (Math.random() * 2 - 1) * maxOffset;
+    const hy = (Math.random() * 2 - 1) * maxOffset;
+    obstacles.push({ z: FAR_Z, hx, hy, holeR: 70, passed: false });
+  }
+
+  // ---- Input ----
+  window.addEventListener('keydown', e => {
+    keys[e.key] = true;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  });
+  window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    resetGame();
+    state = 'playing';
+    startScreen.classList.add('hidden');
+    overScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+  });
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    resetGame();
+    state = 'playing';
+    overScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+  });
+
+  // ---- Projection ----
+  function project(x, y, z) {
+    const s = FOV / z;
+    return {
+      x: cx + x * s,
+      y: cy + y * s,
+      s: s
+    };
+  }
+
+  // ---- Update ----
+  function update() {
+    // player movement
+    const move = 7;
+    if (keys['ArrowLeft'])  px -= move;
+    if (keys['ArrowRight']) px += move;
+    if (keys['ArrowUp'])    py -= move;
+    if (keys['ArrowDown'])  py += move;
+
+    // clamp inside tunnel
+    const d = Math.hypot(px, py);
+    const maxD = TUNNEL_R - PLAYER_SIZE - 10;
+    if (d > maxD) {
+      px *= maxD / d;
+      py *= maxD / d;
+    }
+
+    speed += 0.004; // gradual acceleration
+    t++;
+
+    // move rings
+    for (const r of rings) r.z -= speed;
+    rings = rings.filter(r => r.z > 20);
+    while (rings[rings.length - 1] === undefined || rings[rings.length - 1].z < FAR_Z - 120) {
+      const last = rings.length ? rings[rings.length - 1].z : FAR_Z;
+      rings.push({ z: last + 120 });
+    }
+
+    // spawn obstacles
+    spawnTimer += speed;
+    const interval = Math.max(140, 260 - speed * 4);
+    if (spawnTimer >= interval) {
+      spawnTimer = 0;
+      spawnObstacle();
+    }
+
+    // move obstacles + collision
+    for (const o of obstacles) {
+      o.z -= speed;
+      if (!o.passed && o.z <= PLAYER_Z) {
+        o.passed = true;
+        const dist = Math.hypot(px - o.hx, py - o.hy);
+        if (dist > o.holeR - PLAYER_SIZE) {
+          gameOver();
+          return;
+        }
+        score++;
+        scoreEl.textContent = score;
+      }
+    }
+    obstacles = obstacles.filter(o => o.z > 15);
+  }
+
+  function gameOver() {
+    state = 'over';
+    finalScoreEl.textContent = score;
+    hud.classList.add('hidden');
+    overScreen.classList.remove('hidden');
+  }
+
+  // ---- Render ----
+  function render() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    // starfield
+    for (const s of stars) {
+      ctx.fillStyle = 'rgba(255,255,255,' + s.b + ')';
+      ctx.fillRect(s.x, s.y, 1.5, 1.5);
+    }
+
+    // collect drawable items sorted far -> near
+    const items = [];
+    for (const r of rings) items.push({ type: 'ring', z: r.z });
+    for (const o of obstacles) items.push({ type: 'obstacle', z: o.z, o });
+    items.sort((a, b) => b.z - a.z);
+
+    // longitudinal wireframe lines (8 spokes)
+    ctx.strokeStyle = 'rgba(0,255,255,0.25)';
+    ctx.lineWidth = 1;
+    for (let

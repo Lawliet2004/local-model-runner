@@ -1,0 +1,106 @@
+{
+  "label": "turbo",
+  "mode": "turbo",
+  "hw": {
+    "peak_vram_mib": 3699,
+    "peak_swap_mib": 8653,
+    "peak_rss_mib": 32,
+    "min_ram_avail_mib": 411,
+    "max_temp_c": 73,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 607
+  },
+  "suites": {
+    "blender_3d": [
+      {
+        "id": "3d_pavilion",
+        "passed": false,
+        "detail": "SyntaxError: '(' was never closed (<unknown>, line 149)",
+        "wall_tps": 36.81,
+        "tokens": 2048,
+        "finish": "length"
+      },
+      {
+        "id": "3d_mechanical_boolean",
+        "passed": false,
+        "detail": "SyntaxError: '(' was never closed (<unknown>, line 130)",
+        "wall_tps": 37.98,
+        "tokens": 2048,
+        "finish": "length"
+      },
+      {
+        "id": "3d_product_render",
+        "passed": true,
+        "detail": "CREATED_PRIMS: 0 0",
+        "wall_tps": 36.91,
+        "tokens": 2048,
+        "finish": "length"
+      }
+    ],
+    "svg_gen": [
+      {
+        "id": "svg_strata_arch",
+        "passed": false,
+        "detail": "XML ParseError: not well-formed (invalid token): line 1, column 0",
+        "wall_tps": 36.51,
+        "tokens": 1099,
+        "finish": "stop"
+      },
+      {
+        "id": "svg_isometric_rack",
+        "passed": false,
+        "detail": "XML ParseError: unclosed token: line 87, column 4",
+        "wall_tps": 45.78,
+        "tokens": 2560,
+        "finish": "length"
+      },
+      {
+        "id": "svg_data_chart",
+        "passed": false,
+        "detail": "XML ParseError: syntax error: line 1, column 0",
+        "wall_tps": 32.61,
+        "tokens": 2560,
+        "finish": "length"
+      }
+    ],
+    "website_gen": [
+      {
+        "id": "web_landing",
+        "passed": false,
+        "detail": "incomplete HTML document",
+        "wall_tps": 46.84,
+        "tokens": 3072,
+        "finish": "length"
+      },
+      {
+        "id": "web_kanban",
+        "passed": false,
+        "detail": "incomplete HTML document",
+        "wall_tps": 52.23,
+        "tokens": 3072,
+        "finish": "length"
+      }
+    ],
+    "game_gen": [
+      {
+        "id": "game_2d_shooter",
+        "passed": false,
+        "detail": "no requestAnimationFrame loop",
+        "wall_tps": 44.29,
+        "tokens": 3072,
+        "finish": "length"
+      },
+      {
+        "id": "game_3d_tunnel",
+        "passed": false,
+        "detail": "no requestAnimationFrame loop",
+        "wall_tps": 43.12,
+        "tokens": 3072,
+        "finish": "length"
+      }
+    ]
+  }
+}

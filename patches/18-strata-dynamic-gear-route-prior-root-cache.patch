@@ -1,0 +1,362 @@
+diff --git a/engine/include/strata/core/expert_source.hpp b/engine/include/strata/core/expert_source.hpp
+index 6a3ddb1..aca3308 100644
+--- a/engine/include/strata/core/expert_source.hpp
++++ b/engine/include/strata/core/expert_source.hpp
+@@ -728,6 +730,8 @@ void expert_pool_dispatch(void* user, const float* x_f, const int32_t* ids, cons
+ /// STRATA_ROUTE_TAIL_SKIP rank (0: off).  Unset in the environment: 0, on every backend (tail_skip_default.hpp).
+ int tail_skip_rank();
+ void set_tail_skip_rank(int r);
++bool tail_skip_ssd();
++void set_tail_skip_ssd(int mode);
+ 
+ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32_t* ids, int64_t n_tok, int64_t k,
+                                 float* out, strata::kernels::cpu::NativeArithmetic arithmetic = strata::kernels::cpu::NativeArithmetic::Default);
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 9431dc1..02ededf 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -5483,17 +5530,44 @@ static_assert(strata::kernels::kWindowMaxT * 10 <= kMaxWindowEntries, "a verify
+ namespace {
+ // STRATA_ROUTE_TAIL_SKIP: the rank from which a missed expert that every token of the window routes that low is skipped.  An
+ // environment value is read once.  Not set: off on every backend (strata/core/tail_skip_default.hpp; rank 7 on CUDA and gfx1200/gfx1201 until 0.1.62).
+-std::atomic<int> g_tail_skip_rank{-1};   // -1: not resolved yet
++std::atomic<int> g_tail_skip_rank{-1};   // -1: not resolved yet (use env default)
++std::atomic<int> g_tail_skip_ssd{-1};    // -1: not resolved yet (use env default), 0: all misses, 1: SSD-only
++int tail_skip_env_default() {
++    static const int r = tail_skip_rank_from_text(std::getenv("STRATA_ROUTE_TAIL_SKIP"));
++    return r;
++}
++int tail_skip_ssd_env_default() {
++    static const int s = [] {
++        const char* v = std::getenv("STRATA_ROUTE_TAIL_SKIP_SSD");
++        return (v != nullptr && std::atoi(v) == 1) ? 1 : 0;
++    }();
++    return s;
++}
+ }  // namespace
+ int tail_skip_rank() {
+     int r = g_tail_skip_rank.load(std::memory_order_relaxed);
+     if (r < 0) {
+-        r = tail_skip_rank_from_text(std::getenv("STRATA_ROUTE_TAIL_SKIP"));
++        r = tail_skip_env_default();
+         g_tail_skip_rank.store(r, std::memory_order_relaxed);
+     }
+     return r;
+ }
+-void set_tail_skip_rank(int r) { g_tail_skip_rank.store(r > 0 && r < 10 ? r : 0, std::memory_order_relaxed); }
++void set_tail_skip_rank(int r) {
++    if (r < 0) g_tail_skip_rank.store(tail_skip_env_default(), std::memory_order_relaxed);
++    else g_tail_skip_rank.store(r > 0 && r < 10 ? r : 0, std::memory_order_relaxed);
++}
++bool tail_skip_ssd() {
++    int s = g_tail_skip_ssd.load(std::memory_order_relaxed);
++    if (s < 0) {
++        s = tail_skip_ssd_env_default();
++        g_tail_skip_ssd.store(s, std::memory_order_relaxed);
++    }
++    return s != 0;
++}
++void set_tail_skip_ssd(int mode) {
++    if (mode < 0) g_tail_skip_ssd.store(tail_skip_ssd_env_default(), std::memory_order_relaxed);
++    else g_tail_skip_ssd.store(mode != 0 ? 1 : 0, std::memory_order_relaxed);
++}
+ 
+ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32_t* ids, int64_t n_tok, int64_t k,
+                                 float* out, strata::kernels::cpu::NativeArithmetic arithmetic) {
+@@ -5580,6 +5654,7 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
+         // (not taken from #6023: the tail skip with a peer card - it changes the bits of a --peer-device run that sets
+         // STRATA_ROUTE_TAIL_SKIP, and the owner's default for the skip is off; the peer-resident test below stays, it is right)
+         if (tail_rank > 0 && d.peer == nullptr && d.remote_count == 0) {
++            const bool ssd_only = tail_skip_ssd();
+             int minr[kMaxWindowEntries];
+             for (int q = 0; q < nd; ++q) minr[q] = 99;
+             for (int64_t i = 0; i < n; ++i) {
+diff --git a/engine/include/strata/kernels/route_prior.hpp b/engine/include/strata/kernels/route_prior.hpp
+index c00e3b2..31205e2 100644
+--- a/engine/include/strata/kernels/route_prior.hpp
++++ b/engine/include/strata/kernels/route_prior.hpp
+@@ -12,4 +12,8 @@ namespace strata::kernels {
+ void route_prior_top10(const float* logits, const int32_t* res_layer, float lambda, int32_t* ids, float* weights,
+                        int n_tok, void* stream);
+ 
++/// Top-8 per token over `logits` (n_tok x 256, q4_lite) with cache-conditioned selection and unbiased softmax weights.
++void route_prior_top8(const float* logits, const int32_t* res_layer, float lambda, int32_t* ids, float* weights,
++                      int n_tok, void* stream);
++
+ }  // namespace strata::kernels
+diff --git a/engine/src/kernels/cuda/route_prior.cu b/engine/src/kernels/cuda/route_prior.cu
+index ed3fe21..67c3c3c 100644
+--- a/engine/src/kernels/cuda/route_prior.cu
++++ b/engine/src/kernels/cuda/route_prior.cu
+@@ -83,6 +83,53 @@ __global__ void route_prior_k(const float* __restrict__ logits, const int32_t* _
+     }
+ }
+ 
++// one warp per token; 256 experts = 8 values per lane (q4_lite top-8)
++__global__ void route_prior_k256(const float* __restrict__ logits, const int32_t* __restrict__ res, float lambda,
++                                 int32_t* __restrict__ ids, float* __restrict__ weights) {
++    const float* lg = logits + (size_t) blockIdx.x * 256;
++    int32_t* id = ids + (size_t) blockIdx.x * 8;
++    float* w = weights + (size_t) blockIdx.x * 8;
++    const int lane = threadIdx.x;
++    float p[8], s[8];
++    float mx = -INFINITY;
++#pragma unroll
++    for (int i = 0; i < 8; ++i) { p[i] = lg[lane + 32 * i]; mx = fmaxf(mx, p[i]); }
++    mx = wmax(mx);
++    float sum = 0.0f;
++#pragma unroll
++    for (int i = 0; i < 8; ++i) {
++        const int e = lane + 32 * i;
++        s[i] = p[i] + (res[e] >= 0 ? lambda : 0.0f);
++        p[i] = expf(p[i] - mx);
++        sum += p[i];
++    }
++    (void) wsum(sum);
++    float sel_p = 0.0f, sel_sum = 0.0f;
++    int sel_id = -1, sel_n = 0;
++    for (int rank = 0; rank < 8; ++rank) {
++        float best = -FLT_MAX, bp = 0.0f;
++        int be = 1 << 30;
++#pragma unroll
++        for (int i = 0; i < 8; ++i)
++            if (s[i] > best) { best = s[i]; be = lane + 32 * i; bp = p[i]; }
++#pragma unroll
++        for (int m = 16; m; m >>= 1) {
++            const float ob = __shfl_xor_sync(0xffffffffu, best, m, 32);
++            const int oe = __shfl_xor_sync(0xffffffffu, be, m, 32);
++            const float op = __shfl_xor_sync(0xffffffffu, bp, m, 32);
++            if (ob > best || (ob == best && oe < be)) { best = ob; be = oe; bp = op; }
++        }
++        if (be < 256 && (be & 31) == lane) s[be >> 5] = -FLT_MAX;
++        if (lane == rank) { sel_id = be; sel_p = bp; }
++        sel_sum += bp;
++        sel_n += (be < 256);
++    }
++    if (lane < 8 && sel_n == 8 && isfinite(sel_sum) && sel_sum > 0.0f) {
++        id[lane] = sel_id;
++        w[lane] = sel_p / sel_sum;
++    }
++}
++
+ }  // namespace
+ 
+ void route_prior_top10(const float* logits, const int32_t* res_layer, float lambda, int32_t* ids, float* weights,
+@@ -91,4 +138,10 @@ void route_prior_top10(const float* logits, const int32_t* res_layer, float lamb
+     route_prior_k<<<n_tok, 32, 0, (cudaStream_t) stream>>>(logits, res_layer, lambda, ids, weights);
+ }
+ 
++void route_prior_top8(const float* logits, const int32_t* res_layer, float lambda, int32_t* ids, float* weights,
++                            int n_tok, void* stream) {
++    if (n_tok <= 0) return;
++    route_prior_k256<<<n_tok, 32, 0, (cudaStream_t) stream>>>(logits, res_layer, lambda, ids, weights);
++}
++
+ }  // namespace strata::kernels
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index 7196501..4636fce 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -3429,8 +3429,12 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
+         // (measured on an RTX 3060 12 GB at 2.0: story +37.6%, code +35.2%; on an RTX PRO 5000 72 GB -1.9% / -0.5%, on 2x RTX A4000
+         // -4.2% / +11.0%, so it only helps a card that streams most experts).
+         const float route_prior = g_route_prior();
+-        if (route_prior > 0.0f && NE == 512 && K == 10 && hits_.d_res != nullptr)
+-            route_prior_top10(logits_ + tb * NE, hits_.d_res + l * g.n_expert, route_prior, ids_ + tb * K, w_ + tb * K, n, cs);
++        if (route_prior > 0.0f && hits_.d_res != nullptr) {
++            if (NE == 512 && K == 10)
++                route_prior_top10(logits_ + tb * NE, hits_.d_res + l * g.n_expert, route_prior, ids_ + tb * K, w_ + tb * K, n, cs);
++            else if (NE == 256 && K == 8)
++                route_prior_top8(logits_ + tb * NE, hits_.d_res + l * g.n_expert, route_prior, ids_ + tb * K, w_ + tb * K, n, cs);
++        }
+         if (route_resident_cfg().margin > 0.0f && NE == 512 && K == 10 && hits_.d_res != nullptr) {
+             // STRATA_ROUTE_RESIDENT: after the router, before the plan/doorbell read ids_/w_ (opt-in, changes the output)
+             try {
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index deecc87..60367f7 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -20254,6 +20254,8 @@ int main(int argc, char** argv) {
+             bool req_min_p_set = false;
+             double req_pipe = -1.0;   // --prefill-pipe for this request (setup's calibration of a layer split)
+             int req_aux_cpus = -1;   // aux_cpus=0|1: --aux-cpus for this request (-1 = the start-up value)
++            int req_tail_skip = -1;   // tail_skip=N: per-request MoE tail-skip rank (-1 = startup default, 0 = exact, 1..9 = rank)
++            int req_tail_skip_ssd = -1;   // tail_skip_ssd=0|1: per-request SSD-only tail-skip (-1 = startup default)
+             // #2228: img_keys=<hex>,<hex>,... (GENI): each picture's key from the server (its normalized bytes' hash),
+             // in prompt order.  With them the conversation cache matches a picture by its key and grid, not by its
+             // embedding floats, so a picture encoded again with other bits still matches.  Absent: the embeddings' hash.
+@@ -20320,6 +20322,8 @@ int main(int argc, char** argv) {
+                     else if (key == "draft") req_draft = tok.substr(eq + 1);
+                     else if (key == "pipe") req_pipe = std::max(0.0, (double) fv);
+                     else if (key == "aux_cpus") req_aux_cpus = std::atoi(tok.c_str() + eq + 1) != 0 ? 1 : 0;
++                    else if (key == "tail_skip") req_tail_skip = std::atoi(tok.c_str() + eq + 1);
++                    else if (key == "tail_skip_ssd") req_tail_skip_ssd = std::atoi(tok.c_str() + eq + 1);
+                     else if (key == "slot_read") req_slot_read = std::atoi(tok.c_str() + eq + 1) != 0;
+                     else if (key == "img_keys") {
+                         req_img_keys.clear();
+@@ -20337,6 +20341,8 @@ int main(int argc, char** argv) {
+                 }
+             }
+             strata::prefill::Prefill::set_pipe_request(req_pipe);   // every request sets it: none carries over
++            strata::core::set_tail_skip_rank(req_tail_skip);
++            strata::core::set_tail_skip_ssd(req_tail_skip_ssd);
+ #ifdef STRATA_WITH_LOOP
+             if (req_loop_passes_set) {
+                 if (!req_la.loaded()) {
+@@ -23027,12 +23033,18 @@ int main(int argc, char** argv) {
+             const int64_t last_turn = turn_at;   // ckpt=0 drops the split there, the root is still looked for before it
+             if (!req_ckpt) turn_at = -1;
+             int64_t root_at = -1;
+-            if (o.prompt_cache > 0 && o.turn_token >= 0 && o.prompt_cache_root > 0 && (read_from == 0 || resumed_from0))
++            if (o.prompt_cache > 0 && o.turn_token >= 0 && o.prompt_cache_root > 0 && (read_from == 0 || resumed_from0)) {
++                // Templates like Qwen4 emit two consecutive leading system turns (Turn 0: reasoning effort + tools,
++                // Turn 1: client system prompt). Advance past consecutive leading turns sharing Turn 0's role token so
++                // root_at pins the entire shared system prefix right before the first user turn.
++                const int64_t sys_role = (last_turn >= 2 && ids[0] == o.turn_token) ? ids[1] : -1;
+                 for (int64_t i = 1; i < last_turn; ++i)
+                     if (ids[(size_t) i] == o.turn_token) {
++                        if (sys_role >= 0 && i + 1 < last_turn && ids[(size_t) i + 1] == sys_role) continue;
+                         if (i >= o.prompt_cache_root) root_at = i;
+                         break;
+                     }
++            }
+             static const bool message_checkpoint = [] {
+                 const char* e = std::getenv("STRATA_CACHE_MESSAGE_BOUNDARY");
+                 return e != nullptr && std::atoi(e) != 0;
+diff --git a/terminal/serve/server.py b/terminal/serve/server.py
+index 74a9c4e..ab0dcff 100644
+--- a/terminal/serve/server.py
++++ b/terminal/serve/server.py
+@@ -1666,6 +1666,16 @@ class StrataEngine:
+         lct = sampling.get("loop_cd_thinking")
+         if not split and isinstance(lct, bool):
+             keys += f" loop_cd_thinking={1 if lct else 0}"
++        # Per-request dynamic MoE tail-skip gear (0-reload, CUDA-graph-safe on host CPU dispatch).
++        mts_rank = sampling.get("moe_tail_skip")
++        if not split and isinstance(mts_rank, int) and not isinstance(mts_rank, bool) and -1 <= mts_rank <= 9:
++            keys += f" tail_skip={mts_rank}"
++        mts_ssd = sampling.get("moe_tail_skip_ssd")
++        if not split and mts_ssd is not None:
++            if isinstance(mts_ssd, bool):
++                keys += f" tail_skip_ssd={1 if mts_ssd else 0}"
++            elif isinstance(mts_ssd, int) and mts_ssd in (-1, 0, 1):
++                keys += f" tail_skip_ssd={mts_ssd}"
+         # Hy4-Flash (serve/hy4_kind.py): its pictures are files the engine reads and encodes itself, one `image=<path>` key each, in prompt order (spaces and % in a path as %20 and %25)
+         for p in sampling.get("strata_hy4_images") or []:
+             keys += " image=" + hy4_kind.encode_path(p)
+@@ -4621,6 +4631,8 @@ class Service:
+         self.keep_awake = None                        # #1727 (opt-in): serve.keepawake.KeepAwake, the config's "prevent_sleep"
+         self.fifo = threading.Lock()
+         self.slot_save_path = None                    # --slot-save-path: /slots/0?action=save|restore (off when None)
++        self.moe_tail_skip = -1                       # runtime server-level MoE tail-skip override (-1 = env default)
++        self.moe_tail_skip_ssd = -1                   # runtime server-level SSD-only override (-1 = env default)
+         self.embeddings = threading.local()           # the current request's image embeddings file (GENI)
+         self.api_key = ""                              # when set, /v1/* needs it (Bearer or x-api-key)
+         self.key_limits = None                         # #5004 (the config's "api_keys"): KeyLimits when some keys
+@@ -6487,6 +6499,11 @@ class Service:
+         if defaults:                   # the request's own fields win (explicit 0 stays greedy)
+             req_values = {k: v for k, v in (sampling or {}).items() if v is not None}
+             sampling = {**defaults, **req_values}
++        if isinstance(sampling, dict):
++            if sampling.get("moe_tail_skip") is None and self.moe_tail_skip >= 0:
++                sampling = {**sampling, "moe_tail_skip": self.moe_tail_skip}
++            if sampling.get("moe_tail_skip_ssd") is None and self.moe_tail_skip_ssd >= 0:
++                sampling = {**sampling, "moe_tail_skip_ssd": self.moe_tail_skip_ssd}
+         if self.loop_direct_t1 and not thinking and not req_explicit_loop_passes:
+             loaded_passes = int(((getattr(self.engine, "info", None) or {}).get("loop_passes")) or 0)
+             if loaded_passes >= 2:
+@@ -8358,6 +8375,23 @@ def make_handler(svc: Service):
+                         slots = [{"id": 0, "n_ctx": svc.reported_ctx(), "is_processing": busy,
+                                   "n_prompt_tokens": in_use}]
+                     self._json(200, slots if loaded else [])
++            elif path == "/moe/gear":
++                if self._authorized():
++                    def_rank = int(os.environ.get("STRATA_ROUTE_TAIL_SKIP") or 0)
++                    def_ssd = 1 if str(os.environ.get("STRATA_ROUTE_TAIL_SKIP_SSD") or "0") == "1" else 0
++                    eff_rank = svc.moe_tail_skip if svc.moe_tail_skip >= 0 else def_rank
++                    eff_ssd = svc.moe_tail_skip_ssd if svc.moe_tail_skip_ssd >= 0 else def_ssd
++                    mode = "exact" if eff_rank == 0 else ("ssd-fast" if eff_ssd == 1 else ("fast" if eff_rank >= 4 else "turbo"))
++                    self._json(200, {
++                        "engine": "strata",
++                        "dynamic_gear": True,
++                        "tail_skip": eff_rank,
++                        "tail_skip_ssd": bool(eff_ssd),
++                        "default_tail_skip": def_rank,
++                        "default_tail_skip_ssd": bool(def_ssd),
++                        "mode": mode,
++                        "slot_save_enabled": bool(svc.slot_save_path),
++                    })
+             elif path == "/v1/status":
+                 if self._authorized():
+                     self._json(200, svc.v1_status())
+@@ -8503,6 +8537,41 @@ def make_handler(svc: Service):
+                         code, body = 500, {"error": {"code": 500, "message": str(e) + "; the next request starts "
+                                                      "the engine again", "type": "server_error"}}
+                     self._json(code, body)
++                elif path == "/moe/gear":
++                    if not self._own_page("the MoE routing gear can be changed"):
++                        return
++                    if "mode" in req and "tail_skip" not in req:
++                        m = str(req.get("mode") or "").strip().lower()
++                        if m == "exact":
++                            svc.moe_tail_skip, svc.moe_tail_skip_ssd = 0, 0
++                        elif m == "ssd-fast":
++                            svc.moe_tail_skip, svc.moe_tail_skip_ssd = 3, 1
++                        elif m == "fast":
++                            svc.moe_tail_skip, svc.moe_tail_skip_ssd = 4, 0
++                        elif m == "turbo":
++                            svc.moe_tail_skip, svc.moe_tail_skip_ssd = 3, 0
++                        else:
++                            svc.moe_tail_skip, svc.moe_tail_skip_ssd = -1, -1
++                    else:
++                        if "tail_skip" in req:
++                            r = int(req["tail_skip"])
++                            svc.moe_tail_skip = r if -1 <= r <= 9 else 0
++                        if "tail_skip_ssd" in req:
++                            sv = req["tail_skip_ssd"]
++                            svc.moe_tail_skip_ssd = (1 if sv else 0) if isinstance(sv, bool) else (int(sv) if int(sv) in (-1, 0, 1) else 0)
++                    def_rank = int(os.environ.get("STRATA_ROUTE_TAIL_SKIP") or 0)
++                    def_ssd = 1 if str(os.environ.get("STRATA_ROUTE_TAIL_SKIP_SSD") or "0") == "1" else 0
++                    eff_rank = svc.moe_tail_skip if svc.moe_tail_skip >= 0 else def_rank
++                    eff_ssd = svc.moe_tail_skip_ssd if svc.moe_tail_skip_ssd >= 0 else def_ssd
++                    mode = "exact" if eff_rank == 0 else ("ssd-fast" if eff_ssd == 1 else ("fast" if eff_rank >= 4 else "turbo"))
++                    self._json(200, {
++                        "engine": "strata",
++                        "dynamic_gear": True,
++                        "tail_skip": eff_rank,
++                        "tail_skip_ssd": bool(eff_ssd),
++                        "mode": mode,
++                        "slot_save_enabled": bool(svc.slot_save_path),
++                    })
+                 elif path == "/completion":
+                     self._hy4_flash_completion(req)
+                 elif path == "/v1/chat/completions":
+diff --git a/terminal/serve/server_parts/http_api.py b/terminal/serve/server_parts/http_api.py
+index 7de42ec..854f2be 100644
+--- a/terminal/serve/server_parts/http_api.py
++++ b/terminal/serve/server_parts/http_api.py
+@@ -619,7 +619,8 @@ def check_request_sampling(req) -> None:
+             req["penalty_last_n"] = rl      # 0 and -1 (off / the whole context) keep the engine's default window
+     for key, integer in (("temperature", False), ("top_p", False), ("min_p", False), ("presence_penalty", False),
+                          ("frequency_penalty", False), ("repetition_penalty", False), ("top_k", True),
+-                         ("penalty_last_n", True), ("seed", True), ("loop_passes", True), ("loop_cd_omega", False)):
++                         ("penalty_last_n", True), ("seed", True), ("loop_passes", True), ("loop_cd_omega", False),
++                         ("moe_tail_skip", True)):
+         value = (req or {}).get(key)
+         if value is None:
+             continue
+@@ -642,9 +643,14 @@ def check_request_sampling(req) -> None:
+             raise ValueError(f"{key}: a finite number")
+         if key == "loop_passes" and value < 1:
+             raise ValueError("loop_passes: an integer >= 1")
++        if key == "moe_tail_skip" and (value < -1 or value > 9):
++            raise ValueError("moe_tail_skip: an integer in -1..9")
+     lct = (req or {}).get("loop_cd_thinking")
+     if lct is not None and not isinstance(lct, bool):
+         raise ValueError("loop_cd_thinking: true or false")
++    mts = (req or {}).get("moe_tail_skip_ssd")
++    if mts is not None and not isinstance(mts, bool) and not (isinstance(mts, int) and mts in (-1, 0, 1)):
++        raise ValueError("moe_tail_skip_ssd: true, false, or -1..1")
+ 
+ 
+ # the API's model name per model family (the GGUF architecture, "arch" in the config) when the config names none

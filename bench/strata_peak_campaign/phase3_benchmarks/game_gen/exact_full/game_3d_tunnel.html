@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUNNEL RUNNER</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #05060f;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+    color: #cfe8ff;
+  }
+  #wrap {
+    position: relative;
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas { display: block; background: #05060f; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(5,6,15,0.82);
+    text-align: center;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  h1 {
+    font-size: 42px;
+    letter-spacing: 8px;
+    color: #6cf;
+    text-shadow: 0 0 18px #38f, 0 0 40px #12f;
+  }
+  h2 {
+    font-size: 34px;
+    letter-spacing: 6px;
+    color: #f66;
+    text-shadow: 0 0 18px #f33;
+  }
+  p { font-size: 14px; line-height: 1.7; color: #9ab; max-width: 420px; }
+  .score-big { font-size: 26px; color: #ffd76c; text-shadow: 0 0 12px #fa0; }
+  button {
+    font-family: inherit;
+    font-size: 18px;
+    letter-spacing: 3px;
+    padding: 12px 34px;
+    background: transparent;
+    color: #6cf;
+    border: 1px solid #6cf;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  button:hover {
+    background: #6cf;
+    color: #05060f;
+    box-shadow: 0 0 24px #38f;
+  }
+  #hud {
+    position: absolute;
+    top: 14px; left: 18px;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #8df;
+    text-shadow: 0 0 8px #38f;
+    z-index: 5;
+  }
+  #hud.hidden { display: none; }
+  kbd {
+    border: 1px solid #567;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: #cfe8ff;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="hud" class="hidden">SCORE: <span id="score">0</span></div>
+
+  <div id="startScreen" class="overlay">
+    <h1>TUNNEL RUNNER</h1>
+    <p>
+      Dodge the neon obstacles flying toward you inside the wireframe corridor.
+      <br><br>
+      Move with <kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>
+    </p>
+    <button id="startBtn">START</button>
+  </div>
+
+  <div id="gameOverScreen" class="overlay hidden">
+    <h2>GAME OVER</h2>
+    <div class="score-big">SCORE: <span id="finalScore">0</span></div>
+    <button id="restartBtn">RESTART</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const hud = document.getElementById('hud');
+  const scoreEl = document.getElementById('score');
+  const finalScoreEl = document.getElementById('finalScore');
+  const startScreen = document.getElementById('startScreen');
+  const gameOverScreen = document.getElementById('gameOverScreen');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // ---------- Constants ----------
+  const TUNNEL_R = 220;        // tunnel radius in world units
+  const FOCAL = 320;           // perspective focal length
+  const FAR_Z = 2400;          // spawn distance
+  const PLAYER_R = 16;         // player collision radius
+  const SEGMENTS = 12;         // tunnel ring segments
+  const RING_SPACING = 160;
+
+  // ---------- State ----------
+  let W = 0, H = 0, CX = 0, CY = 0;
+  let state = 'start';         // 'start' | 'playing' | 'over'
+  let player = { x: 0, y: 0 };
+  let obstacles = [];
+  let stars = [];
+  let score = 0;
+  let speed = 6;
+  let spawnTimer = 0;
+  let ringOffset = 0;
+  let shake = 0;
+  let keys = {};
+  let lastTime = 0;
+
+  // ---------- Resize ----------
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W;
+    canvas.height = H;
+    CX = W / 2;
+    CY = H / 2;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Input ----------
+  window.addEventListener('keydown', e => {
+    keys[e.key.toLowerCase()] = true;
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    keys[e.key.toLowerCase()] = false;
+  });
+
+  // ---------- Helpers ----------
+  function project(x, y, z) {
+    const s = FOCAL / (FOCAL + z);
+    return { x: CX + x * s, y: CY + y * s, s };
+  }
+
+  function rand(min, max) { return min + Math.random() * (max - min); }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 140; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = rand(TUNNEL_R * 0.4, TUNNEL_R * 1.6);
+      stars.push({
+        x: Math.cos(a) * r,
+        y: Math.sin(a) * r,
+        z: rand(0, FAR_Z)
+      });
+    }
+  }
+
+  function spawnObstacle() {
+    // Obstacle = a pillar (cylinder) placed inside the tunnel,
+    // plus optionally a partial ring wall with a gap.
+    const type = Math.random() < 0.55 ? 'pillar' : 'wall';
+    if (type === 'pillar') {
+      const a = Math.random() * Math.PI * 2;
+      const r = rand(0, TUNNEL_R - 70);
+      obstacles.push({
+        type: 'pillar',
+        x: Math.cos(a) * r,
+        y: Math.sin(a) * r,
+        radius: rand(28, 55),
+        z: FAR_Z,
+        passed: false
+      });
+      // sometimes a second pillar for difficulty
+      if (score > 500 && Math.random() < 0.4) {
+        const a2 = a + Math.PI + rand(-0.6, 0.6);
+        const r2 = rand(0, TUNNEL_R - 70);
+        obstacles.push({
+          type: 'pillar',
+          x: Math.cos(a2) * r2,
+          y: Math.sin(a2) * r2,
+          radius: rand(25, 45),
+          z: FAR_Z + 120,
+          passed: false
+        });
+      }
+    } else {
+      // Ring wall with a gap: collision if player is NOT in the gap
+      obstacles.push({
+        type: 'wall',
+        gapAngle: Math.random() * Math.PI * 2,
+        gapSize: rand(0.9, 1.4), // radians of safe opening
+        z: FAR_Z,
+        passed: false
+      });
+    }
+  }
+
+  function resetGame() {
+    player.x = 0;
+    player.y = 0;
+    obstacles = [];
+    score = 0;
+    speed = 6;
+    spawnTimer = 0;
+    ringOffset = 0;
+    shake = 0;
+    initStars();
+    scoreEl.textContent = '0';
+  }
+
+  function startGame() {
+    resetGame();
+    state = 'playing';
+    startScreen.classList.add('hidden');
+    gameOverScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+    lastTime = performance.now();
+  }
+
+  function gameOver() {
+    state = 'over';
+    shake = 14;
+    finalScoreEl.textContent = String(score);
+    hud.classList.add('hidden');
+    gameOverScreen.classList.remove('hidden');
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  // ---------- Update ----------
+  function update(dt) {
+    // Player movement
+    const moveSpeed = 320 * dt;
+    let dx = 0, dy = 0;
+    if (keys['arrowleft'] || keys['a']) dx -= moveSpeed;
+    if (keys['arrowright'] || keys['d']) dx += moveSpeed;
+    if (keys['arrowup'] || keys['w']) dy -= moveSpeed;
+    if (keys['arrowdown'] || keys['s']) dy += moveSpeed;
+    player.x += dx;
+    player.y += dy;
+
+    // Clamp inside tunnel circle
+    const dist = Math.hypot(player.x, player.y);
+    const maxR = TUNNEL_R - PLAYER_R - 6;
+    if (dist > maxR) {
+      const k = maxR / dist;
+      player.x *= k;
+      player.y *= k;
+    }
+
+    // Speed ramps up over time
+    speed = 6 + Math.min(10, score / 300);
+
+    // Tunnel rings scroll
+    ringOffset = (ringOffset + speed * dt) % RING_SPACING;
+
+    // Stars scroll
+    for (const s of stars) {
+      s.z -= speed * dt;
+      if (s.z < 1) {
+        s.z = FAR_Z;
+        const a = Math.random() * Math.PI * 2;
+        const r = rand(TUNNEL_R * 0.4, TUNNEL_R * 1.6);
+        s.x = Math.cos(a) * r;
+        s.y = Math.sin(a) * r;
+      }
+    }
+
+    // Spawn obstacles
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnObstacle();
+      spawnTimer = Math.max(0.35, 1.1 - score / 3000);
+    }
+
+    // Move obstacles, check collisions & scoring
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.z -= speed * dt;
+
+      if (!o.passed && o.z <= PLAYER_R + 4) {
+        o.passed = true;
+        let hit = false;
+        if (o.type === 'pillar') {
+          const d = Math.hypot(player.x - o.x, player.y - o.y);
+          if (d < o.radius + PLAYER_R) hit = true;
+        } else {
+          // wall: safe only inside the gap
+          const ang = Math.atan2(player.y, player.x);
+          let diff = Math.abs(((ang - o.gapAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+          if (diff > o.gapSize / 2) hit = true;
+        }
+        if (hit) {
+          gameOver();
+          return;
+        }
+        score += 10;
+        scoreEl.textContent = String(score);
+      }
+
+      if (o.z < -200) obstacles.splice(i, 1);
+    }
+  }
+
+  // ---------- Render ----------
+  function drawTunnel() {
+    ctx.lineWidth = 1;
+    for (let z = -ringOffset; z < FAR_Z; z += RING_SPACING) {
+      if (z < 5) continue;
+      const fade = 1 - z / FAR_Z;
+      const alpha = 0.15 + fade * 0.5;
+      ctx.strokeStyle = 'rgba(60,140,255,' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const a = (i / SEGMENTS) * Math.PI * 2;
+        const p = project(Math.cos(a) * TUNNEL_R, Math.sin(a) * TUNNEL_R, z);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+    // Longitudinal lines
+    ctx.strokeStyle = 'rgba(60,140,255,0.18)';
+    for (let i = 0; i < SEGMENTS; i++) {
+      const a = (i / SEGMENTS) * Math.PI * 2;
+      const near = project(Math.cos(a) * TUNNEL_R, Math.sin(a) * TUNNEL_R, 5);
+      const far = project(Math.cos(a) * TUNNEL_R, Math.sin(a) * TUNNEL_R, FAR_Z);
+      ctx.beginPath();
+      ctx.moveTo(near.x, near.y);
+      ctx.lineTo(far.x, far.y);
+      ctx.stroke();
+    }
+  }
+
+  function drawStars() {
+    for (const s of stars) {
+      const p = project(s.x, s.y, s.z);
+      const size = Math.max(0.5, 2.2 * p.s);
+      const alpha = Math.min(1, 0.2 + (1 - s.z / FAR_Z));
+      ctx.fillStyle = 'rgba(200,220,255,' + alpha.toFixed(3) + ')';
+      ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+    }
+  }
+
+  function drawObstacles() {
+    // Sort far to near for painter's order
+    const sorted = obstacles.slice().sort((a, b) => b.z - a.z);
+    for (const o of sorted) {
+      if (o.z < 2) continue;
+      const fade = 1 - o.z / FAR_Z;
+
+      if (o.type === 'pillar') {
+        const p = project(o.x, o.y, o.z);
+        const r = o.radius * p.s;
+        const hue = 340;
+        ctx.strokeStyle = 'hsla(' + hue + ',90%,' + (55 + fade * 15) + '%,' + (0.3 + fade * 0.7).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(1, 2.5 * p.s);
+        // cylinder: two ellipses + connecting edges
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, r, r * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const pFar = project(o.x, o.y, o.z + 60);
+        const rf = o.radius * pFar.s;
+        ctx.beginPath();
+        ctx.ellipse(pFar.x, pFar.y, rf, rf * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p.x - r, p.y); ctx.lineTo(pFar.x - rf, pFar.y);
+        ctx.moveTo(p.x + r, p.y); ctx.lineTo(pFar.x + rf, pFar.y);
+        ctx.stroke();
+      } else {
+        // wall ring with gap
+        const steps = 40;
+        ctx.lineWidth = Math.max(1.5, 3 * (FOCAL / (FOCAL + o.z)));
+        ctx.strokeStyle = 'rgba(255,120,60,' + (0.3 + fade * 0.7).toFixed(3) + ')';
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          let diff = Math.abs(((a - o.gapAngle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+          if (diff <= o.gapSize / 2) { started = false; continue; }
+          const p = project(Math.cos(a) * TUNNEL_R, Math.sin(a) * TUNNEL_R, o.z);
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        // gap markers (green safe zone)
+        const g1 = o.gapAngle + o.gapSize / 2;
+        const g2 = o.gapAngle - o.gapSize / 2;
+        ctx.strokeStyle = 'rgba(80,255,140,' + (0.3 + fade * 0.7).toFixed(3) + ')';
+        for (const ga of [g1, g2]) {
+          const p = project(Math.cos(ga) * TUNNEL_R, Math.sin(ga) * TUNNEL_R, o.z);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(2, 6 * p.s), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function drawPlayer() {
+    const p = project(player.x, player.y, 0);
+    const r = PLAYER_R;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.shadowColor = '#4df';
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = '#8df';
+    ctx.fillStyle = 'rgba(60,150,255,0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r * 0.8, r * 0.7);
+    ctx.lineTo(0, r * 0.3);
+    ctx.lineTo(-r * 0.8, r * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.save();
+    if (shake > 0) {
+      ctx.translate(rand(-shake, shake), rand(-shake, shake));
+      shake *= 0.9;
+      if (shake < 0.3) shake = 0;
+    }
+    ctx.fillStyle = '#05060f';
+    ctx.fillRect(-20, -20, W + 40, H + 40);
+    drawTunnel();
+    drawStars();
+    drawObstacles();
+    if (state === 'playing' || state === 'over') drawPlayer();
+    ctx.restore();
+  }
+
+  // ---------- Loop ----------
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    if (state === 'playing') update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  initStars();
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

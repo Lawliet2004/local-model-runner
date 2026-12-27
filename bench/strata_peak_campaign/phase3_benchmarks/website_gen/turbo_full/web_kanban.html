@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban Board</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --panel: #ffffff;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #6b7280;
+    --border: #d7dbe0;
+    --accent: #2563eb;
+    --accent-text: #ffffff;
+    --danger: #dc2626;
+    --col-backlog: #64748b;
+    --col-progress: #f59e0b;
+    --col-done: #10b981;
+    --shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --card: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #475569;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background .2s, color .2s;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  header h1 { font-size: 1.25rem; margin-right: auto; }
+  #search {
+    padding: .5rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    min-width: 200px;
+  }
+  #themeToggle {
+    padding: .5rem .9rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  main { padding: 1.25rem; }
+  form#addForm {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  #addForm input[type="text"] {
+    flex: 1 1 240px;
+    padding: .6rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+  }
+  #addForm select {
+    padding: .6rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+  }
+  #addForm button {
+    padding: .6rem 1.1rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #addForm button:hover { opacity: .9; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .column {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .75rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+  }
+  .column h2 {
+    font-size: .95rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .25rem .25rem .75rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: .75rem;
+  }
+  .column h2 .dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: .4rem;
+  }
+  .col-backlog .dot { background: var(--col-backlog); }
+  .col-progress .dot { background: var(--col-progress); }
+  .col-done .dot { background: var(--col-done); }
+  .count {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .1rem .55rem;
+    font-size: .75rem;
+    color: var(--muted);
+  }
+  .cards {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    min-height: 120px;
+  }
+  .cards.dragover {
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .7rem;
+    box-shadow: var(--shadow);
+    cursor: grab;
+  }
+  .card.dragging { opacity: .5; }
+  .card .title { font-weight: 600; margin-bottom: .25rem; word-break: break-word; }
+  .card .meta { font-size: .75rem; color: var(--muted); margin-bottom: .5rem; }
+  .card .actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .card button {
+    font-size: .75rem;
+    padding: .3rem .55rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .card button:hover { border-color: var(--accent); }
+  .card button.del { color: var(--danger); }
+  .empty {
+    color: var(--muted);
+    font-size: .85rem;
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .hidden { display: none !important; }
+  @media (max-width: 600px) {
+    header { flex-direction: column; align-items: stretch; }
+    header h1 { margin-right: 0; }
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <h1>📋 Kanban Board</h1>
+  <input id="search" type="search" placeholder="Search tasks…" aria-label="Search tasks">
+  <button id="themeToggle" type="button" aria-label="Toggle theme">🌙 Dark</button>
+</header>
+
+<main>
+  <form id="addForm" autocomplete="off">
+    <input id="taskTitle" type="text" placeholder="New task title…" required maxlength="120">
+    <select id="taskColumn">
+      <option value="backlog">Backlog</option>
+      <option value="progress">In Progress</option>
+      <option value="done">Done</option>
+    </select>
+    <button type="submit">＋ Add Task</button>
+  </form>
+
+  <div class="board" id="board">
+    <section class="column col-backlog" data-col="backlog">
+      <h2><span><span class="dot"></span>Backlog</span><span class="count" data-count="backlog">0</span></h2>
+      <div class="cards" data-cards="backlog"></div>
+    </section>
+    <section class="column col-progress" data-col="progress">
+      <h2><span><span class="dot"></span>In Progress</span><span class="count" data-count="progress">0</span></h2>
+      <div class="cards" data-cards="progress"></div>
+    </section>
+    <section class="column col-done" data-col="done">
+      <h2><span><span class="dot"></span>Done</span><span class="count" data-count="done">0</span></h2>
+      <div class="cards" data-cards="done"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'kanban.tasks.v1';
+  const THEME_KEY = 'kanban.theme';
+  const COLUMNS = ['backlog', 'progress', 'done'];
+
+  const $ = (sel) => document.querySelector(sel);
+  const addForm = $('#addForm');
+  const titleInput = $('#taskTitle');
+  const colSelect = $('#taskColumn');
+  const searchInput = $('#search');
+  const themeToggle = $('#themeToggle');
+
+  let tasks = [];
+  let filter = '';
+
+  /* ---------- Persistence ---------- */
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      tasks = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(tasks)) tasks = [];
+    } catch (e) {
+      tasks = [];
+    }
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  /* ---------- Theme ---------- */
+  function applyTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    themeToggle.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    const prefersDark = window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+  }
+  themeToggle.addEventListener('click', () => {
+    const next = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  /* ---------- Helpers ---------- */
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function fmtDate(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' +
+           d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+  function esc(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  /* ---------- Rendering ---------- */
+  function render() {
+    const q = filter.trim().toLowerCase();
+    COLUMNS.forEach((col) => {
+      const container = document.querySelector(`[data-cards="${col}"]`);
+      container.innerHTML = '';
+
+      const inCol = tasks.filter(t => t.column === col);
+      document.querySelector(`[data-count="${col}"]`).textContent = inCol.length;
+
+      const visible = inCol.filter(t => !q || t.title.toLowerCase().includes(q));
+
+      if (visible.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = q ? 'No matching tasks' : 'No tasks — add one above';
+        container.appendChild(empty);
+      }
+
+      visible.forEach((task) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.draggable = true;
+        card.dataset.id = task.id;
+
+        const moves = COLUMNS.filter(c => c !== task.column)
+          .map(c => `<button type="button" data-move="${c}" data-id="${task.id}">→ ${c === 'progress' ? 'In Progress' : c === 'done' ? 'Done' : 'Backlog'}</button>`)
+          .join('');
+
+        card.innerHTML =
+          `<div class="title">${esc(task.title)}</div>` +
+          `<div class="meta">Added ${fmtDate(task.created)}</div>` +
+          `<div class="actions">${moves}` +
+          `<button type="button" class="del" data-del="${task.id}" title="Delete">✕ Delete</button></div>`;
+
+        container.appendChild(card);
+      });
+    });
+  }
+
+  /* ---------- Actions ---------- */
+  function addTask(title, column) {
+    tasks.push({ id: uid(), title, column, created: Date.now() });
+    save();
+    render();
+  }
+  function moveTask(id, column) {
+    const t = tasks.find(t => t.id === id);
+    if (t && t.column !== column) {
+      t.column = column;
+      save();
+      render();
+    }
+  }
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  /* ---------- Events ---------- */
+  addForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    if (!title) return;
+    addTask(title, colSelect.value);
+    titleInput.value = '';
+    titleInput.focus();
+  });
+
+  searchInput.addEventListener('input', () => {
+    filter = searchInput.value;
+    render();
+  });
+
+  // Delegated clicks: move buttons + delete buttons
+  $('#board').addEventListener('click', (e) => {
+    const moveBtn = e.target.closest('[data-move]');
+    if (moveBtn) {
+      moveTask(moveBtn.dataset.id, moveBtn.dataset.move);
+      return;
+    }
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) {
+      if (confirm('Delete this task?')) deleteTask(delBtn.dataset.del);
+    }
+  });
+
+  /* ---------- Drag & Drop ---------- */
+  let draggedId = null;
+
+  $('#board').addEventListener('dragstart', (e) => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    draggedId = card.dataset.id;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', draggedId);
+  });
+
+  $('#board').addEventListener('dragend', (e) => {
+    const card = e.target.closest('.card');
+    if (card) card.classList.remove('dragging');
+    document.querySelectorAll('.cards.dragover').forEach(c => c.classList.remove('dragover'));
+    draggedId = null;
+  });
+
+  document.querySelectorAll('.cards').forEach((container) => {
+    container.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      container.classList.add('dragover');
+    });
+    container.addEventListener('dragleave', () => {
+      container.classList.remove('dragover');
+    });
+    container.addEventListener('drop', (e) => {
+      e.preventDefault();
+      container.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain') || draggedId;
+      if (id) moveTask(id, container.dataset.cards);
+    });
+  });
+
+  /* ---------- Init ---------- */
+  initTheme();
+  load();
+  render();
+})();
+</script>
+</body>
+</html>

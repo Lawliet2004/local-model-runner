@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <linearGradient id="gSSD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="1" stop-color="#ffedd5"/>
+    </linearGradient>
+    <linearGradient id="gRAM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eff6ff"/>
+      <stop offset="1" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="gVRAM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset="1" stop-color="#d1fae5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="960" height="540" fill="#f8fafc"/>
+
+  <!-- title -->
+  <text x="480" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Strata LLM Inference Engine — Hierarchical Memory Tiers</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#475569">Cold experts on disk → resident experts in RAM → hot experts on GPU</text>
+
+  <!-- ============ NVMe SSD ============ -->
+  <g>
+    <rect x="30" y="120" width="210" height="250" rx="10" fill="url(#gSSD)" stroke="#d97706" stroke-width="2"/>
+    <text x="135" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">NVMe SSD</text>
+    <text x="135" y="172" text-anchor="middle" font-size="11" fill="#9a3412">Gen4 · cold tier</text>
+    <line x1="50" y1="186" x2="220" y2="186" stroke="#fdba74" stroke-width="1"/>
+    <rect x="48" y="200" width="174" height="52" rx="6" fill="#ffffff" stroke="#fb923c"/>
+    <text x="135" y="224" text-anchor="middle" font-size="13" font-weight="600" fill="#7c2d12">Engram store</text>
+    <text x="135" y="242" text-anchor="middle" font-size="11" fill="#9a3412">n-gram cache</text>
+    <rect x="48" y="264" width="174" height="52" rx="6" fill="#ffffff" stroke="#fb923c"/>
+    <text x="135" y="288" text-anchor="middle" font-size="13" font-weight="600" fill="#7c2d12">Cold experts</text>
+    <text x="135" y="306" text-anchor="middle" font-size="11" fill="#9a3412">frozen MoE weights</text>
+  </g>
+
+  <!-- ============ DDR5 RAM ============ -->
+  <g>
+    <rect x="330" y="120" width="210" height="250" rx="10" fill="url(#gRAM)" stroke="#2563eb" stroke-width="2"/>
+    <text x="435" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">DDR5 RAM</text>
+    <text x="435" y="172" text-anchor="middle" font-size="11" fill="#1d4ed8">resident tier</text>
+    <line x1="350" y1="186" x2="520" y2="186" stroke="#93c5fd" stroke-width="1"/>
+    <rect x="348" y="200" width="174" height="52" rx="6" fill="#ffffff" stroke="#60a5fa"/>
+    <text x="435" y="224" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a">Resident experts</text>
+    <text x="435" y="242" text-anchor="middle" font-size="11" fill="#1d4ed8">active MoE weights</text>
+    <rect x="348" y="264" width="174" height="52" rx="6" fill="#ffffff" stroke="#60a5fa"/>
+    <text x="435" y="288" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a">KV cache</text>
+    <text x="435" y="306" text-anchor="middle" font-size="11" fill="#1d4ed8">attention state</text>
+  </g>
+
+  <!-- ============ RTX 2050 VRAM ============ -->
+  <g>
+    <rect x="630" y="100" width="300" height="290" rx="10" fill="url(#gVRAM)" stroke="#059669" stroke-width="2"/>
+    <text x="780" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#064e3b">RTX 2050 · 4 GB VRAM</text>
+    <text x="780" y="154" text-anchor="middle" font-size="11" fill="#047857">hot tier · compute</text>
+    <line x1="650" y1="168" x2="910" y2="168" stroke="#6ee7b7" stroke-width="1"/>
+    <rect x="648" y="182" width="264" height="48" rx="6" fill="#ffffff" stroke="#34d399"/>
+    <text x="780" y="204" text-anchor="middle" font-size="13" font-weight="600" fill="#064e3b">Hot experts</text>
+    <text x="780" y="221" text-anchor="middle" font-size

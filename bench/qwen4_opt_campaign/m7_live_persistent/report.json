@@ -1,0 +1,79 @@
+{
+  "repo": "/tmp/pi-real-repo-3j8gtyyg",
+  "slot_dir": "/home/papan/.cache/pi-strata-slots-bpz707au",
+  "runs": [
+    {
+      "name": "run1_cold_bugfix",
+      "wall_s": 100.88,
+      "pi_rc": 0,
+      "tests_passed": true,
+      "slots_saved": [
+        "pi-strata-prefix-eb218f73a1ec51d1.bin"
+      ],
+      "stdout_tail": "iscount):** The code overrode the gold rate to `15%` instead of the correct `20%` from the `rates` dict. Removed the override, so gold now correctly gets 20% off. (Test: 2000 cents \u2192 1600 \u2713)\n\n**Bug 2 \u2014 `app/cart.py` (quantity accumulation):** `Cart.add()` overwrote an existing line item's quantity instead of accumulating it. When the same SKU was added twice, the second quantity replaced the first (2 + 3 became 3 instead of 5). Fixed to add the new quantity to the existing one. (Test: subtotal 2500 \u2713)\n\n**Verification:** `python3 -m unittest discover -s tests` \u2014 2 tests, both pass, 0 failures.\n",
+      "stderr_tail": ""
+    },
+    {
+      "name": "run2_warm_feature",
+      "wall_s": 70.94,
+      "pi_rc": 0,
+      "tests_passed": true,
+      "test_output": "test_accumulate_same_sku (test_cart.TestCart.test_accumulate_same_sku) ... ok\ntest_gold_discount_20_percent (test_cart.TestCart.test_gold_discount_20_percent) ... ok\ntest_remove_decrements_and_deletes (test_cart.TestCart.test_remove_decrements_and_deletes) ... ok\ntest_remove_missing_sku_raises_keyerror (test_cart.TestCart.test_remove_missing_sku_raises_keyerror) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+      "stdout_tail": "Done. All 4 tests pass.\n\n**`app/cart.py`** \u2014 added `remove`:\n```python\ndef remove(self, sku: str, qty: int = 1) -> None:\n    if sku not in self.items:\n        raise KeyError(sku)\n    item = self.items[sku]\n    item.qty -= qty\n    if item.qty <= 0:\n        del self.items[sku]\n```\n\n**`tests/test_cart.py`** \u2014 added two tests:\n- `test_remove_decrements_and_deletes`: removes 1 from qty 3 (\u21922), then removes 2 (item deleted, subtotal 0)\n- `test_remove_missing_sku_raises_keyerror`: verifies `KeyError` for unknown SKU\n\nVerification: `python3 -m unittest discover -s tests` \u2192 **4 tests, all OK**.\n"
+    }
+  ],
+  "slot_save_seen": true,
+  "slots_after_r1": [
+    "pi-strata-prefix-eb218f73a1ec51d1.bin"
+  ],
+  "slots_after_r2": [
+    "pi-strata-prefix-eb218f73a1ec51d1.bin"
+  ],
+  "slot_log_lines": [
+    "[strata] slot save/restore on: /home/papan/.cache/pi-strata-slots-bpz707au (session files are kept until deleted: about 1.2 GB per 63K-token conversation; restore only files this server wrote)",
+    "[strata] thinking budget: 2048 tokens (reasoning_budget_tokens; a request can set its own)",
+    "[strata] thinking: 1 of budget 512 (max 16384) tokens, 4.0 tok/s, 11 s",
+    "[strata] thinking: 7 of budget 512 (max 16384) tokens, 6.2 tok/s, 13 s",
+    "[strata] done: 52 tokens in 16 s (11.8 tok/s) (stop, cancel=False), expert cache 28.4% hit (+4.9% of the routed experts over PCIe)",
+    "[strata] done: 171 tokens in 14 s (18.0 tok/s) (stop, cancel=False), expert cache 52.8% hit (+7.4% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 1536 (max 16384) tokens, 4.0 tok/s, 7 s",
+    "[strata] thinking: 9 of budget 1536 (max 16384) tokens, 8.9 tok/s, 8 s",
+    "[strata] thinking: 25 of budget 1536 (max 16384) tokens, 12.0 tok/s, 9 s",
+    "[strata] done: 99 tokens in 13 s (16.1 tok/s) (stop, cancel=False), expert cache 49.7% hit (+5.4% of the routed experts over PCIe)",
+    "[strata] done: 56 tokens in 6 s (21.5 tok/s) (stop, cancel=False), expert cache 57.7% hit (+5.7% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 2048 (max 16384) tokens, 4.0 tok/s, 4 s",
+    "[strata] thinking: 16 of budget 2048 (max 16384) tokens, 15.0 tok/s, 5 s",
+    "[strata] thinking: 34 of budget 2048 (max 16384) tokens, 15.5 tok/s, 7 s",
+    "[strata] thinking: 49 of budget 2048 (max 16384) tokens, 15.0 tok/s, 8 s",
+    "[strata] done: 407 tokens in 27 s (17.8 tok/s) (stop, cancel=False), expert cache 38.7% hit (+8.0% of the routed experts over PCIe)",
+    "[strata] done: 56 tokens in 6 s (19.2 tok/s) (stop, cancel=False), expert cache 36.5% hit (+7.7% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 1 (max 16384) tokens, 4.0 tok/s, 3 s",
+    "[strata] thinking budget reached (1 tokens): wrapping up the thinking",
+    "[strata] done: 216 tokens in 16 s (17.3 tok/s) (stop, cancel=False), expert cache 43.6% hit (+7.8% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 512 (max 16384) tokens, 4.0 tok/s, 11 s",
+    "[strata] thinking: 18 of budget 512 (max 16384) tokens, 17.0 tok/s, 12 s",
+    "[strata] done: 68 tokens in 15 s (17.9 tok/s) (stop, cancel=False), expert cache 39.7% hit (+7.4% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 1536 (max 16384) tokens, 4.0 tok/s, 5 s",
+    "[strata] thinking: 17 of budget 1536 (max 16384) tokens, 14.5 tok/s, 6 s",
+    "[strata] done: 373 tokens in 24 s (18.9 tok/s) (stop, cancel=False), expert cache 44.3% hit (+7.5% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 768 (max 16384) tokens, 4.0 tok/s, 3 s",
+    "[strata] done: 69 tokens in 7 s (18.1 tok/s) (stop, cancel=False), expert cache 44.5% hit (+6.4% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 2048 (max 16384) tokens, 4.0 tok/s, 3 s",
+    "[strata] done: 62 tokens in 6 s (19.6 tok/s) (stop, cancel=False), expert cache 56.8% hit (+6.1% of the routed experts over PCIe)",
+    "[strata] thinking: 1 of budget 1 (max 16384) tokens, 4.0 tok/s, 3 s",
+    "[strata] thinking budget reached (1 tokens): wrapping up the thinking",
+    "[strata] done: 203 tokens in 17 s (16.0 tok/s) (stop, cancel=False), expert cache 41.6% hit (+7.7% of the routed experts over PCIe)"
+  ],
+  "ledger_files": [
+    "4dcfc8dc10fd334f.json",
+    "4dcfc8dc10fd334f.md"
+  ],
+  "hw": {
+    "peak_vram_mib": 3725,
+    "peak_swap_mib": 18964,
+    "min_ram_avail_mib": 501,
+    "max_temp_c": 68,
+    "safety_tripped": false,
+    "trip_reason": ""
+  }
+}

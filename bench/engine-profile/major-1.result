@@ -1,0 +1,30 @@
+{
+  "key": "major-1",
+  "name": "major-1",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T08:03:32.912263+00:00",
+  "cache": 547,
+  "correct": 14,
+  "label_ppl": 1.4298636105709392,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 62532.40000000001,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1258,
+  "decode": 20.117571051167072,
+  "prefill": 121.08774512910635,
+  "wall_decode": 19.90412430784551,
+  "acceptance": 0.5339233038348082,
+  "test_methods": 4,
+  "peak_vram_mib": 3673,
+  "peak_rss_mib": 8124,
+  "min_mem_avail_mib": 919,
+  "coding": {
+    "generated_ok": false,
+    "independent": 12,
+    "total": 12,
+    "detail": "  # wrong order/naming\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=2)\n",
+    "error": ""
+  }
+}

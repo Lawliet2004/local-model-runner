@@ -1,0 +1,14 @@
+{  "title": "Strata LLM Inference Engine — Memory Hierarchy Data Path",
+  "subtitle": "NVMe → DDR5 → PCIe 4.0 x8 → RTX 2050 4 GB VRAM",
+  "boxes": [
+    { "id": "nvme", "label": "NVMe SSD", "sub": ["Engram (sparse retrieval store)", "Cold experts (MoE weights)"] },
+    { "id": "ddr5", "label": "DDR5 RAM", "sub": ["Resident experts", "KV cache"] },
+    { "id": "pcie", "label": "PCIe 4.0 x8", "sub": ["DMA / DMA-copy transfers"] },
+    { "id": "vram", "label": "RTX 2050 4 GB VRAM", "sub": ["Hot experts", "QSA / GDN", "MTP drafter"] }
+  ],
+  "arrows": [
+    { "from": "nvme", "to": "ddr5", "label": "prefetch / cold→resident" },
+    { "from": "ddr5", "to": "pcie", "label": "resident + KV → VRAM" },
+    { "from": "pcie", "to": "vram", "label": "hot expert load" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "key": "direct-adaptive-2",
+  "name": "direct-adaptive-2",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-24T07:05:15.416567+00:00",
+  "cache": 547,
+  "correct": 15,
+  "label_ppl": 1.4038132023600303,
+  "pi": true,
+  "reused": 0,
+  "engine_ms": 57787.600000000006,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1151,
+  "decode": 19.91776782562349,
+  "prefill": 128.2996709787397,
+  "wall_decode": 19.689353795178615,
+  "acceptance": 0.5645161290322581,
+  "test_methods": 4,
+  "peak_vram_mib": 3673,
+  "peak_rss_mib": 8084,
+  "min_mem_avail_mib": 390,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

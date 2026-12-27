@@ -1,0 +1,27 @@
+{
+  "key": "keep-0",
+  "name": "keep-0",
+  "target": 4096,
+  "failures": [],
+  "timestamp": "2026-12-23T22:37:56.512523+00:00",
+  "cache": 547,
+  "reused": 0,
+  "engine_ms": 94326.7,
+  "prompt_tokens": 4162,
+  "completion_tokens": 1426,
+  "decode": 15.117670818548726,
+  "prefill": 113.07612766301243,
+  "wall_decode": 14.935755030290817,
+  "acceptance": 0.5798816568047337,
+  "test_methods": 4,
+  "peak_vram_mib": 3715,
+  "peak_rss_mib": 7582,
+  "min_mem_avail_mib": 460,
+  "coding": {
+    "generated_ok": false,
+    "independent": 12,
+    "total": 12,
+    "detail": "import__(module)\n                  ~~~~~~~~~~^^^^^^^^\n  File \"/work/test_generated.py\", line 2, in <module>\n    from csv_inventory_validator import validate\nModuleNotFoundError: No module named 'csv_inventory_validator'\n",
+    "error": ""
+  }
+}

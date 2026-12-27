@@ -1,0 +1,27 @@
+{
+  "key": "worker-0",
+  "name": "worker-0",
+  "target": 129000,
+  "failures": [],
+  "timestamp": "2026-12-23T23:37:05.371938+00:00",
+  "cache": 547,
+  "reused": 0,
+  "engine_ms": 56839.8,
+  "prompt_tokens": 129070,
+  "completion_tokens": 1210,
+  "decode": 21.287900379663544,
+  "prefill": 126.2772359253603,
+  "wall_decode": 21.12803279024153,
+  "acceptance": 0.4091743119266055,
+  "test_methods": 4,
+  "peak_vram_mib": 3717,
+  "peak_rss_mib": 8129,
+  "min_mem_avail_mib": 666,
+  "coding": {
+    "generated_ok": true,
+    "independent": 12,
+    "total": 12,
+    "detail": "",
+    "error": ""
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "label": "turbo",
+  "mode": "turbo",
+  "passed": 5,
+  "total": 6,
+  "hw": {
+    "peak_vram_mib": 3699,
+    "peak_swap_mib": 9073,
+    "peak_rss_mib": 32,
+    "min_ram_avail_mib": 650,
+    "max_temp_c": 65,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 232
+  },
+  "tasks": [
+    {
+      "task": "tb_log_forensics",
+      "passed": true,
+      "detail": "ok",
+      "rounds": 5,
+      "tool_calls_total": 4,
+      "tool_calls_invalid": 0,
+      "wall_s": 49.26,
+      "error": null
+    },
+    {
+      "task": "tb_broken_cpp",
+      "passed": true,
+      "detail": "ok",
+      "rounds": 5,
+      "tool_calls_total": 5,
+      "tool_calls_invalid": 0,
+      "wall_s": 26.73,
+      "error": null
+    },
+    {
+      "task": "tb_git_merge",
+      "passed": false,
+      "detail": "dirty git status: ?? __pycache__/",
+      "rounds": 4,
+      "tool_calls_total": 3,
+      "tool_calls_invalid": 0,
+      "wall_s": 21.93,
+      "error": null
+    },
+    {
+      "task": "tb_python_cli",
+      "passed": true,
+      "detail": "ok",
+      "rounds": 6,
+      "tool_calls_total": 5,
+      "tool_calls_invalid": 0,
+      "wall_s": 47.89,
+      "error": null
+    },
+    {
+      "task": "tb_systemd_diag",
+      "passed": true,
+      "detail": "checks=[True, True, True, True, True]",
+      "rounds": 4,
+      "tool_calls_total": 3,
+      "tool_calls_invalid": 0,
+      "wall_s": 19.79,
+      "error": null
+    },
+    {
+      "task": "tb_git_bisect",
+      "passed": true,
+      "detail": "ok",
+      "rounds": 7,
+      "tool_calls_total": 8,
+      "tool_calls_invalid": 0,
+      "wall_s": 56.54,
+      "error": null
+    }
+  ]
+}
