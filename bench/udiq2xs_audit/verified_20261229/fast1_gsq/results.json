@@ -1,0 +1,63 @@
+{
+  "tag": "fast1_gsq",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.6 GiB RAM available -> about 4.8 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.233,
+      "decode_s": 0.149,
+      "total_s": 2.382,
+      "wall_decode_tps": 13.46,
+      "engine_tps": 8.5,
+      "prefill_tps": 14.0,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 69,
+      "completion_tokens": 170,
+      "ttft_s": 2.667,
+      "decode_s": 5.385,
+      "total_s": 8.052,
+      "wall_decode_tps": 31.57,
+      "engine_tps": 31.2,
+      "prefill_tps": 26.6,
+      "name": "code_expr_eval",
+      "answer": "```python\ndef eval_rpn(tokens: list[str]) -> int:\n    stack = []\n    for token in tokens:\n        if token in ('+', '-', '*', '/'):\n            b = stack.pop()\n            a = stack.pop()\n            if token == '+':\n                stack.append(a + b)\n            elif token == '-':\n                stack.append(a - b)\n            elif token == '*':\n                stack.append(a * b)\n            else:\n                # Truncating division toward zero\n                q = abs(a) // abs(b)\n                if (a < 0) != (b < 0):\n                    q = -q\n                stack.append(q)\n        else:\n            stack.append(int(token))\n    return stack[-1]\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 7153,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 1900,
+    "max_temp_c": 67,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 61
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native Q4_K/Q4_K), 114 MiB of VRAM (experts 432, dense 61), files read in 0.94 s (525 MiB/s)",
+    "strata generate: expert cache auto: 0.92 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 657 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 3 s; page-locked and mapped",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 647 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 471 missed experts skipped (544 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 9164 missed experts skipped (10567 entries) since the start",
+    "strata serve: KV streaming: 99.14% of 70890 block reads hit VRAM, 2.5 MiB read from RAM"
+  ]
+}

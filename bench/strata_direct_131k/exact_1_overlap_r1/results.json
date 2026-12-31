@@ -1,0 +1,60 @@
+{
+  "options": {
+    "tag": "exact_1_overlap_r1",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "overlap": true,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_trie_wildcard"
+    ]
+  },
+  "preflight": "[preflight] 7.5 GiB RAM available -> about 2.7 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\nclass WildcardTrie:\n    \"\"\"A trie supporting exact word insertion and wildcard pattern search.\n\n    In search patterns, '.' matches exactly one character.\n    \"\"\"\n\n    def __init__(self) -> None:\n        # Each node: dict of child nodes keyed by character, plus an end-of-word flag.\n        self._root: dict = {\"children\": {}, \"end\": False}\n\n    def insert(self, word: str) -> None:\n        node = self._root\n        for ch in word:\n            node = node[\"children\"].setdefault(ch, {\"children\": {}, \"end\": False})\n        node[\"end\"] = True\n\n    def search(self, pattern: str) -> bool:\n        return self._match(pattern, 0, self._root)\n\n    def _match(self, pattern: str, pi: int, node: dict) -> bool:\n        # Base case: pattern fully consumed -> match only if we are at a word end.\n        if pi == len(pattern):\n            return node[\"end\"]\n\n        ch = pattern[pi]\n\n        if ch == \".\":\n            # '.' matches any single character: try every child.\n            for child in node[\"children\"].values():\n                if self._match(pattern, pi + 1, child):\n                    return True\n            return False\n\n        child = node[\"children\"].get(ch)\n        if child is None:\n            return False\n        return self._match(pattern, pi + 1, child)\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129027,
+      "completion_tokens": 330,
+      "ttft_s": 3.291,
+      "decode_s": 20.143,
+      "total_s": 23.434,
+      "wall_decode_tps": 16.38,
+      "engine_tps": 16.2,
+      "prefill_tps": 19.1,
+      "name": "t2_trie_wildcard",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "5cc06a6534269c551403ced3c2f1f015702b3ebd8e2bdb869ebfd73bdb3a5f98",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.8656126482213439
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 9883,
+    "peak_rss_mib": 6724,
+    "min_ram_avail_mib": 1304,
+    "max_temp_c": 64,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 153
+  }
+}

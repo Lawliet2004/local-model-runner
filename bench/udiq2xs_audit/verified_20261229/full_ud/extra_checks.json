@@ -1,0 +1,34 @@
+{
+  "code_expr_eval": {
+    "passed": true,
+    "detail": ""
+  },
+  "large_integer_division": {
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 22, in <module>\nAssertionError\n"
+  },
+  "t2_dijkstra": {
+    "passed": true,
+    "detail": ""
+  },
+  "t2_trie_wildcard": {
+    "passed": true,
+    "detail": ""
+  },
+  "retry_weighted_intervals": {
+    "passed": true,
+    "detail": ""
+  },
+  "t2_sqlite_kv": {
+    "passed": true,
+    "detail": ""
+  },
+  "t2_diff_py": {
+    "passed": true,
+    "detail": ""
+  },
+  "csv": {
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 42, in <module>\nAssertionError: [12]\n"
+  }
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "name": "extra header space",
+    "text": "id, qty\nx,1",
+    "expected": false,
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "space in quantity",
+    "text": "id,qty\nx, 2",
+    "expected": false,
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "unterminated quote",
+    "text": "id,qty\nx,\"2",
+    "expected": false,
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 64, in <module>\nAssertionError\n"
+  },
+  {
+    "name": "junk after quote",
+    "text": "id,qty\n\"x\"y,3",
+    "expected": false,
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 64, in <module>\nAssertionError\n"
+  },
+  {
+    "name": "quoted line break",
+    "text": "id,qty\n\"x\nline\",1",
+    "expected": true,
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 64, in <module>\nAssertionError\n"
+  },
+  {
+    "name": "escaped quotes",
+    "text": "id,qty\n\"a\"\"b\",42",
+    "expected": true,
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "duplicate after CSV decoding",
+    "text": "id,qty\n\"a\",3\na,4",
+    "expected": false,
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "bare CR line endings",
+    "text": "id,qty\rx,7\r",
+    "expected": true,
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 64, in <module>\nAssertionError\n"
+  },
+  {
+    "name": "None",
+    "text": null,
+    "expected": false,
+    "passed": true,
+    "detail": ""
+  },
+  {
+    "name": "trailing delimiter",
+    "text": "id,qty\nx,1,",
+    "expected": false,
+    "passed": true,
+    "detail": ""
+  }
+]

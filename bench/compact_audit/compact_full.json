@@ -1,0 +1,972 @@
+{
+  "model": "Qwen4-35B-A3B-Compact.strata",
+  "engine": "strata 0.1.94 (cuda13, no MTP, --spec 2, --expert-cache 64)",
+  "micro_eval": [
+    {
+      "id": "code_lru",
+      "passed": true,
+      "detail": "ok",
+      "wall_tps": 8.34,
+      "eng_tps": 8.3,
+      "prefill_tps": 35.4,
+      "ttft_s": 2.321,
+      "comp_tok": 1025,
+      "finish": "stop"
+    },
+    {
+      "id": "code_merge_intervals",
+      "passed": false,
+      "detail": "File \"/tmp/tmp92pxyzac.py\", line 1\n    def merge_intervals(intervals: list[list[int]) -> list[list[int]]:\n                                                 ^\nSyntaxError: closing parenthesis ')' does not match opening parenthesis '['",
+      "wall_tps": 8.35,
+      "eng_tps": 8.3,
+      "prefill_tps": 10.6,
+      "ttft_s": 6.055,
+      "comp_tok": 308,
+      "finish": "stop"
+    },
+    {
+      "id": "code_toposort",
+      "passed": false,
+      "detail": "File \"/tmp/tmpce3ceu1p.py\", line 4\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                                                     ^\nSyntaxError: closing parenthesis ')' does not match opening parenthesis '['",
+      "wall_tps": 8.2,
+      "eng_tps": 8.2,
+      "prefill_tps": 33.6,
+      "ttft_s": 2.528,
+      "comp_tok": 589,
+      "finish": "stop"
+    },
+    {
+      "id": "code_trie",
+      "passed": true,
+      "detail": "ok",
+      "wall_tps": 8.37,
+      "eng_tps": 8.4,
+      "prefill_tps": 11.5,
+      "ttft_s": 6.116,
+      "comp_tok": 487,
+      "finish": "stop"
+    },
+    {
+      "id": "code_expr_eval",
+      "passed": true,
+      "detail": "ok",
+      "wall_tps": 8.2,
+      "eng_tps": 8.2,
+      "prefill_tps": 11.3,
+      "ttft_s": 6.225,
+      "comp_tok": 697,
+      "finish": "stop"
+    },
+    {
+      "id": "reason_mod_math",
+      "passed": false,
+      "detail": "got=15 expected=13",
+      "wall_tps": 7.78,
+      "eng_tps": 7.8,
+      "prefill_tps": 10.4,
+      "ttft_s": 5.109,
+      "comp_tok": 507,
+      "finish": "stop"
+    },
+    {
+      "id": "reason_py_bug",
+      "passed": true,
+      "detail": "ok",
+      "wall_tps": 7.68,
+      "eng_tps": 7.6,
+      "prefill_tps": 27.8,
+      "ttft_s": 3.704,
+      "comp_tok": 126,
+      "finish": "stop"
+    },
+    {
+      "id": "reason_logic_grid",
+      "passed": true,
+      "detail": "got='Ada' expected='Ada'",
+      "wall_tps": 7.43,
+      "eng_tps": 7.4,
+      "prefill_tps": 25.3,
+      "ttft_s": 2.97,
+      "comp_tok": 119,
+      "finish": "stop"
+    }
+  ],
+  "consistency": [
+    {
+      "id": "code_lru",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "2/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "seed": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "8f4e57d3a12ce94f",
+          "finish": "stop",
+          "comp_tok": 1335,
+          "wall_tps": 8.35
+        },
+        {
+          "rep": 1,
+          "seed": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "8f4e57d3a12ce94f",
+          "finish": "stop",
+          "comp_tok": 1335,
+          "wall_tps": 8.35
+        },
+        {
+          "rep": 2,
+          "seed": 3,
+          "passed": true,
+          "detail": "ok",
+          "sha": "8f4e57d3a12ce94f",
+          "finish": "stop",
+          "comp_tok": 1335,
+          "wall_tps": 8.31
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "seed": 101,
+          "passed": false,
+          "detail": "py\", line 51, in <module>\n    c.put(1, 10); c.put(2, 20)\n    ~~~~~^^^^^^^\n  File \"/tmp/tmpisusz9o7.py\", line 41, in put\n",
+          "sha": "038e5944b94d6ab5",
+          "finish": "stop",
+          "comp_tok": 952,
+          "wall_tps": 8.28
+        },
+        {
+          "rep": 1,
+          "seed": 202,
+          "passed": true,
+          "detail": "ok",
+          "sha": "a92fed7c89749179",
+          "finish": "stop",
+          "comp_tok": 1545,
+          "wall_tps": 8.3
+        },
+        {
+          "rep": 2,
+          "seed": 303,
+          "passed": true,
+          "detail": "ok",
+          "sha": "c208d0667287c56e",
+          "finish": "stop",
+          "comp_tok": 1200,
+          "wall_tps": 8.32
+        }
+      ]
+    },
+    {
+      "id": "code_toposort",
+      "greedy_pass": "0/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "0/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "seed": 1,
+          "passed": false,
+          "detail": "File \"/tmp/tmpi_rq7f8h.py\", line 4\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                ",
+          "sha": "e96ef07c98a29fd5",
+          "finish": "stop",
+          "comp_tok": 540,
+          "wall_tps": 8.04
+        },
+        {
+          "rep": 1,
+          "seed": 2,
+          "passed": false,
+          "detail": "File \"/tmp/tmpex2ly_lm.py\", line 4\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                ",
+          "sha": "e96ef07c98a29fd5",
+          "finish": "stop",
+          "comp_tok": 540,
+          "wall_tps": 8.14
+        },
+        {
+          "rep": 2,
+          "seed": 3,
+          "passed": false,
+          "detail": "File \"/tmp/tmpzwef5ry7.py\", line 4\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                ",
+          "sha": "e96ef07c98a29fd5",
+          "finish": "stop",
+          "comp_tok": 540,
+          "wall_tps": 8.16
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "seed": 101,
+          "passed": false,
+          "detail": "File \"/tmp/tmplfmk0jag.py\", line 4\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                ",
+          "sha": "c3a678603c853447",
+          "finish": "stop",
+          "comp_tok": 455,
+          "wall_tps": 8.27
+        },
+        {
+          "rep": 1,
+          "seed": 202,
+          "passed": false,
+          "detail": "File \"/tmp/tmprxeamnpo.py\", line 4\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                ",
+          "sha": "b88aafcfa7bfa138",
+          "finish": "stop",
+          "comp_tok": 479,
+          "wall_tps": 8.22
+        },
+        {
+          "rep": 2,
+          "seed": 303,
+          "passed": false,
+          "detail": "File \"/tmp/tmprtqopdy9.py\", line 3\n    def topo_sort(n: int, edges: list[tuple[int, int]) -> list[int]:\n                ",
+          "sha": "8cd501f448c9ba2d",
+          "finish": "stop",
+          "comp_tok": 482,
+          "wall_tps": 8.24
+        }
+      ]
+    },
+    {
+      "id": "code_dijkstra",
+      "greedy_pass": "0/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "0/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "seed": 1,
+          "passed": false,
+          "detail": "File \"/tmp/tmp_rgh6x6f.py\", line 4\n    def shortest_paths(n: int, edges: list[tuple[int, int, int], src: int) -> list[in",
+          "sha": "8a8f0e977f27f894",
+          "finish": "stop",
+          "comp_tok": 1747,
+          "wall_tps": 8.04
+        },
+        {
+          "rep": 1,
+          "seed": 2,
+          "passed": false,
+          "detail": "File \"/tmp/tmptxhw3df6.py\", line 4\n    def shortest_paths(n: int, edges: list[tuple[int, int, int], src: int) -> list[in",
+          "sha": "8a8f0e977f27f894",
+          "finish": "stop",
+          "comp_tok": 1747,
+          "wall_tps": 7.94
+        },
+        {
+          "rep": 2,
+          "seed": 3,
+          "passed": false,
+          "detail": "File \"/tmp/tmpck7uylbv.py\", line 4\n    def shortest_paths(n: int, edges: list[tuple[int, int, int], src: int) -> list[in",
+          "sha": "8a8f0e977f27f894",
+          "finish": "stop",
+          "comp_tok": 1747,
+          "wall_tps": 7.97
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "seed": 101,
+          "passed": false,
+          "detail": "File \"/tmp/tmp1b681w02.py\", line 4\n    def shortest_paths(n: int, edges: list[tuple[int, int, int], src: int) -> list[in",
+          "sha": "2b2f04c2c032207f",
+          "finish": "stop",
+          "comp_tok": 1279,
+          "wall_tps": 8.12
+        },
+        {
+          "rep": 1,
+          "seed": 202,
+          "passed": false,
+          "detail": "File \"/tmp/tmpi8hptrog.py\", line 4\n    def shortest_paths(n: int, edges: list[tuple[int, int, int], src: int) -> list[in",
+          "sha": "2e715b26e33205b5",
+          "finish": "stop",
+          "comp_tok": 1376,
+          "wall_tps": 8.06
+        },
+        {
+          "rep": 2,
+          "seed": 303,
+          "passed": false,
+          "detail": "File \"/tmp/tmp0gk0lbbd.py\", line 4\n    def shortest_paths(n: int, edges: list[tuple[int, int, int], src: int) -> list[in",
+          "sha": "dff8c8238594770f",
+          "finish": "stop",
+          "comp_tok": 1483,
+          "wall_tps": 8.08
+        }
+      ]
+    },
+    {
+      "id": "code_expr_eval",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "3/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "seed": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "bf71a326db011f4c",
+          "finish": "stop",
+          "comp_tok": 637,
+          "wall_tps": 8.14
+        },
+        {
+          "rep": 1,
+          "seed": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "bf71a326db011f4c",
+          "finish": "stop",
+          "comp_tok": 637,
+          "wall_tps": 8.1
+        },
+        {
+          "rep": 2,
+          "seed": 3,
+          "passed": true,
+          "detail": "ok",
+          "sha": "bf71a326db011f4c",
+          "finish": "stop",
+          "comp_tok": 637,
+          "wall_tps": 8.13
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "seed": 101,
+          "passed": true,
+          "detail": "ok",
+          "sha": "c4b5356867d2db33",
+          "finish": "stop",
+          "comp_tok": 665,
+          "wall_tps": 8.14
+        },
+        {
+          "rep": 1,
+          "seed": 202,
+          "passed": true,
+          "detail": "ok",
+          "sha": "34caf40bd2de2b03",
+          "finish": "stop",
+          "comp_tok": 755,
+          "wall_tps": 8.11
+        },
+        {
+          "rep": 2,
+          "seed": 303,
+          "passed": true,
+          "detail": "ok",
+          "sha": "184971d3d1ab4d55",
+          "finish": "stop",
+          "comp_tok": 844,
+          "wall_tps": 8.14
+        }
+      ]
+    },
+    {
+      "id": "code_regex_ipv4",
+      "greedy_pass": "0/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "1/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "seed": 1,
+          "passed": false,
+          "detail": "regex_fail:  pat='python\\nr\"^(25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]\\\\d|\\\\d)\\\\.(25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]\\\\d|\\\\d)\\\\.(25[0",
+          "sha": "bea6187978530f20",
+          "finish": "stop",
+          "comp_tok": 1259,
+          "wall_tps": 7.69
+        },
+        {
+          "rep": 1,
+          "seed": 2,
+          "passed": false,
+          "detail": "regex_fail:  pat='python\\nr\"^(25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]\\\\d|\\\\d)\\\\.(25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]\\\\d|\\\\d)\\\\.(25[0",
+          "sha": "bea6187978530f20",
+          "finish": "stop",
+          "comp_tok": 1259,
+          "wall_tps": 7.8
+        },
+        {
+          "rep": 2,
+          "seed": 3,
+          "passed": false,
+          "detail": "regex_fail:  pat='python\\nr\"^(25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]\\\\d|\\\\d)\\\\.(25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]\\\\d|\\\\d)\\\\.(25[0",
+          "sha": "bea6187978530f20",
+          "finish": "stop",
+          "comp_tok": 1259,
+          "wall_tps": 7.84
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "seed": 101,
+          "passed": false,
+          "detail": "regex_fail:  pat='^(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[0-9])(?:\\\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]|[",
+          "sha": "ab16a69ca4ca0770",
+          "finish": "stop",
+          "comp_tok": 827,
+          "wall_tps": 7.85
+        },
+        {
+          "rep": 1,
+          "seed": 202,
+          "passed": true,
+          "detail": "ok",
+          "sha": "5ed4a5d54572eb67",
+          "finish": "stop",
+          "comp_tok": 445,
+          "wall_tps": 7.92
+        },
+        {
+          "rep": 2,
+          "seed": 303,
+          "passed": false,
+          "detail": "regex_fail:  pat='python\\nr\"^((?:0|[1-9]|[1-9]\\\\d|1\\\\d{2}|2[0-4]\\\\d|25[0-5])\\\\.){3}(?:0|[1-9]|[1-9]\\\\d|1\\\\d{2}|2[0-4]\\\\d",
+          "sha": "fad7656a4d3e06af",
+          "finish": "stop",
+          "comp_tok": 1278,
+          "wall_tps": 7.9
+        }
+      ]
+    },
+    {
+      "id": "reason_mod_math",
+      "greedy_pass": "0/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "2/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "seed": 1,
+          "passed": false,
+          "detail": "got=15 expected=13",
+          "sha": "84514a351b4a4ad4",
+          "finish": "stop",
+          "comp_tok": 507,
+          "wall_tps": 7.72
+        },
+        {
+          "rep": 1,
+          "seed": 2,
+          "passed": false,
+          "detail": "got=15 expected=13",
+          "sha": "84514a351b4a4ad4",
+          "finish": "stop",
+          "comp_tok": 507,
+          "wall_tps": 7.83
+        },
+        {
+          "rep": 2,
+          "seed": 3,
+          "passed": false,
+          "detail": "got=15 expected=13",
+          "sha": "84514a351b4a4ad4",
+          "finish": "stop",
+          "comp_tok": 507,
+          "wall_tps": 7.82
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "seed": 101,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "00a299cd4e50ef96",
+          "finish": "stop",
+          "comp_tok": 1795,
+          "wall_tps": 7.67
+        },
+        {
+          "rep": 1,
+          "seed": 202,
+          "passed": false,
+          "detail": "got=6 expected=13",
+          "sha": "e7f6c011776e8db7",
+          "finish": "stop",
+          "comp_tok": 1556,
+          "wall_tps": 7.46
+        },
+        {
+          "rep": 2,
+          "seed": 303,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "3fdba35f04dc8c46",
+          "finish": "stop",
+          "comp_tok": 1557,
+          "wall_tps": 7.59
+        }
+      ]
+    }
+  ],
+  "retries": [
+    {
+      "id": "retry_lru_ttl",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmplrulibo2.py\", line 95, in <module>\n    assert c.get(\"c\") is None and c.get(\"b\") == 2 and c.get(\"d\") == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "comp_tok": 2241,
+          "wall_tps": 7.91
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmp9wl1thfm.py\", line 95, in <module>\n    assert c.get(\"c\") is None and c.get(\"b\") == 2 and c.get(\"d\") == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "comp_tok": 2241,
+          "wall_tps": 7.59
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmp7xkxr4l1.py\", line 95, in <module>\n    assert c.get(\"c\") is None and c.get(\"b\") == 2 and c.get(\"d\") == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "comp_tok": 2241,
+          "wall_tps": 7.56
+        }
+      ],
+      "final_passed": false
+    },
+    {
+      "id": "retry_json_subset",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "qfzw.py\", line 170, in parse_value\n    return parse_array()\n  File \"/tmp/tmpsotoqfzw.py\", line 113, in parse_array\n    items.append(parse_value())\n                 ~~~~~~~~~~~^^\n  File \"/tmp/tmpsotoqf",
+          "finish": "stop",
+          "comp_tok": 3033,
+          "wall_tps": 8.21
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "iccw.py\", line 170, in parse_value\n    return parse_array()\n  File \"/tmp/tmpr755iccw.py\", line 113, in parse_array\n    items.append(parse_value())\n                 ~~~~~~~~~~~^^\n  File \"/tmp/tmpr755ic",
+          "finish": "stop",
+          "comp_tok": 3048,
+          "wall_tps": 7.69
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "detail": "n2vn.py\", line 170, in parse_value\n    return parse_array()\n  File \"/tmp/tmpa5xpn2vn.py\", line 113, in parse_array\n    items.append(parse_value())\n                 ~~~~~~~~~~~^^\n  File \"/tmp/tmpa5xpn2",
+          "finish": "stop",
+          "comp_tok": 3048,
+          "wall_tps": 7.69
+        }
+      ],
+      "final_passed": false
+    },
+    {
+      "id": "retry_fix_merge_bug",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "detail": "ok",
+          "finish": "stop",
+          "comp_tok": 1727,
+          "wall_tps": 8.02
+        }
+      ],
+      "final_passed": true
+    },
+    {
+      "id": "retry_weighted_intervals",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "File \"/tmp/tmp5_j6m38q.py\", line 4\n    def max_weight_schedule(intervals: list[tuple[int, int, int]) -> int:\n                                                                ^\nSyntaxError: closing pare",
+          "finish": "stop",
+          "comp_tok": 2446,
+          "wall_tps": 7.91
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "File \"/tmp/tmpqfpx0ks3.py\", line 4\n    def max_weight_schedule(intervals: list[tuple[int, int, int]) -> int:\n                                                                ^\nSyntaxError: closing pare",
+          "finish": "stop",
+          "comp_tok": 1895,
+          "wall_tps": 7.79
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "detail": "File \"/tmp/tmp2hxxq25q.py\", line 4\n    def max_weight_schedule(intervals: list[tuple[int, int, int]) -> int:\n                                                                ^\nSyntaxError: closing pare",
+          "finish": "stop",
+          "comp_tok": 802,
+          "wall_tps": 7.62
+        }
+      ],
+      "final_passed": false
+    }
+  ],
+  "forced_retries": [
+    {
+      "id": "forced_retry_dijkstra_stale",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "detail": "ok",
+          "finish": "stop",
+          "comp_tok": 296,
+          "wall_tps": 7.87
+        }
+      ],
+      "final_passed": true
+    },
+    {
+      "id": "forced_retry_ringbuf",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpcczwgz0t.py\", line 35, in <module>\n    assert len(rb) == 2\n           ^^^^^^^^^^^^\nAssertionError",
+          "finish": "stop",
+          "comp_tok": 1758,
+          "wall_tps": 7.69
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpif_pxbl4.py\", line 35, in <module>\n    assert len(rb) == 2\n           ^^^^^^^^^^^^\nAssertionError",
+          "finish": "stop",
+          "comp_tok": 1758,
+          "wall_tps": 7.58
+        }
+      ],
+      "final_passed": false
+    }
+  ],
+  "speed_profile": [
+    {
+      "label": "short_60",
+      "prompt_tokens": 56,
+      "completion_tokens": 256,
+      "prefill_tps": 7.7,
+      "ttft_s": 5.88,
+      "wall_decode_tps": 7.09,
+      "engine_tps": 6.9,
+      "needle_recalled": true,
+      "error": null
+    },
+    {
+      "label": "med_1k",
+      "prompt_tokens": 1301,
+      "completion_tokens": 256,
+      "prefill_tps": 71.2,
+      "ttft_s": 16.878,
+      "wall_decode_tps": 7.7,
+      "engine_tps": 7.5,
+      "needle_recalled": true,
+      "error": null
+    },
+    {
+      "label": "ctx_4k",
+      "prompt_tokens": 4646,
+      "completion_tokens": 256,
+      "prefill_tps": 118.6,
+      "ttft_s": 39.391,
+      "wall_decode_tps": 7.66,
+      "engine_tps": 7.6,
+      "needle_recalled": true,
+      "error": null
+    },
+    {
+      "label": "ctx_4k_warm",
+      "prompt_tokens": 4734,
+      "completion_tokens": 192,
+      "prefill_tps": 21.6,
+      "ttft_s": 2.787,
+      "wall_decode_tps": 8.03,
+      "engine_tps": 7.8,
+      "needle_recalled": true,
+      "error": null
+    },
+    {
+      "label": "ctx_12k",
+      "prompt_tokens": 13797,
+      "completion_tokens": 256,
+      "prefill_tps": 129.3,
+      "ttft_s": 105.273,
+      "wall_decode_tps": 7.67,
+      "engine_tps": 7.5,
+      "needle_recalled": true,
+      "error": null
+    },
+    {
+      "label": "ctx_12k_warm",
+      "prompt_tokens": 13884,
+      "completion_tokens": 192,
+      "prefill_tps": 21.3,
+      "ttft_s": 2.857,
+      "wall_decode_tps": 8.02,
+      "engine_tps": 7.8,
+      "needle_recalled": true,
+      "error": null
+    },
+    {
+      "label": "ctx_32k",
+      "prompt_tokens": 36672,
+      "completion_tokens": 256,
+      "prefill_tps": 138.5,
+      "ttft_s": 263.45,
+      "wall_decode_tps": 7.59,
+      "engine_tps": 7.4,
+      "needle_recalled": true,
+      "error": null
+    }
+  ],
+  "gen_length_curve": [],
+  "tier1": [
+    {
+      "id": "t1_py_algo",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 199,
+      "wall_tps": 8.01,
+      "finish": "stop"
+    },
+    {
+      "id": "t1_json",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 140,
+      "wall_tps": 7.69,
+      "finish": "stop"
+    },
+    {
+      "id": "t1_regex",
+      "passed": false,
+      "detail": "regex_fail: ",
+      "comp_tok": 600,
+      "wall_tps": 7.9,
+      "finish": "stop"
+    },
+    {
+      "id": "t1_sql",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 312,
+      "wall_tps": 7.75,
+      "finish": "stop"
+    },
+    {
+      "id": "t1_fact",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 49,
+      "wall_tps": 7.93,
+      "finish": "stop"
+    }
+  ],
+  "tier2": [
+    {
+      "id": "t2_lru_ttl",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 1105,
+      "wall_tps": 8.11,
+      "finish": "stop"
+    },
+    {
+      "id": "t2_trie_wildcard",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 1851,
+      "wall_tps": 8.37,
+      "finish": "stop"
+    },
+    {
+      "id": "t2_async_ratelimit",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "comp_tok": 2048,
+      "wall_tps": 7.92,
+      "finish": "length"
+    },
+    {
+      "id": "t2_sqlite_kv",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 1890,
+      "wall_tps": 8.01,
+      "finish": "stop"
+    },
+    {
+      "id": "t2_json_parser",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "comp_tok": 2048,
+      "wall_tps": 8.34,
+      "finish": "length"
+    },
+    {
+      "id": "t2_interval_merge",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: closing parenthesis ')' does not match opening parenthesis '['",
+      "comp_tok": 405,
+      "wall_tps": 7.99,
+      "finish": "stop"
+    },
+    {
+      "id": "t2_dijkstra",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 863,
+      "wall_tps": 8.09,
+      "finish": "stop"
+    },
+    {
+      "id": "t2_ringbuf_cpp",
+      "passed": false,
+      "detail": "cpp_compile_fail:       |      ;",
+      "comp_tok": 2048,
+      "wall_tps": 8.25,
+      "finish": "length"
+    },
+    {
+      "id": "t2_cron_ts",
+      "passed": false,
+      "detail": "ts_check_fail: Node.js v22.22.1",
+      "comp_tok": 2048,
+      "wall_tps": 8.11,
+      "finish": "length"
+    },
+    {
+      "id": "t2_diff_py",
+      "passed": false,
+      "detail": "py_fail: IndexError: list index out of range",
+      "comp_tok": 1945,
+      "wall_tps": 8.02,
+      "finish": "stop"
+    }
+  ],
+  "tier3": [
+    {
+      "id": "t3_race_condition",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 1261,
+      "wall_tps": 7.87,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_dp_coin",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 709,
+      "wall_tps": 8.1,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_logic_puzzle",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 344,
+      "wall_tps": 7.6,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_math_mod",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 485,
+      "wall_tps": 7.67,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_py_late_binding",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 977,
+      "wall_tps": 7.87,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_py_gen_send",
+      "passed": false,
+      "detail": "py_fail: AssertionError",
+      "comp_tok": 1753,
+      "wall_tps": 7.9,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_sql_window",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 231,
+      "wall_tps": 8.02,
+      "finish": "stop"
+    },
+    {
+      "id": "t3_refactor_clean",
+      "passed": true,
+      "detail": "ok",
+      "comp_tok": 233,
+      "wall_tps": 7.84,
+      "finish": "stop"
+    }
+  ],
+  "error": null,
+  "startup_s": 15.53,
+  "hw": {
+    "peak_vram_mib": 3730,
+    "peak_swap_mib": 16739,
+    "peak_rss_mib": 20,
+    "min_ram_avail_mib": 2634,
+    "max_temp_c": 63,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 22773
+  },
+  "log_stats": {
+    "vram_slots": null,
+    "expert_hit_pct_mean": 0.1,
+    "expert_hit_pct_last": 0.0,
+    "pcie_pct_mean": 31.7,
+    "drafts_accepted": 0,
+    "drafts_attempted": 0,
+    "mtp_accept_pct": 0.0,
+    "kv_vram_hit_pct_mean": 99.58,
+    "kv_overflow": false,
+    "io_wait_ms_total": 0.0,
+    "decode_timing_samples": [
+      "strata decode timing: 977 windows, avg T 1.00, 1.00 tokens/window, 127.11 ms/window = adapt wait 0.00 + verify 127.01 (GPU-reach wait 28.70 + per-layer host 55.91 [plan 0.07 actq 0.19 jobs 0.03 CPU 55.56] + stage 0.56) + commit/emit 0.03 + draft 0.00 + adapt join 0.07 + other 0.00; per layer-window: CPU experts 5.64 (5.64 entries), VRAM hits 0.00, PCIe 2.35; 0.0 swaps/window",
+      "strata decode timing: 1536 windows, avg T 1.00, 1.00 tokens/window, 127.58 ms/window = adapt wait 0.00 + verify 127.45 (GPU-reach wait 28.82 + per-layer host 55.94 [plan 0.08 actq 0.19 jobs 0.04 CPU 55.57] + stage 0.84) + commit/emit 0.03 + draft 0.00 + adapt join 0.09 + other 0.01; per layer-window: CPU experts 5.51 (5.51 entries), VRAM hits 0.00, PCIe 2.49; 0.0 swaps/window",
+      "strata decode timing: 199 windows, avg T 1.00, 1.00 tokens/window, 123.04 ms/window = adapt wait 0.00 + verify 122.93 (GPU-reach wait 29.23 + per-layer host 50.99 [plan 0.08 actq 0.19 jobs 0.03 CPU 50.65] + stage 0.82) + commit/emit 0.03 + draft 0.00 + adapt join 0.07 + other 0.01; per layer-window: CPU experts 4.89 (4.89 entries), VRAM hits 0.02, PCIe 3.10; 0.0 swaps/window",
+      "strata decode timing: 231 windows, avg T 1.00, 1.00 tokens/window, 125.20 ms/window = adapt wait 0.00 + verify 125.04 (GPU-reach wait 27.94 + per-layer host 54.57 [plan 0.08 actq 0.19 jobs 0.03 CPU 54.22] + stage 0.66) + commit/emit 0.03 + draft 0.00 + adapt join 0.13 + other 0.01; per layer-window: CPU experts 5.29 (5.29 entries), VRAM hits 0.00, PCIe 2.70; 0.0 swaps/window",
+      "strata decode timing: 233 windows, avg T 1.00, 1.00 tokens/window, 128.06 ms/window = adapt wait 0.00 + verify 127.94 (GPU-reach wait 28.36 + per-layer host 56.57 [plan 0.07 actq 0.19 jobs 0.03 CPU 56.24] + stage 1.13) + commit/emit 0.03 + draft 0.00 + adapt join 0.08 + other 0.01; per layer-window: CPU experts 5.31 (5.31 entries), VRAM hits 0.00, PCIe 2.69; 0.0 swaps/window"
+    ],
+    "verify_profile_samples": [],
+    "commit_timing_samples": [],
+    "tail_skip_mentions": 0
+  }
+}

@@ -1,0 +1,552 @@
+[
+  {
+    "tag": "strata_iq2s_exact",
+    "engine": "strata_131k",
+    "mode": "exact",
+    "error": null,
+    "startup_s": 13.53,
+    "micro_pass": 8,
+    "micro_total": 8,
+    "micro_mean_tps": 19.49,
+    "micro_peak_tps": 26.83,
+    "tasks": [
+      {
+        "id": "code_lru",
+        "passed": true,
+        "wall_tps": 20.71,
+        "eng_tps": 20.6,
+        "tok": 590
+      },
+      {
+        "id": "code_merge_intervals",
+        "passed": true,
+        "wall_tps": 20.13,
+        "eng_tps": 20.0,
+        "tok": 381
+      },
+      {
+        "id": "code_toposort",
+        "passed": true,
+        "wall_tps": 18.02,
+        "eng_tps": 17.9,
+        "tok": 309
+      },
+      {
+        "id": "code_trie",
+        "passed": true,
+        "wall_tps": 19.92,
+        "eng_tps": 19.8,
+        "tok": 747
+      },
+      {
+        "id": "code_expr_eval",
+        "passed": true,
+        "wall_tps": 20.71,
+        "eng_tps": 20.6,
+        "tok": 533
+      },
+      {
+        "id": "reason_mod_math",
+        "passed": true,
+        "wall_tps": 26.83,
+        "eng_tps": 26.6,
+        "tok": 495
+      },
+      {
+        "id": "reason_py_bug",
+        "passed": true,
+        "wall_tps": 14.36,
+        "eng_tps": 14.2,
+        "tok": 151
+      },
+      {
+        "id": "reason_logic_grid",
+        "passed": true,
+        "wall_tps": 15.22,
+        "eng_tps": 14.9,
+        "tok": 81
+      }
+    ],
+    "ctx_4k": {
+      "p_tok": 4637,
+      "prefill_tps": 421.0,
+      "ttft_s": 9.268,
+      "wall_tps": 15.05,
+      "eng_tps": 15.6,
+      "recall": true
+    },
+    "hw": {
+      "peak_vram_mib": 3699,
+      "peak_swap_mib": 16781,
+      "peak_rss_mib": 31,
+      "min_ram_avail_mib": 634,
+      "max_temp_c": 67,
+      "min_clock_mhz": 210,
+      "max_clock_mhz": 1710,
+      "safety_tripped": false,
+      "trip_reason": "",
+      "n_samples": 437
+    },
+    "slots": 802,
+    "ram_tier": "2.14 GiB",
+    "hit_pct": 44.1,
+    "mtp_pct": 81.4
+  },
+  {
+    "tag": "strata_udiq2xs_exact",
+    "engine": "strata_131k",
+    "mode": "exact",
+    "error": null,
+    "startup_s": 12.52,
+    "micro_pass": 7,
+    "micro_total": 8,
+    "micro_mean_tps": 22.3,
+    "micro_peak_tps": 27.8,
+    "tasks": [
+      {
+        "id": "code_lru",
+        "passed": true,
+        "wall_tps": 23.1,
+        "eng_tps": 23.1,
+        "tok": 1313
+      },
+      {
+        "id": "code_merge_intervals",
+        "passed": true,
+        "wall_tps": 22.61,
+        "eng_tps": 22.5,
+        "tok": 862
+      },
+      {
+        "id": "code_toposort",
+        "passed": true,
+        "wall_tps": 21.92,
+        "eng_tps": 21.8,
+        "tok": 415
+      },
+      {
+        "id": "code_trie",
+        "passed": true,
+        "wall_tps": 23.19,
+        "eng_tps": 23.0,
+        "tok": 457
+      },
+      {
+        "id": "code_expr_eval",
+        "passed": false,
+        "wall_tps": 22.61,
+        "eng_tps": 22.6,
+        "tok": 969
+      },
+      {
+        "id": "reason_mod_math",
+        "passed": true,
+        "wall_tps": 27.8,
+        "eng_tps": 27.4,
+        "tok": 292
+      },
+      {
+        "id": "reason_py_bug",
+        "passed": true,
+        "wall_tps": 17.77,
+        "eng_tps": 17.5,
+        "tok": 128
+      },
+      {
+        "id": "reason_logic_grid",
+        "passed": true,
+        "wall_tps": 19.39,
+        "eng_tps": 19.2,
+        "tok": 168
+      }
+    ],
+    "ctx_4k": {
+      "p_tok": 4637,
+      "prefill_tps": 457.8,
+      "ttft_s": 10.262,
+      "wall_tps": 16.81,
+      "eng_tps": 16.7,
+      "recall": true
+    },
+    "hw": {
+      "peak_vram_mib": 3697,
+      "peak_swap_mib": 16473,
+      "peak_rss_mib": 31,
+      "min_ram_avail_mib": 680,
+      "max_temp_c": 69,
+      "min_clock_mhz": 307,
+      "max_clock_mhz": 1702,
+      "safety_tripped": false,
+      "trip_reason": "",
+      "n_samples": 505
+    },
+    "slots": 674,
+    "ram_tier": "3.19 GiB",
+    "hit_pct": 43.0,
+    "mtp_pct": 81.0
+  },
+  {
+    "tag": "strata_iq2s_ssdfast",
+    "engine": "strata_131k",
+    "mode": "ssd-fast",
+    "error": null,
+    "startup_s": 12.52,
+    "micro_pass": 8,
+    "micro_total": 8,
+    "micro_mean_tps": 31.09,
+    "micro_peak_tps": 38.57,
+    "tasks": [
+      {
+        "id": "code_lru",
+        "passed": true,
+        "wall_tps": 35.08,
+        "eng_tps": 34.9,
+        "tok": 636
+      },
+      {
+        "id": "code_merge_intervals",
+        "passed": true,
+        "wall_tps": 28.84,
+        "eng_tps": 28.6,
+        "tok": 383
+      },
+      {
+        "id": "code_toposort",
+        "passed": true,
+        "wall_tps": 32.44,
+        "eng_tps": 32.3,
+        "tok": 447
+      },
+      {
+        "id": "code_trie",
+        "passed": true,
+        "wall_tps": 30.54,
+        "eng_tps": 30.5,
+        "tok": 862
+      },
+      {
+        "id": "code_expr_eval",
+        "passed": true,
+        "wall_tps": 31.84,
+        "eng_tps": 31.7,
+        "tok": 565
+      },
+      {
+        "id": "reason_mod_math",
+        "passed": true,
+        "wall_tps": 38.57,
+        "eng_tps": 38.3,
+        "tok": 503
+      },
+      {
+        "id": "reason_py_bug",
+        "passed": true,
+        "wall_tps": 29.0,
+        "eng_tps": 28.7,
+        "tok": 207
+      },
+      {
+        "id": "reason_logic_grid",
+        "passed": true,
+        "wall_tps": 22.45,
+        "eng_tps": 22.0,
+        "tok": 80
+      }
+    ],
+    "ctx_4k": {
+      "p_tok": 4637,
+      "prefill_tps": 443.3,
+      "ttft_s": 8.598,
+      "wall_tps": 19.25,
+      "eng_tps": 20.8,
+      "recall": true
+    },
+    "hw": {
+      "peak_vram_mib": 3725,
+      "peak_swap_mib": 16479,
+      "peak_rss_mib": 32,
+      "min_ram_avail_mib": 724,
+      "max_temp_c": 69,
+      "min_clock_mhz": 330,
+      "max_clock_mhz": 1702,
+      "safety_tripped": false,
+      "trip_reason": "",
+      "n_samples": 336
+    },
+    "slots": 802,
+    "ram_tier": "2.31 GiB",
+    "hit_pct": 53.2,
+    "mtp_pct": 79.4
+  },
+  {
+    "tag": "strata_udiq2xs_ssdfast",
+    "engine": "strata_131k",
+    "mode": "ssd-fast",
+    "error": null,
+    "startup_s": 13.02,
+    "micro_pass": 8,
+    "micro_total": 8,
+    "micro_mean_tps": 29.17,
+    "micro_peak_tps": 34.95,
+    "tasks": [
+      {
+        "id": "code_lru",
+        "passed": true,
+        "wall_tps": 26.24,
+        "eng_tps": 26.1,
+        "tok": 423
+      },
+      {
+        "id": "code_merge_intervals",
+        "passed": true,
+        "wall_tps": 27.14,
+        "eng_tps": 26.9,
+        "tok": 667
+      },
+      {
+        "id": "code_toposort",
+        "passed": true,
+        "wall_tps": 29.97,
+        "eng_tps": 29.8,
+        "tok": 437
+      },
+      {
+        "id": "code_trie",
+        "passed": true,
+        "wall_tps": 31.25,
+        "eng_tps": 31.1,
+        "tok": 498
+      },
+      {
+        "id": "code_expr_eval",
+        "passed": true,
+        "wall_tps": 30.43,
+        "eng_tps": 30.3,
+        "tok": 872
+      },
+      {
+        "id": "reason_mod_math",
+        "passed": true,
+        "wall_tps": 34.95,
+        "eng_tps": 34.5,
+        "tok": 271
+      },
+      {
+        "id": "reason_py_bug",
+        "passed": true,
+        "wall_tps": 30.61,
+        "eng_tps": 30.3,
+        "tok": 224
+      },
+      {
+        "id": "reason_logic_grid",
+        "passed": true,
+        "wall_tps": 22.78,
+        "eng_tps": 22.5,
+        "tok": 160
+      }
+    ],
+    "ctx_4k": {
+      "p_tok": 4637,
+      "prefill_tps": 409.2,
+      "ttft_s": 9.879,
+      "wall_tps": 20.59,
+      "eng_tps": 21.7,
+      "recall": true
+    },
+    "hw": {
+      "peak_vram_mib": 3709,
+      "peak_swap_mib": 16664,
+      "peak_rss_mib": 30,
+      "min_ram_avail_mib": 788,
+      "max_temp_c": 70,
+      "min_clock_mhz": 307,
+      "max_clock_mhz": 1702,
+      "safety_tripped": false,
+      "trip_reason": "",
+      "n_samples": 353
+    },
+    "slots": 674,
+    "ram_tier": "3.27 GiB",
+    "hit_pct": 46.0,
+    "mtp_pct": 75.7
+  },
+  {
+    "tag": "avalon_iq2s_exact",
+    "engine": "avalon_64k",
+    "mode": "exact",
+    "error": null,
+    "startup_s": 22.08,
+    "micro_pass": 7,
+    "micro_total": 8,
+    "micro_mean_tps": 22.9,
+    "micro_peak_tps": 29.31,
+    "tasks": [
+      {
+        "id": "code_lru",
+        "passed": true,
+        "wall_tps": 20.81,
+        "eng_tps": 20.78,
+        "tok": 522
+      },
+      {
+        "id": "code_merge_intervals",
+        "passed": true,
+        "wall_tps": 23.72,
+        "eng_tps": 23.56,
+        "tok": 153
+      },
+      {
+        "id": "code_toposort",
+        "passed": true,
+        "wall_tps": 20.84,
+        "eng_tps": 20.96,
+        "tok": 213
+      },
+      {
+        "id": "code_trie",
+        "passed": true,
+        "wall_tps": 29.31,
+        "eng_tps": 29.2,
+        "tok": 263
+      },
+      {
+        "id": "code_expr_eval",
+        "passed": true,
+        "wall_tps": 25.79,
+        "eng_tps": 25.75,
+        "tok": 592
+      },
+      {
+        "id": "reason_mod_math",
+        "passed": false,
+        "wall_tps": 25.96,
+        "eng_tps": 25.8,
+        "tok": 152
+      },
+      {
+        "id": "reason_py_bug",
+        "passed": true,
+        "wall_tps": 21.03,
+        "eng_tps": 20.8,
+        "tok": 81
+      },
+      {
+        "id": "reason_logic_grid",
+        "passed": true,
+        "wall_tps": 15.76,
+        "eng_tps": 15.55,
+        "tok": 71
+      }
+    ],
+    "ctx_4k": {
+      "p_tok": 4637,
+      "prefill_tps": 135.29,
+      "ttft_s": 34.418,
+      "wall_tps": 15.26,
+      "eng_tps": 15.2,
+      "recall": true
+    },
+    "hw": {
+      "peak_vram_mib": 3683,
+      "peak_swap_mib": 17855,
+      "peak_rss_mib": 7857,
+      "min_ram_avail_mib": 6191,
+      "max_temp_c": 66,
+      "min_clock_mhz": 360,
+      "max_clock_mhz": 1702,
+      "safety_tripped": false,
+      "trip_reason": "",
+      "n_samples": 365
+    }
+  },
+  {
+    "tag": "avalon_udiq2xs_exact",
+    "engine": "avalon_64k",
+    "mode": "exact",
+    "error": null,
+    "startup_s": 20.06,
+    "micro_pass": 1,
+    "micro_total": 8,
+    "micro_mean_tps": 22.93,
+    "micro_peak_tps": 22.93,
+    "tasks": [
+      {
+        "id": "code_lru",
+        "passed": true,
+        "wall_tps": 22.93,
+        "eng_tps": 22.91,
+        "tok": 942
+      },
+      {
+        "id": "code_merge_intervals",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      },
+      {
+        "id": "code_toposort",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      },
+      {
+        "id": "code_trie",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      },
+      {
+        "id": "code_expr_eval",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      },
+      {
+        "id": "reason_mod_math",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      },
+      {
+        "id": "reason_py_bug",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      },
+      {
+        "id": "reason_logic_grid",
+        "passed": false,
+        "wall_tps": 0.0,
+        "eng_tps": 0.0,
+        "tok": 0
+      }
+    ],
+    "ctx_4k": {
+      "p_tok": 0,
+      "prefill_tps": 0.0,
+      "ttft_s": -1.0,
+      "wall_tps": 0.0,
+      "eng_tps": 0.0,
+      "recall": false
+    },
+    "hw": {
+      "peak_vram_mib": 3675,
+      "peak_swap_mib": 17112,
+      "peak_rss_mib": 7457,
+      "min_ram_avail_mib": 5634,
+      "max_temp_c": 65,
+      "min_clock_mhz": 270,
+      "max_clock_mhz": 1702,
+      "safety_tripped": false,
+      "trip_reason": "",
+      "n_samples": 235
+    }
+  }
+]

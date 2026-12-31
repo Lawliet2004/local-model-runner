@@ -1,0 +1,63 @@
+{
+  "tag": "fast1_ud",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.1 GiB RAM available -> about 4.3 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.534,
+      "decode_s": 0.168,
+      "total_s": 2.702,
+      "wall_decode_tps": 11.9,
+      "engine_tps": 7.4,
+      "prefill_tps": 12.4,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 69,
+      "completion_tokens": 147,
+      "ttft_s": 2.613,
+      "decode_s": 4.796,
+      "total_s": 7.41,
+      "wall_decode_tps": 30.65,
+      "engine_tps": 30.1,
+      "prefill_tps": 27.3,
+      "name": "code_expr_eval",
+      "answer": "```python\ndef eval_rpn(tokens: list[str]) -> int:\n    stack: list[int] = []\n    for token in tokens:\n        if token in ('+', '-', '*', '/'):\n            b = stack.pop()\n            a = stack.pop()\n            if token == '+':\n                stack.append(a + b)\n            elif token == '-':\n                stack.append(a - b)\n            elif token == '*':\n                stack.append(a * b)\n            elif token == '/':\n                # Truncating division toward zero\n                stack.append(int(a / b))\n        else:\n            stack.append(int(token))\n    return stack[0]\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3543,
+    "peak_swap_mib": 6990,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 2608,
+    "max_temp_c": 67,
+    "min_clock_mhz": 315,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 54
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native IQ4_NL/IQ4_NL), 114 MiB of VRAM (experts 432, dense 61), files read in 0.74 s (665 MiB/s)",
+    "strata generate: expert cache auto: 0.79 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 518 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; page-locked and mapped",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 520 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 540 missed experts skipped (616 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 8769 missed experts skipped (10011 entries) since the start",
+    "strata serve: KV streaming: 99.05% of 56630 block reads hit VRAM, 2.2 MiB read from RAM"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "tag": "fast3_gsq",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.0 GiB RAM available -> about 4.2 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.154,
+      "decode_s": 0.147,
+      "total_s": 2.301,
+      "wall_decode_tps": 13.63,
+      "engine_tps": 8.5,
+      "prefill_tps": 14.5,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 73,
+      "completion_tokens": 214,
+      "ttft_s": 2.51,
+      "decode_s": 8.105,
+      "total_s": 10.615,
+      "wall_decode_tps": 26.4,
+      "engine_tps": 26.2,
+      "prefill_tps": 30.0,
+      "name": "t2_dijkstra",
+      "answer": "```python\nimport heapq\n\n\ndef dijkstra(graph: dict, start):\n    \"\"\"\n    Compute shortest distances from `start` using Dijkstra's algorithm.\n\n    Args:\n        graph: dict mapping node -> list of (neighbor, weight) pairs.\n        start: the source node.\n\n    Returns:\n        dict mapping node -> shortest distance from start.\n        Nodes unreachable from start are omitted.\n    \"\"\"\n    INF = float('inf')\n    dist = {start: 0}\n    heap = [(0, start)]\n    visited = set()\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n\n        for v, w in graph.get(u, []):\n            nd = d + w\n            if nd < dist.get(v, INF):\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return dist\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 6770,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 1529,
+    "max_temp_c": 66,
+    "min_clock_mhz": 277,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 61
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native Q4_K/Q4_K), 114 MiB of VRAM (experts 432, dense 61), files read in 0.76 s (649 MiB/s)",
+    "strata generate: expert cache auto: 0.92 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 657 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; 2.00 GiB page-locked after taking the pages in steps; ",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 647 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 471 missed experts skipped (544 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 12548 missed experts skipped (14227 entries) since the start",
+    "strata serve: KV streaming: 99.38% of 117540 block reads hit VRAM, 2.9 MiB read from RAM"
+  ]
+}

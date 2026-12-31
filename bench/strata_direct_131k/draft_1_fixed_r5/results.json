@@ -1,0 +1,39 @@
+{
+  "options": {
+    "tag": "draft_1_fixed_r5",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": true,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_trie_wildcard"
+    ]
+  },
+  "preflight": "[preflight] 7.3 GiB RAM available -> about 2.5 of 9.39 GiB of experts in RAM",
+  "runs": [],
+  "resident": 2.0,
+  "pinned": 0.0,
+  "error": "partial RAM lock",
+  "hw": {
+    "peak_vram_mib": 3516,
+    "peak_swap_mib": 12261,
+    "peak_rss_mib": 6197,
+    "min_ram_avail_mib": 439,
+    "max_temp_c": 56,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 93
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "options": {
+    "tag": "exact_4_votes_r2",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 1,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_diff_py"
+    ]
+  },
+  "preflight": "[preflight] 8.6 GiB RAM available -> about 3.8 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\ndef unified_diff_lines(a: list[str], b: list[str]) -> list[str]:\n    \"\"\"Return a unified-style edit script from list a to list b.\n\n    Each output line is prefixed with ' ' (context), '-' (removed from a),\n    or '+' (added to reach b). The script is valid: applying it to a yields b.\n    \"\"\"\n    n, m = len(a), len(b)\n\n    # LCS dynamic programming table (space-efficient: keep full table for backtracking)\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            if a[i] == b[j]:\n                dp[i][j] = dp[i + 1][j + 1] + 1\n            else:\n                dp[i][j] = max(dp[i + 1][j], dp[i][j + 1])\n\n    # Backtrack to build the edit script\n    out: list[str] = []\n    i = j = 0\n    while i < n and j < m:\n        if a[i] == b[j]:\n            out.append(' ' + a[i])\n            i += 1\n            j += 1\n        elif dp[i + 1][j] >= dp[i][j + 1]:\n            out.append('-' + a[i])\n            i += 1\n        else:\n            out.append('+' + b[j])\n            j += 1\n    while i < n:\n        out.append('-' + a[i])\n        i += 1\n    while j < m:\n        out.append('+' + b[j])\n        j += 1\n    return out\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129049,
+      "completion_tokens": 408,
+      "ttft_s": 3.434,
+      "decode_s": 24.033,
+      "total_s": 27.467,
+      "wall_decode_tps": 16.98,
+      "engine_tps": 16.9,
+      "prefill_tps": 25.0,
+      "name": "t2_diff_py",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "05e8127291db451ea01875186c5a2049b96ebf665b354beadcf867972caab1da",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.9181494661921709
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 10095,
+    "peak_rss_mib": 7484,
+    "min_ram_avail_mib": 1325,
+    "max_temp_c": 64,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 163
+  }
+}

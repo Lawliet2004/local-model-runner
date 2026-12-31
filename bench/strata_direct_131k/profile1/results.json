@@ -1,0 +1,88 @@
+{
+  "tag": "profile1",
+  "mode": "exact",
+  "preflight": "[preflight] 7.9 GiB RAM available -> about 3.1 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 9.602,
+      "decode_s": 0.993,
+      "total_s": 10.595,
+      "wall_decode_tps": 2.01,
+      "engine_tps": 1.4,
+      "prefill_tps": 3.3,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129080,
+      "completion_tokens": 704,
+      "ttft_s": 302.933,
+      "decode_s": 49.932,
+      "total_s": 352.864,
+      "wall_decode_tps": 14.1,
+      "engine_tps": 14.0,
+      "prefill_tps": 427.2,
+      "name": "archive_csv",
+      "answer": "**NEEDLE_EARLY_ALPHA_CODE** = `ORION-7391-KILO`\n**NEEDLE_MID_BETA_CODE** = `VEGA-4826-SIERRA`\n**NEEDLE_LATE_GAMMA_CODE** = `LYRA-9154-DELTA`\n\n```python\nimport csv\nimport io\n\n\ndef validate(text) -> bool:\n    \"\"\"Return True iff *text* is a CSV inventory with header id,qty,\n    at least one data row, unique non-empty IDs, and non-negative\n    ASCII integer quantities.  Supports Unicode IDs and quoted commas.\"\"\"\n    if not isinstance(text, str) or not text.strip():\n        return False\n    try:\n        reader = csv.reader(io.StringIO(text))\n        rows = list(reader)\n    except csv.Error:\n        return False\n\n    if len(rows) < 2:\n        return False\n\n    header = [c.strip() for c in rows[0]]\n    if header != [\"id\", \"qty\"]:\n        return False\n\n    ids = set()\n    for row in rows[1:]:\n        if len(row) != 2:\n            return False\n        id_val = row[0].strip()\n        qty_val = row[1].strip()\n        if not id_val:\n            return False\n        if id_val in ids:\n            return False\n        ids.add(id_val)\n        if not qty_val.isdigit():\n            return False\n    return True\n```\n\n```python\nimport unittest\nfrom validate import validate\n\n\nclass TestValidate(unittest.TestCase):\n\n    def test_valid_basic(self):\n        csv_text = \"id,qty\\nwidget,5\\ngadget,10\\n\"\n        self.assertTrue(validate(csv_text))\n\n    def test_valid_unicode_ids_and_quoted_commas(self):\n        csv_text = 'id,qty\\n\"caf\u00e9, latte\",3\\n\"\u65e5\u672c\u8a9e\u54c1\",7\\n'\n        self.assertTrue(validate(csv_text))\n\n    def test_empty_input(self):\n        self.assertFalse(validate(\"\"))\n        self.assertFalse(validate(None))\n        self.assertFalse(validate(123))\n\n    def test_missing_header(self):\n        csv_text = \"name,count\\nwidget,5\\n\"\n        self.assertFalse(validate(csv_text))\n\n    def test_no_data_rows(self):\n        csv_text = \"id,qty\\n\"\n        self.assertFalse(validate(csv_text))\n\n    def test_duplicate_ids(self):\n        csv_text = \"id,qty\\nwidget,5\\nwidget,10\\n\"\n        self.assertFalse(validate(csv_text))\n\n    def test_empty_id(self):\n        csv_text = \"id,qty\\n,5\\n\"\n        self.assertFalse(validate(csv_text))\n\n    def test_negative_qty(self):\n        csv_text = \"id,qty\\nwidget,-3\\n\"\n        self.assertFalse(validate(csv_text))\n\n    def test_non_integer_qty(self):\n        csv_text = \"id,qty\\nwidget,abc\\n\"\n        self.assertFalse(validate(csv_text))\n\n    def test_wrong_column_count(self):\n        csv_text = \"id,qty\\nwidget,5,extra\\n\"\n        self.assertFalse(validate(csv_text))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```",
+      "recall": [
+        true,
+        true,
+        true
+      ],
+      "csv": {
+        "generated_ok": false,
+        "independent": 12,
+        "total": 12,
+        "detail": "",
+        "error": ""
+      }
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129819,
+      "completion_tokens": 37,
+      "ttft_s": 4.65,
+      "decode_s": 3.024,
+      "total_s": 7.674,
+      "wall_decode_tps": 12.24,
+      "engine_tps": 11.7,
+      "prefill_tps": 8.2,
+      "name": "followup",
+      "answer": "[\"VEGA-4826-SIERRA\", \"LYRA-9154-DELTA\", \"ORION-7391-KILO\"]",
+      "reorder_ok": true
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3723,
+    "peak_swap_mib": 13815,
+    "peak_rss_mib": 50,
+    "min_ram_avail_mib": 590,
+    "max_temp_c": 82,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 852
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native Q4_K/Q4_K), 114 MiB of VRAM (experts 432, dense 61), files read in 1.61 s (306 MiB/s)",
+    "strata generate: expert cache auto: 0.92 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 657 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 1.00 GiB in 6 s; WARNING: only 1.00 of 2.00 GiB could be page-locked (the RAM left would fall under the reserve); the rest is resident but pageable, so its copies to the GPU go through the CPU (#1250); mlock failed (raise ulimit -l)",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 647 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 94.65% of 4308310 block reads hit VRAM, 928.6 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 94.58% of 4513700 block reads hit VRAM, 985.5 MiB read from RAM"
+  ]
+}

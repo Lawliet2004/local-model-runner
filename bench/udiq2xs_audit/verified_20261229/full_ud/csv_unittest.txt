@@ -1,0 +1,15 @@
+test_rejects_duplicate_ids (test_generated.TestValidate.test_rejects_duplicate_ids) ... ok
+test_rejects_empty_id (test_generated.TestValidate.test_rejects_empty_id) ... ok
+test_rejects_empty_input (test_generated.TestValidate.test_rejects_empty_input) ... ok
+test_rejects_missing_header (test_generated.TestValidate.test_rejects_missing_header) ... ok
+test_rejects_negative_qty (test_generated.TestValidate.test_rejects_negative_qty) ... ok
+test_rejects_no_data_rows (test_generated.TestValidate.test_rejects_no_data_rows) ... ok
+test_rejects_non_ascii_qty (test_generated.TestValidate.test_rejects_non_ascii_qty) ... ok
+test_valid_basic (test_generated.TestValidate.test_valid_basic) ... ok
+test_valid_single_row (test_generated.TestValidate.test_valid_single_row) ... ok
+test_valid_unicode_ids_and_quoted_commas (test_generated.TestValidate.test_valid_unicode_ids_and_quoted_commas) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK

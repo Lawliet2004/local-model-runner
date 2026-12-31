@@ -1,0 +1,201 @@
+diff --git a/engine/include/strata/core/expert_source.hpp b/engine/include/strata/core/expert_source.hpp
+index aca3308..2211c05 100644
+--- a/engine/include/strata/core/expert_source.hpp
++++ b/engine/include/strata/core/expert_source.hpp
+@@ -316,6 +316,8 @@ public:
+     }
+     /// Whether the predictor should compute the confidences for warm_scored (else it calls plain warm).
+     virtual bool wants_scores() const { return false; }
++    /// Linux direct I/O only. A zero budget leaves the predictor off on that path.
++    virtual int direct_ahead_limit() const { return 0; }
+     /// Whether `warm` does anything (the predictor is not run otherwise).
+     virtual bool warms() const { return false; }
+ protected:
+@@ -1014,9 +1016,9 @@ public:
+     /// against the queue's pressure, a speculative byte budget per decode window, a deadline per read.
+     void warm_scored(int64_t layer, const int64_t* experts, const float* conf, int64_t n, int ahead) override;
+     bool io_sched() const { return io_sched_; }
+-    bool wants_scores() const override { return io_sched_ && io_pf_; }
+-    /// Not when the reads are unbuffered: the warmed pages would be read through the file cache, a second time.
+-    bool warms() const override { return (!role_ptr_.empty() || io_pf_) && direct_.empty(); }
++    int direct_ahead_limit() const override { return direct_.empty() ? 0 : direct_ahead_limit_; }
++    bool wants_scores() const override { return direct_ahead_limit() || (io_sched_ && io_pf_); }
++    bool warms() const override { return direct_ahead_limit() || ((!role_ptr_.empty() || io_pf_) && direct_.empty()); }
+     /// Of the blobs the file tier read for the decode, how many had been warmed for their layer beforehand.
+     int64_t warmed_hits() const { return warm_hits_.load(std::memory_order_relaxed); }
+     int64_t warmed() const { return warm_count_.load(std::memory_order_relaxed); }
+@@ -1137,6 +1139,8 @@ private:
+     std::vector<std::thread> async_th_;
+     // One outstanding batch per source. Keep the Linux AIO context alive across layers.
+     std::thread direct_reader_;
++    int direct_ahead_limit_ = 0;
++    void direct_ahead(int64_t layer, const int64_t* experts, const float* conf, int64_t n);
+     std::mutex direct_mu_;
+     std::condition_variable direct_cv_;
+     std::function<void()> direct_job_;
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 02ededf..4a79fcc 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -1240,10 +1240,55 @@ void FileExpertSource::io_window_tick() {
+     }
+ }
+ 
++// Runs on the existing look-ahead thread. Reserve each immutable blob in the ordinary
++// stage map so demand either joins the same read or sees the finished bytes. Never
++// change the active expert list. On any failed read publish_stage drops the reservation
++// and wakes demand to retry through blob().
++void FileExpertSource::direct_ahead(int64_t layer, const int64_t* experts, const float* conf, int64_t n) {
++    if (n <= 0 || layer < 0 || layer >= n_layers_) return;
++    std::array<Fill, 4> reads{};
++    size_t count = 0;
++    {
++        std::lock_guard<std::mutex> lk(stage_mu_);
++        if (layer <= last_layer_ || layer > last_layer_ + 2) return;
++        while (count < (size_t) direct_ahead_limit_) {
++            int64_t best = -1;
++            for (int64_t j = 0; j < n; ++j) {
++                const int64_t e = experts[j];
++                if (e < 0 || e >= n_expert_ || !(conf[j] >= 1.8f) ||
++                    stage_of_.count(layer * n_expert_ + e)) continue;
++                if (best < 0 || conf[j] > conf[best]) best = j;
++            }
++            if (best < 0) break;
++            const int64_t e = experts[best];
++            size_t v = 0;
++            bool fill = false;
++            if (claim_stage(layer * n_expert_ + e, v, fill, true) || !fill) break;
++            stage_pf_[v] = 1;
++            reads[count++] = {v, layer, e, stage_buf_[v].get()};
++        }
++    }
++    if (!count) return;
++    const auto start = std::chrono::steady_clock::now();
++    const bool ok = read_direct(reads.data(), count);
++    const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count();
++    for (size_t i = 0; i < count; ++i) {
++        const auto& f = reads[i];
++        if (ok) verify_blob(layer, f.e, f.dst);
++        publish_stage(f.v, layer, ok, us / count);
++    }
++    if (ok) io_pf_blobs_.fetch_add(count, std::memory_order_relaxed);
++    else io_pf_dropped_.fetch_add(count, std::memory_order_relaxed);
++}
++
+ // 149-prefetch: admit the predicted experts that are not resident.  An expert's bar is the base confidence, raised with
+ // the queue's fill against the window budget (a busy drive takes only the surer guesses); the window's speculative bytes
+ // stay within the budget; each job carries the layer clock by which it must have started (else the worker drops it).
+ void FileExpertSource::warm_scored(int64_t layer, const int64_t* experts, const float* conf, int64_t n, int ahead) {
++    if (direct_ahead_limit()) {
++        if (ahead == 1 && conf) direct_ahead(layer, experts, conf, n);
++        return;
++    }
+     if (!io_sched_ || !io_pf_ || !direct_.empty() || !io_ahead_ || !gate_open()) { warm(layer, experts, n); return; }
+     if (n <= 0 || layer < 0 || layer >= n_layers_) return;
+     const uint64_t bytes = layer_blob_bytes_[(size_t) layer];
+@@ -1515,6 +1560,10 @@ const uint8_t* FileExpertSource::io_blob(int64_t layer, int64_t expert) {
+ }
+ 
+ bool FileExpertSource::open(const std::string& pack_dir, int64_t n_layers, int64_t n_expert, std::string& err) {
++#if defined(__linux__)
++    const char* ahead = std::getenv("STRATA_DIRECT_AHEAD");
++    direct_ahead_limit_ = ahead && ahead[0] >= '1' && ahead[0] <= '4' && !ahead[1] ? ahead[0] - '0' : 0;
++#endif
+     close();
+     if (n_layers <= 0 || n_expert <= 0) { err = "FileExpertSource: the geometry is empty"; return false; }
+     const auto& layout = strata::kernels::cpu::expert_layout();
+@@ -2406,6 +2455,7 @@ void FileExpertSource::publish_stage(size_t v, int64_t layer, bool ok, double us
+         if (!ok) {
+             stage_of_.erase(stage_key_[v]);
+             stage_key_[v] = -1;
++            stage_pf_[v] = 0;
+         }
+     }
+     stage_cv_.notify_all();
+@@ -3643,6 +3693,12 @@ void RouterLookahead::submit(int64_t layer, const float* x, int64_t n_tok, const
+         if (has_res_) {   // the rows of layer + 1 .. + depth, as they are now: the table changes while this runs
+             const int64_t l1 = std::min<int64_t>(layer_ + depth_, (int64_t) routers_.size());
+             res_.assign(host_res + (size_t) (layer_ * n_expert_), host_res + (size_t) (l1 * n_expert_));
++            // Snapshot on the dispatch thread. The predictor must never read a
++            // moving RAM complement while the next adaptive exchange runs.
++            if (src_->direct_ahead_limit())
++                for (int64_t e = 0; e < n_expert_; ++e)
++                    if (res_[(size_t) e] < 0 && src_->has_ram_resident(layer_, e))
++                        res_[(size_t) e] = 0;
+         }
+         sub_gen_ = gen_.load(std::memory_order_relaxed);
+         pending_ = true;
+@@ -3781,6 +3837,7 @@ void RouterLookahead::run() {
+         want.clear();
+         wconf.clear();
+         const bool scored = src_->wants_scores();
++        const bool direct_votes = src_->direct_ahead_limit() > 0;
+         // The router dot is AVX2 (kq_avx2.cpp); a CPU without AVX2 (the experimental older-CPU builds) takes the AVX1
+         // one (kq_avx1.cpp) or, without AVX, the same sums in plain C++.  From the Strata_Dirigo fork (rwkeyes): an
+         // AVX-only Xeon E5-2687W died here (vpmovzxwd) on its first request.  An estimate only (which experts to
+@@ -3833,6 +3890,9 @@ void RouterLookahead::run() {
+                     // halved for every layer further ahead than the next (a deeper guess is less often right)
+                     const float c = (float) (k_ - j) / (float) k_ * (dj == 0 ? 1.0f : std::pow(0.5f, (float) dj));
+                     if (it == want.end()) { want.push_back(e); wconf.push_back(c); }
++                    // With no page-cache fallback every wrong guess costs a real
++                    // SSD read. Require corroboration across verification rows.
++                    else if (direct_votes) wconf[(size_t) (it - want.begin())] += c;
+                     else if (scored && c > wconf[(size_t) (it - want.begin())]) wconf[(size_t) (it - want.begin())] = c;
+                 }
+                 if (stats_on_ && dj == 0)
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index 60367f7..df17028 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -25495,6 +25495,13 @@ int main(int argc, char** argv) {
+                                      (unsigned long long) (ic.pf_dropped - ic_prev.pf_dropped),
+                                      (double) (ic.crit_us - ic_prev.crit_us) / 1e3,
+                                      (unsigned long long) (ic.crit_n - ic_prev.crit_n));
++                    if (src.direct_ahead_limit())
++                        std::fprintf(stderr, "; direct ahead %d: %llu read, %llu requested, %llu evicted unused, %llu failed",
++                                     src.direct_ahead_limit(),
++                                     (unsigned long long) (ic.pf_read_blobs - ic_prev.pf_read_blobs),
++                                     (unsigned long long) (ic.pf_used - ic_prev.pf_used),
++                                     (unsigned long long) (ic.pf_unused - ic_prev.pf_unused),
++                                     (unsigned long long) (ic.pf_dropped - ic_prev.pf_dropped));
+                     if (src.io_prefetch() && src.gate_on())   // 149 STRATA_IO_PF_GATE: the decode's held share, the gate
+                         std::fprintf(stderr, "; decode gate: cache room %.2f of the experts, read-ahead used %.0f%%, page cache "
+                                              "held %.0f%% of the decode's reads (EWMA), %s, closed in %lld windows so far, %lld flips",
+diff --git a/engine/tests/core/file_expert_source_test.cpp b/engine/tests/core/file_expert_source_test.cpp
+index 1128dd3..69ee5d3 100644
+--- a/engine/tests/core/file_expert_source_test.cpp
++++ b/engine/tests/core/file_expert_source_test.cpp
+@@ -643,10 +643,32 @@ void test_unbuffered_reads() {
+     require(source.unbuffered(), "set_unbuffered succeeded but the source is not unbuffered");
+     const int64_t batch[experts] = {0, 1, 2};
+ #if defined(__linux__)
++    if (source.direct_ahead_limit()) {
++        require(source.warms() && source.wants_scores(), "direct lookahead inactive");
++        source.begin_layer(0, nullptr, 0);
++        const int64_t candidates[] = {0, 1, 2, 1, -1, experts};
++        const float confidence[] = {1.f, 1.8f, 2.2f, 1.9f, 3.f, 3.f};
++        source.warm_scored(1, candidates, confidence, 6, 2);
++        require(source.io_counters().pf_read_blobs == 0, "prefetched beyond the next layer");
++        source.warm_scored(1, candidates, confidence, 6, 1);
++        const auto reads = source.io_counters().pf_read_blobs;
++        require(reads == (uint64_t) std::min(2, source.direct_ahead_limit()), "incorrect prediction budget");
++        source.warm_scored(1, candidates + 2, confidence + 2, 1, 1);
++        require(source.io_counters().pf_read_blobs == reads, "duplicate or out-of-order prediction");
++        source.begin_layer(1, nullptr, 0);
++        source.prefetch(1, batch, experts);
++        require(source.io_counters().pf_used == reads, "demand did not reuse predictions");
++        source.warm_scored(1, candidates, confidence, 6, 1);
++        require(source.io_counters().pf_read_blobs == reads, "late prediction accepted");
++    }
+     if (const char* v = std::getenv("STRATA_REUSE_AIO"); v && std::atoi(v) == 1) {
+         for (int64_t l = 0; l < layers; ++l) {
+             uint8_t pending[experts]{};
+-            require(source.prefetch_begin(l, batch, experts, pending) > 0, "async batch did not start");
++            const auto pending_count = source.prefetch_begin(l, batch, experts, pending);
++            if (!source.direct_ahead_limit() || l == 0)
++                require(pending_count > 0, "async batch did not start");
++            else
++                require(pending_count == 0, "already staged data re-read");
+             source.prefetch_end();
+         }
+     }

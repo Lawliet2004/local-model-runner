@@ -1,0 +1,63 @@
+{
+  "tag": "fast2_gsq",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 8.8 GiB RAM available -> about 4.0 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.575,
+      "decode_s": 0.164,
+      "total_s": 2.739,
+      "wall_decode_tps": 12.22,
+      "engine_tps": 7.7,
+      "prefill_tps": 12.1,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 67,
+      "completion_tokens": 287,
+      "ttft_s": 2.708,
+      "decode_s": 9.665,
+      "total_s": 12.373,
+      "wall_decode_tps": 29.7,
+      "engine_tps": 29.5,
+      "prefill_tps": 25.5,
+      "name": "t2_trie_wildcard",
+      "answer": "```python\nclass WildcardTrie:\n    def __init__(self):\n        # Each node: dict of children keyed by char, plus a set of wildcard targets\n        self.root = {'children': {}, 'end': False, 'wildcards': set()}\n\n    def insert(self, word: str) -> None:\n        node = self.root\n        for ch in word:\n            node['children'].setdefault(ch, {'children': {}, 'end': False, 'wildcards': set()})\n            node = node['children'][ch]\n        node['end'] = True\n\n    def search(self, pattern: str) -> bool:\n        def dfs(node, i):\n            if i == len(pattern):\n                return node['end']\n            ch = pattern[i]\n            if ch == '.':\n                # try every child, and also propagate wildcard to deeper levels\n                for child in node['children'].values():\n                    if dfs(child, i + 1):\n                        return True\n                # '.' can also consume nothing? No \u2014 it matches exactly one char.\n                return False\n            else:\n                child = node['children'].get(ch)\n                if child is None:\n                    return False\n                return dfs(child, i + 1)\n        return dfs(self.root, 0)\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 6798,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 1504,
+    "max_temp_c": 66,
+    "min_clock_mhz": 502,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 66
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native Q4_K/Q4_K), 114 MiB of VRAM (experts 432, dense 61), files read in 0.78 s (635 MiB/s)",
+    "strata generate: expert cache auto: 0.92 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 657 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; 2.00 GiB page-locked after taking the pages in steps; ",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 647 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 471 missed experts skipped (544 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 14209 missed experts skipped (15819 entries) since the start",
+    "strata serve: KV streaming: 99.48% of 170130 block reads hit VRAM, 3.6 MiB read from RAM"
+  ]
+}

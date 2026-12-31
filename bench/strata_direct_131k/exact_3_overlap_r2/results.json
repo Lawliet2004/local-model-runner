@@ -1,0 +1,60 @@
+{
+  "options": {
+    "tag": "exact_3_overlap_r2",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "overlap": true,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "code_expr_eval"
+    ]
+  },
+  "preflight": "[preflight] 8.3 GiB RAM available -> about 3.5 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\ndef eval_rpn(tokens: list[str]) -> int:\n    stack: list[int] = []\n    for token in tokens:\n        if token in (\"+\", \"-\", \"*\"):\n            b = stack.pop()\n            a = stack.pop()\n            if token == \"+\":\n                stack.append(a + b)\n            elif token == \"-\":\n                stack.append(a - b)\n            else:\n                stack.append(a * b)\n        elif token == \"/\":\n            b = stack.pop()\n            a = stack.pop()\n            q = abs(a) // abs(b)\n            stack.append(-q if (a < 0) != (b < 0) else q)\n        else:\n            stack.append(int(token))\n    return stack[-1]\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129029,
+      "completion_tokens": 173,
+      "ttft_s": 3.806,
+      "decode_s": 8.78,
+      "total_s": 12.587,
+      "wall_decode_tps": 19.7,
+      "engine_tps": 19.4,
+      "prefill_tps": 16.7,
+      "name": "code_expr_eval",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "f545488183884fd8f7bae4802cea745744ed7acbd3a7fdfcd87a4844652c46ce",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.9124087591240876
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 9783,
+    "peak_rss_mib": 7233,
+    "min_ram_avail_mib": 1318,
+    "max_temp_c": 64,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 119
+  }
+}

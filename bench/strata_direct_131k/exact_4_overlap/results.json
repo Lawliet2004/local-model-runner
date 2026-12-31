@@ -1,0 +1,39 @@
+{
+  "options": {
+    "tag": "exact_4_overlap",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": true,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_diff_py"
+    ]
+  },
+  "preflight": "[preflight] 8.1 GiB RAM available -> about 3.3 of 9.39 GiB of experts in RAM",
+  "runs": [],
+  "resident": 1.54,
+  "pinned": 1.0,
+  "error": "partial RAM lock",
+  "hw": {
+    "peak_vram_mib": 3517,
+    "peak_swap_mib": 9844,
+    "peak_rss_mib": 6398,
+    "min_ram_avail_mib": 629,
+    "max_temp_c": 60,
+    "min_clock_mhz": 225,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 78
+  }
+}

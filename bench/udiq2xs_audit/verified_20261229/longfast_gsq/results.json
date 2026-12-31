@@ -1,0 +1,91 @@
+{
+  "tag": "longfast_gsq",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 8.9 GiB RAM available -> about 4.1 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.392,
+      "decode_s": 0.154,
+      "total_s": 2.545,
+      "wall_decode_tps": 13.01,
+      "engine_tps": 7.9,
+      "prefill_tps": 13.1,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129080,
+      "completion_tokens": 1085,
+      "ttft_s": 269.169,
+      "decode_s": 45.577,
+      "total_s": 314.746,
+      "wall_decode_tps": 23.81,
+      "engine_tps": 23.8,
+      "prefill_tps": 479.9,
+      "name": "archive_csv",
+      "answer": "**NEEDLE_EARLY_ALPHA_CODE** = `ORION-7391-KILO`\n**NEEDLE_MID_BETA_CODE** = `VEGA-4826-SIERRA`\n**NEEDLE_LATE_GAMMA_CODE** = `LYRA-9154-DELTA`\n\n```python\nimport csv\nimport io\n\n\ndef validate(text) -> bool:\n    \"\"\"Validate a CSV inventory string with header id,qty.\n\n    Returns True iff:\n      - text is a non-empty str\n      - header is exactly id,qty (case-sensitive, no extra columns)\n      - at least one data row exists\n      - every id is non-empty, unique, and contains only printable ASCII\n        (no control characters)\n      - every qty is a non-negative ASCII integer (digits only, no sign,\n        no whitespace, no leading zeros beyond a single '0')\n      - each row has exactly 2 fields\n      - quoted commas inside ids are handled correctly by csv module\n    \"\"\"\n    if not isinstance(text, str) or not text.strip():\n        return False\n\n    try:\n        reader = csv.reader(io.StringIO(text))\n        rows = list(reader)\n    except csv.Error:\n        return False\n\n    if len(rows) < 2:\n        return False\n\n    header = rows[0]\n    if len(header) != 2 or header[0] != \"id\" or header[1] != \"qty\":\n        return False\n\n    seen_ids = set()\n    for row in rows[1:]:\n        if len(row) != 2:\n            return False\n\n        id_val, qty_val = row\n\n        # id must be non-empty, printable ASCII, no control chars\n        if not id_val:\n            return False\n        if any(ord(c) < 32 or ord(c) == 127 for c in id_val):\n            return False\n\n        # id uniqueness\n        if id_val in seen_ids:\n            return False\n        seen_ids.add(id_val)\n\n        # qty must be a non-negative ASCII integer (digits only)\n        if not qty_val:\n            return False\n        if not qty_val.isdigit():\n            return False\n        # reject leading zeros like \"007\" but allow \"0\"\n        if len(qty_val) > 1 and qty_val[0] == \"0\":\n            return False\n\n    return True\n```\n\n```python\nimport unittest\nfrom validate import validate\n\n\nclass TestValidate(unittest.TestCase):\n\n    def test_valid_minimal(self):\n        csv_text = \"id,qty\\nwidget,5\"\n        self.assertTrue(validate(csv_text))\n\n    def test_valid_multiple_rows_and_quoted_comma(self):\n        csv_text = 'id,qty\\n\"widget, large\",10\\nbolt,3\\n\"nut, hex\",42'\n        self.assertTrue(validate(csv_text))\n\n    def test_valid_unicode_id(self):\n        csv_text = \"id,qty\\ncaf\u00e9 \u2615,7\\n\u65e5\u672c\u8a9e\u54c1,100\"\n        self.assertTrue(validate(csv_text))\n\n    def test_valid_zero_qty(self):\n        csv_text = \"id,qty\\nsensor,0\"\n        self.assertTrue(validate(csv_text))\n\n    def test_missing_header(self):\n        self.assertFalse(validate(\"\"))\n        self.assertFalse(validate(None))\n        self.assertFalse(validate(123))\n\n    def test_wrong_header(self):\n        self.assertFalse(validate(\"name,qty\\nfoo,1\"))\n        self.assertFalse(validate(\"id,quantity\\nfoo,1\"))\n        self.assertFalse(validate(\"id\\nfoo\"))\n\n    def test_no_data_rows(self):\n        self.assertFalse(validate(\"id,qty\"))\n\n    def test_duplicate_ids(self):\n        csv_text = \"id,qty\\nfoo,1\\nfoo,2\"\n        self.assertFalse(validate(csv_text))\n\n    def test_empty_id(self):\n        csv_text = \"id,qty\\n,5\"\n        self.assertFalse(validate(csv_text))\n\n    def test_negative_qty(self):\n        csv_text = \"id,qty\\nfoo,-3\"\n        self.assertFalse(validate(csv_text))\n\n    def test_non_numeric_qty(self):\n        csv_text = \"id,qty\\nfoo,abc\"\n        self.assertFalse(validate(csv_text))\n\n    def test_leading_zero_qty(self):\n        csv_text = \"id,qty\\nfoo,007\"\n        self.assertFalse(validate(csv_text))\n\n    def test_wrong_column_count(self):\n        csv_text = \"id,qty\\nfoo,1,extra\"\n        self.assertFalse(validate(csv_text))\n\n    def test_control_char_in_id(self):\n        csv_text = \"id,qty\\nfoo\\x01bar,1\"\n        self.assertFalse(validate(csv_text))\n\n    def test_valid_with_trailing_newline(self):\n        csv_text = \"id,qty\\nwidget,5\\n\"\n        self.assertTrue(validate(csv_text))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```",
+      "recall": [
+        true,
+        true,
+        true
+      ],
+      "csv": {
+        "generated_ok": false,
+        "independent": 12,
+        "total": 12,
+        "detail": "",
+        "error": ""
+      }
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 130200,
+      "completion_tokens": 37,
+      "ttft_s": 2.366,
+      "decode_s": 1.656,
+      "total_s": 4.022,
+      "wall_decode_tps": 22.34,
+      "engine_tps": 21.2,
+      "prefill_tps": 16.0,
+      "name": "followup",
+      "answer": "[\"VEGA-4826-SIERRA\", \"LYRA-9154-DELTA\", \"ORION-7391-KILO\"]",
+      "reorder_ok": true
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3713,
+    "peak_swap_mib": 7338,
+    "peak_rss_mib": 179,
+    "min_ram_avail_mib": 1190,
+    "max_temp_c": 85,
+    "min_clock_mhz": 270,
+    "max_clock_mhz": 1695,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 778
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native Q4_K/Q4_K), 114 MiB of VRAM (experts 432, dense 61), files read in 0.78 s (635 MiB/s)",
+    "strata generate: expert cache auto: 0.92 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 657 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; 2.00 GiB page-locked after taking the pages in steps; ",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 647 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 471 missed experts skipped (544 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 57024 missed experts skipped (61872 entries) since the start",
+    "strata serve: KV streaming: 95.52% of 6788400 block reads hit VRAM, 1226.1 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 59805 missed experts skipped (64945 entries) since the start",
+    "strata serve: KV streaming: 95.46% of 6993790 block reads hit VRAM, 1279.3 MiB read from RAM"
+  ]
+}

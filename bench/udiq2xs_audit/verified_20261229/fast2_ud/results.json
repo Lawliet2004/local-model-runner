@@ -1,0 +1,63 @@
+{
+  "tag": "fast2_ud",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.1 GiB RAM available -> about 4.3 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.259,
+      "decode_s": 0.166,
+      "total_s": 2.425,
+      "wall_decode_tps": 12.03,
+      "engine_tps": 7.6,
+      "prefill_tps": 13.9,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 67,
+      "completion_tokens": 422,
+      "ttft_s": 2.677,
+      "decode_s": 14.524,
+      "total_s": 17.201,
+      "wall_decode_tps": 29.06,
+      "engine_tps": 28.9,
+      "prefill_tps": 25.9,
+      "name": "t2_trie_wildcard",
+      "answer": "```python\nclass WildcardTrie:\n    def __init__(self):\n        self._root = {}\n        self._end = False\n\n    def insert(self, word: str) -> None:\n        node = self._root\n        for ch in word:\n            if ch not in node:\n                node[ch] = {}\n            node = node[ch]\n        node['$'] = {}\n        node = node['$']\n        node['_end'] = True\n\n    def search(self, pattern: str) -> bool:\n        def dfs(node, pi):\n            if pi == len(pattern):\n                return '_end' in node\n            if pi == len(pattern) - 1 and pattern[pi] == '*':\n                # '*' can match the rest\n                cur = node\n                while '_end' not in cur:\n                    if '$' not in cur:\n                        return False\n                    cur = cur['$']\n                    if '_end' in cur:\n                        return True\n                return True\n\n            ch = pattern[pi]\n            if ch == '*':\n                # '*' matches zero or more characters\n                # try skipping current node (zero chars)\n                if dfs(node, pi + 1):\n                    return True\n                # try consuming one character\n                for key in node:\n                    if key == '$' or key == '_end':\n                        continue\n                    if dfs(node[key], pi):\n                        return True\n                return False\n            elif ch == '?':\n                # '?' matches exactly one character\n                for key in node:\n                    if key == '$' or key == '_end':\n                        continue\n                    if dfs(node[key], pi + 1):\n                        return True\n                return False\n            else:\n                # literal character\n                if ch in node:\n                    return dfs(node[ch], pi + 1)\n                return False\n\n        return dfs(self._root, 0)\n```",
+      "passed": false,
+      "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 64, in <module>\nAssertionError\n"
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3543,
+    "peak_swap_mib": 6953,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 2393,
+    "max_temp_c": 68,
+    "min_clock_mhz": 277,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 75
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native IQ4_NL/IQ4_NL), 114 MiB of VRAM (experts 432, dense 61), files read in 0.73 s (671 MiB/s)",
+    "strata generate: expert cache auto: 0.79 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 518 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; page-locked and mapped",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 520 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 535 missed experts skipped (615 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 21345 missed experts skipped (23730 entries) since the start",
+    "strata serve: KV streaming: 99.65% of 352780 block reads hit VRAM, 5.0 MiB read from RAM"
+  ]
+}

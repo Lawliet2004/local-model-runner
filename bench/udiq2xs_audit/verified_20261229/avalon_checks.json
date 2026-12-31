@@ -1,0 +1,4 @@
+{
+  "code_lru": "\nimport random\nrng=random.Random(43)\nfor cap in (1,2,7,50):\n ref={}; c=LRUCache(cap)\n for _ in range(1000):\n  k=rng.randrange(60)\n  if rng.random()<.55:\n   v=rng.randint(-20,100)\n   c.put(k,v)\n   if k in ref:del ref[k]\n   ref[k]=v\n   if len(ref)>cap:del ref[next(iter(ref))]\n  else:\n   assert c.get(k)==ref.get(k,-1)\n   if k in ref:ref[k]=ref.pop(k)\n",
+  "code_merge_intervals": "\nimport random\nrng=random.Random(501)\nfor _ in range(250):\n intervals=[sorted([rng.randrange(-40,41),rng.randrange(-40,41)]) for i in range(rng.randrange(11))]\n expected={i for a,b in intervals for i in range(2*a,2*b+1)}\n result=merge_intervals(intervals)\n assert all(a<=b for a,b in result)\n assert {i for a,b in result for i in range(2*a,2*b+1)}==expected\n assert all(b<c for (a,b),(c,d) in zip(result,result[1:]))\n"
+}

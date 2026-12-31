@@ -1,0 +1,22 @@
+{
+  "t2_trie_wildcard": {
+    "passed": true,
+    "detail": ""
+  },
+  "t2_dijkstra": {
+    "passed": true,
+    "detail": ""
+  },
+  "retry_weighted_intervals": {
+    "passed": true,
+    "detail": ""
+  },
+  "t2_sqlite_kv": {
+    "passed": true,
+    "detail": ""
+  },
+  "t2_diff_py": {
+    "passed": true,
+    "detail": ""
+  }
+}

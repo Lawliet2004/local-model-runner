@@ -1,0 +1,6 @@
+{
+  "csv": {
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 71, in <module>\nAssertionError: [4, 7, 12]\n"
+  }
+}

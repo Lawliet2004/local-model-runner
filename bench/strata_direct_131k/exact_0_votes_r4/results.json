@@ -1,0 +1,78 @@
+{
+  "options": {
+    "tag": "exact_0_votes_r4",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": true,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 1,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_dijkstra"
+    ]
+  },
+  "preflight": "[preflight] 8.7 GiB RAM available -> about 3.9 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\nimport heapq\n\n\ndef dijkstra(graph: dict, start):\n    \"\"\"Compute shortest distances from `start` using Dijkstra's algorithm.\n\n    Args:\n        graph: adjacency dict mapping node -> list of (neighbor, weight) pairs.\n        start: the source node.\n\n    Returns:\n        dict mapping each reachable node to its shortest distance from start.\n    \"\"\"\n    dist = {start: 0}\n    heap = [(0, start)]\n    visited = set()\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for v, w in graph.get(u, []):\n            nd = d + w\n            if nd < dist.get(v, float(\"inf\")):\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return dist\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129033,
+      "completion_tokens": 202,
+      "ttft_s": 3.177,
+      "decode_s": 13.092,
+      "total_s": 16.269,
+      "wall_decode_tps": 15.43,
+      "engine_tps": 15.2,
+      "prefill_tps": 21.7,
+      "name": "t2_dijkstra",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "c759996eadb099b413e3072428b8d3f1c8ac1cd711e409d8f3743d695098440d",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.8571428571428571
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "recall": [
+    true,
+    true,
+    true
+  ],
+  "recall_response": {
+    "content": "ORION-7391-KILO\nVEGA-4826-SIERRA\nLYRA-9154-DELTA",
+    "finish_reason": "stop",
+    "error": null,
+    "prompt_tokens": 129266,
+    "completion_tokens": 33,
+    "ttft_s": 2.333,
+    "decode_s": 3.082,
+    "total_s": 5.414,
+    "wall_decode_tps": 10.71,
+    "engine_tps": 10.3,
+    "prefill_tps": 14.7
+  },
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3555,
+    "peak_swap_mib": 8832,
+    "peak_rss_mib": 7633,
+    "min_ram_avail_mib": 1425,
+    "max_temp_c": 64,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 138
+  }
+}

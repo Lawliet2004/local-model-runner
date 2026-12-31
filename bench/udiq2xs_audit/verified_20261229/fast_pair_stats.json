@@ -1,0 +1,43 @@
+{
+  "pairs": 5,
+  "a": [
+    31.57,
+    29.7,
+    26.4,
+    28.87,
+    29.96
+  ],
+  "b": [
+    30.65,
+    29.06,
+    27.91,
+    26.79,
+    31.18
+  ],
+  "tiers_gib": [
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    2.0
+  ],
+  "paired_ratios": [
+    0.971,
+    0.978,
+    1.057,
+    0.928,
+    1.041
+  ],
+  "ratio": 0.9939,
+  "ci95": [
+    0.9301,
+    1.0621
+  ],
+  "decision": "INCONCLUSIVE",
+  "reason": "not distinguishable from noise, or below the threshold: do not ship as a speedup"
+}

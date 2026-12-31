@@ -1,0 +1,61 @@
+{
+  "options": {
+    "tag": "exact_3_votes_r1",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 1,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "code_expr_eval"
+    ]
+  },
+  "preflight": "[preflight] 8.2 GiB RAM available -> about 3.4 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\ndef eval_rpn(tokens: list[str]) -> int:\n    stack: list[int] = []\n    for token in tokens:\n        if token in (\"+\", \"-\", \"*\"):\n            if len(stack) < 2:\n                raise ValueError(f\"not enough operands for '{token}'\")\n            b = stack.pop()\n            a = stack.pop()\n            if token == \"+\":\n                stack.append(a + b)\n            elif token == \"-\":\n                stack.append(a - b)\n            else:\n                stack.append(a * b)\n        elif token == \"/\":\n            if len(stack) < 2:\n                raise ValueError(\"not enough operands for '/'\")\n            b = stack.pop()\n            a = stack.pop()\n            if b == 0:\n                raise ZeroDivisionError(\"division by zero\")\n            q = abs(a) // abs(b)\n            stack.append(-q if (a < 0) != (b < 0) else q)\n        else:\n            stack.append(int(token))\n    if len(stack) != 1:\n        raise ValueError(\"invalid RPN expression: leftover operands\")\n    return stack[0]\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129029,
+      "completion_tokens": 260,
+      "ttft_s": 3.78,
+      "decode_s": 14.423,
+      "total_s": 18.203,
+      "wall_decode_tps": 18.03,
+      "engine_tps": 17.8,
+      "prefill_tps": 16.9,
+      "name": "code_expr_eval",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "ece39ede58341329bec98c5bbf377ec4fdab6dda66799928fc3183c2d4a9b2f0",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.916256157635468
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 9599,
+    "peak_rss_mib": 7236,
+    "min_ram_avail_mib": 720,
+    "max_temp_c": 64,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 137
+  }
+}

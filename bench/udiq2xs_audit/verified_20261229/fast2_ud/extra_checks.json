@@ -1,0 +1,6 @@
+{
+  "t2_trie_wildcard": {
+    "passed": false,
+    "detail": "Traceback (most recent call last):\n  File \"<stdin>\", line 70, in <module>\nAssertionError: \u732bX\n"
+  }
+}

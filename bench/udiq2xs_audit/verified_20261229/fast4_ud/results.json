@@ -1,0 +1,63 @@
+{
+  "tag": "fast4_ud",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 8.9 GiB RAM available -> about 4.1 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.106,
+      "decode_s": 0.168,
+      "total_s": 2.275,
+      "wall_decode_tps": 11.87,
+      "engine_tps": 7.4,
+      "prefill_tps": 15.0,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 121,
+      "completion_tokens": 581,
+      "ttft_s": 2.925,
+      "decode_s": 21.683,
+      "total_s": 24.608,
+      "wall_decode_tps": 26.79,
+      "engine_tps": 26.7,
+      "prefill_tps": 42.6,
+      "name": "retry_weighted_intervals",
+      "answer": "```python\nimport bisect\n\n\ndef max_weight_schedule(intervals: list[tuple[int, int, int]]) -> int:\n    \"\"\"\n    Weighted interval scheduling: select a subset of non-overlapping intervals\n    (prev_end <= next_start is allowed) maximizing total weight.\n\n    Runs in O(n log n) via sorting + binary search.\n    \"\"\"\n    if not intervals:\n        return 0\n\n    # Filter out negative-weight intervals (they only reduce total weight)\n    filtered = [(s, e, w) for s, e, w in intervals if w >= 0]\n    if not filtered:\n        return 0\n\n    # Sort intervals by end time\n    filtered.sort(key=lambda x: x[1])\n\n    n = len(filtered)\n    ends = [iv[1] for iv in filtered]          # end times, sorted ascending\n    dp = [0] * n\n\n    # dp[0]\n    dp[0] = filtered[0][2]\n\n    for i in range(1, n):\n        s, e, w = filtered[i]\n\n        # Binary search for the largest index j such that ends[j] <= s\n        # bisect_right gives us the count of elements <= s, so we subtract 1\n        j = bisect.bisect_right(ends, s, 0, i) - 1\n\n        best_prev = dp[j] if j >= 0 else 0\n\n        # Either take interval i (appended to best compatible schedule)\n        # or skip it (carry forward best so far)\n        dp[i] = max(dp[i - 1], best_prev + w)\n\n    return dp[-1]\n```\n\n### How it works\n\n| Step | Detail |\n|------|--------|\n| **Filter** | Drop any interval with negative weight \u2014 including it can never help. |\n| **Sort** | Sort remaining intervals by `end` ascending. |\n| **DP** | `dp[i]` = max total weight using only the first `i+1` intervals (sorted). |\n| **Transition** | For interval `i = (s, e, w)`, binary-search the largest `j` with `ends[j] \u2264 s`. Then `dp[i] = max(dp[i-1], dp[j] + w)`. |\n| **Edge cases** | Empty input \u2192 `0`. All-negative weights \u2192 `0`. Duplicate end times are handled naturally because `bisect_right` finds the rightmost compatible interval. |\n| **Complexity** | `O(n log n)` \u2014 sorting dominates; each of the `n` iterations does one `O(log n)` binary search. |",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3543,
+    "peak_swap_mib": 6598,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 2562,
+    "max_temp_c": 67,
+    "min_clock_mhz": 487,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 92
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native IQ4_NL/IQ4_NL), 114 MiB of VRAM (experts 432, dense 61), files read in 0.77 s (636 MiB/s)",
+    "strata generate: expert cache auto: 0.79 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 518 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; page-locked and mapped",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 520 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 529 missed experts skipped (600 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 29153 missed experts skipped (33089 entries) since the start",
+    "strata serve: KV streaming: 99.76% of 725360 block reads hit VRAM, 7.1 MiB read from RAM"
+  ]
+}

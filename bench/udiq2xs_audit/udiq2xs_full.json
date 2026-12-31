@@ -1,0 +1,782 @@
+{
+  "model": "Qwen4-35B-A3B-UD-IQ2_XS (Unsloth Dynamic v3.5)",
+  "engine": "strata 0.1.78 (exact, 131K, MTP)",
+  "consistency": [
+    {
+      "id": "code_lru",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 3,
+      "sampled_pass": "3/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "54790683f7c45dcd",
+          "tok": 1634,
+          "wall_tps": 20.3
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "5e9c0b04e4663274",
+          "tok": 1707,
+          "wall_tps": 20.53
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "8109cb686bc410a6",
+          "tok": 1628,
+          "wall_tps": 20.55
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "f7de3dbe815dba7a",
+          "tok": 1908,
+          "wall_tps": 20.16
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "f7babc7066f9fb9f",
+          "tok": 1799,
+          "wall_tps": 20.22
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "5ec91229dd3a5c3a",
+          "tok": 1060,
+          "wall_tps": 18.92
+        }
+      ]
+    },
+    {
+      "id": "code_toposort",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 3,
+      "sampled_pass": "3/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "999039642d4f4024",
+          "tok": 529,
+          "wall_tps": 19.61
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "1c5a7b3e7bdce33a",
+          "tok": 520,
+          "wall_tps": 19.46
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "6921ed5de6cee41d",
+          "tok": 326,
+          "wall_tps": 19.11
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "75f2fdb7b1086916",
+          "tok": 830,
+          "wall_tps": 20.16
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "806949255ce0babb",
+          "tok": 1287,
+          "wall_tps": 18.87
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "2bb7874e341c62cf",
+          "tok": 291,
+          "wall_tps": 18.93
+        }
+      ]
+    },
+    {
+      "id": "code_dijkstra",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 3,
+      "sampled_pass": "3/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "65ffb65f8b23d6d8",
+          "tok": 799,
+          "wall_tps": 21.42
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "142d2d9f86f58261",
+          "tok": 661,
+          "wall_tps": 20.72
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "3f55b867a462e07e",
+          "tok": 638,
+          "wall_tps": 20.39
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "37413e5c45ff46cf",
+          "tok": 612,
+          "wall_tps": 20.63
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "edc75e3fcca65ba4",
+          "tok": 761,
+          "wall_tps": 20.06
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "3ddd9bc0b30a401a",
+          "tok": 515,
+          "wall_tps": 19.94
+        }
+      ]
+    },
+    {
+      "id": "code_expr_eval",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 3,
+      "sampled_pass": "3/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "ccc480783c8316ee",
+          "tok": 1005,
+          "wall_tps": 18.7
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "cb5bf096e58dfb36",
+          "tok": 912,
+          "wall_tps": 19.89
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "b1e7dfaec62c94bf",
+          "tok": 1055,
+          "wall_tps": 19.59
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "0bb3ed367ac964de",
+          "tok": 951,
+          "wall_tps": 19.57
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "ede9f10ceb855401",
+          "tok": 809,
+          "wall_tps": 19.86
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "d6ac5a9081369a94",
+          "tok": 984,
+          "wall_tps": 19.52
+        }
+      ]
+    },
+    {
+      "id": "code_regex_ipv4",
+      "greedy_pass": "2/3",
+      "greedy_uniq": 3,
+      "sampled_pass": "1/3",
+      "sampled_uniq": 3,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "ok",
+          "sha": "d0afbc72709a283f",
+          "tok": 595,
+          "wall_tps": 20.18
+        },
+        {
+          "rep": 1,
+          "passed": false,
+          "detail": "regex_fail:  pat='python\\n^(?:(?:25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]?\\\\d)\\\\.){3}(?:25[0-5]|2[0-4]\\\\d|1\\\\d\\\\d|[1-9]?\\\\d)$\\n'",
+          "sha": "a9481f13c5bd2419",
+          "tok": 629,
+          "wall_tps": 20.75
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "ok",
+          "sha": "9f8855387102e24e",
+          "tok": 574,
+          "wall_tps": 21.42
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "passed": false,
+          "detail": "regex_fail:  pat='^(?:(?:25[0-5]|2[0-4][0-9]|[1-9]?[0-9])\\\\.){3}(?:25[0-5]|2[0-4][0-9]|[1-9]?[0-9])$'",
+          "sha": "071138a25e724a3f",
+          "tok": 879,
+          "wall_tps": 18.8
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "ok",
+          "sha": "d0afbc72709a283f",
+          "tok": 767,
+          "wall_tps": 20.1
+        },
+        {
+          "rep": 2,
+          "passed": false,
+          "detail": "regex_fail:  pat='\\n^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|0)\\\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|0",
+          "sha": "f1e6e5bcdebfd04e",
+          "tok": 707,
+          "wall_tps": 21.31
+        }
+      ]
+    },
+    {
+      "id": "reason_mod_math",
+      "greedy_pass": "3/3",
+      "greedy_uniq": 1,
+      "sampled_pass": "3/3",
+      "sampled_uniq": 2,
+      "greedy_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "3fdba35f04dc8c46",
+          "tok": 465,
+          "wall_tps": 23.56
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "3fdba35f04dc8c46",
+          "tok": 292,
+          "wall_tps": 26.94
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "3fdba35f04dc8c46",
+          "tok": 465,
+          "wall_tps": 26.98
+        }
+      ],
+      "sampled_runs": [
+        {
+          "rep": 0,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "3fdba35f04dc8c46",
+          "tok": 292,
+          "wall_tps": 27.06
+        },
+        {
+          "rep": 1,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "f037f91a0cc2ed68",
+          "tok": 527,
+          "wall_tps": 26.35
+        },
+        {
+          "rep": 2,
+          "passed": true,
+          "detail": "got=13 expected=13",
+          "sha": "3fdba35f04dc8c46",
+          "tok": 258,
+          "wall_tps": 27.27
+        }
+      ]
+    }
+  ],
+  "retries": [
+    {
+      "id": "retry_lru_ttl",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpu0a4ldim.py\", line 121, in <module>\n    assert c.get(\"c\") is None and c.get(\"b\") == 2 and c.get(\"d\") == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "tok": 2545,
+          "wall_tps": 19.12
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpezu6gf_0.py\", line 117, in <module>\n    assert c.get(\"c\") is None and c.get(\"b\") == 2 and c.get(\"d\") == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "tok": 2510,
+          "wall_tps": 17.95
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpcmn0uagt.py\", line 117, in <module>\n    assert c.get(\"c\") is None and c.get(\"b\") == 2 and c.get(\"d\") == 4\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "tok": 2510,
+          "wall_tps": 17.84
+        }
+      ],
+      "final_passed": false
+    },
+    {
+      "id": "retry_json_subset",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "File \"/tmp/tmpyosl9cl_.py\", line 198\n    digits = self.s[self.i:self.i +\n                   ^\nSyntaxError: '[' was never closed",
+          "finish": "length",
+          "tok": 3072,
+          "wall_tps": 20.31
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpxdiv72h2.py\", line 203, in <module>\n    assert parse_json('{\"a\": [1, -2.5, 3e2, true, false, null], \"b\": \"hi\\n\\\"ok\\\"\"}') == {\"a\": [1, -2.5, 300.0, Tr",
+          "finish": "length",
+          "tok": 3072,
+          "wall_tps": 20.26
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "detail": "File \"/tmp/tmpwdn5gv3i.py\", line 199\n    if 0xDC00 <= hi <=\n                      ^\nSyntaxError: invalid syntax",
+          "finish": "length",
+          "tok": 3072,
+          "wall_tps": 19.09
+        }
+      ],
+      "final_passed": false
+    },
+    {
+      "id": "retry_fix_merge_bug",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "detail": "ok",
+          "finish": "stop",
+          "tok": 614,
+          "wall_tps": 18.01
+        }
+      ],
+      "final_passed": true
+    },
+    {
+      "id": "retry_weighted_intervals",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmphmdb2vjd.py\", line 60, in <module>\n    assert max_weight_schedule(sample) == 31\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError",
+          "finish": "stop",
+          "tok": 2535,
+          "wall_tps": 19.45
+        },
+        {
+          "attempt": 2,
+          "passed": false,
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/tmps5bjeua_.py\", line 68, in <module>\n    assert max_weight_schedule([(3, 1, 4), (1, 2, 2)]) == 6          # inverted\n           ^^^^^^^^^^^^^^^^^^^^^^^",
+          "finish": "stop",
+          "tok": 2518,
+          "wall_tps": 20.16
+        },
+        {
+          "attempt": 3,
+          "passed": false,
+          "detail": "elf_check\n    assert max_weight_schedule([(1, 4, 3), (2, 5, 4), (3, 7, 5),\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                (5, 8, 2), (6, 9, 1), (8, 10",
+          "finish": "stop",
+          "tok": 1632,
+          "wall_tps": 18.44
+        }
+      ],
+      "final_passed": false
+    }
+  ],
+  "forced_retries": [
+    {
+      "id": "forced_retry_dijkstra_stale",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "detail": "ok",
+          "finish": "stop",
+          "tok": 440,
+          "wall_tps": 18.62
+        }
+      ],
+      "final_passed": true
+    },
+    {
+      "id": "forced_retry_ringbuf",
+      "attempts": [
+        {
+          "attempt": 1,
+          "passed": true,
+          "detail": "ok",
+          "finish": "stop",
+          "tok": 1243,
+          "wall_tps": 19.94
+        }
+      ],
+      "final_passed": true
+    }
+  ],
+  "speed_profile": [
+    {
+      "label": "short_60",
+      "p_tok": 42,
+      "prefill_tps": 9.2,
+      "ttft_s": 3.072,
+      "wall_tps": 13.77,
+      "eng_tps": 13.9,
+      "recall": true
+    },
+    {
+      "label": "med_1k",
+      "p_tok": 1289,
+      "prefill_tps": 226.2,
+      "ttft_s": 4.202,
+      "wall_tps": 15.74,
+      "eng_tps": 16.1,
+      "recall": true
+    },
+    {
+      "label": "ctx_4k",
+      "p_tok": 4634,
+      "prefill_tps": 403.5,
+      "ttft_s": 10.012,
+      "wall_tps": 16.28,
+      "eng_tps": 16.7,
+      "recall": true
+    },
+    {
+      "label": "ctx_4k_warm",
+      "p_tok": 4711,
+      "prefill_tps": 31.0,
+      "ttft_s": 2.753,
+      "wall_tps": 15.65,
+      "eng_tps": 14.6,
+      "recall": true
+    },
+    {
+      "label": "ctx_12k",
+      "p_tok": 13785,
+      "prefill_tps": 499.9,
+      "ttft_s": 25.791,
+      "wall_tps": 16.05,
+      "eng_tps": 16.8,
+      "recall": true
+    },
+    {
+      "label": "ctx_12k_warm",
+      "p_tok": 13862,
+      "prefill_tps": 31.1,
+      "ttft_s": 2.704,
+      "wall_tps": 16.12,
+      "eng_tps": 15.2,
+      "recall": true
+    },
+    {
+      "label": "ctx_32k",
+      "p_tok": 36660,
+      "prefill_tps": 523.5,
+      "ttft_s": 68.651,
+      "wall_tps": 16.62,
+      "eng_tps": 17.0,
+      "recall": true
+    }
+  ],
+  "tier1": [
+    {
+      "id": "t1_py_algo",
+      "passed": true,
+      "detail": "ok",
+      "tok": 297,
+      "wall_tps": 16.49
+    },
+    {
+      "id": "t1_json",
+      "passed": true,
+      "detail": "ok",
+      "tok": 85,
+      "wall_tps": 15.03
+    },
+    {
+      "id": "t1_regex",
+      "passed": false,
+      "detail": "regex_fail: ",
+      "tok": 596,
+      "wall_tps": 19.23
+    },
+    {
+      "id": "t1_sql",
+      "passed": true,
+      "detail": "ok",
+      "tok": 297,
+      "wall_tps": 16.74
+    },
+    {
+      "id": "t1_fact",
+      "passed": true,
+      "detail": "ok",
+      "tok": 35,
+      "wall_tps": 14.3
+    }
+  ],
+  "tier2": [
+    {
+      "id": "t2_lru_ttl",
+      "passed": true,
+      "detail": "ok",
+      "tok": 1390,
+      "finish": "stop",
+      "wall_tps": 18.93
+    },
+    {
+      "id": "t2_trie_wildcard",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 18.48
+    },
+    {
+      "id": "t2_async_ratelimit",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 17.97
+    },
+    {
+      "id": "t2_sqlite_kv",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 19.51
+    },
+    {
+      "id": "t2_json_parser",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 21.13
+    },
+    {
+      "id": "t2_interval_merge",
+      "passed": true,
+      "detail": "ok",
+      "tok": 612,
+      "finish": "stop",
+      "wall_tps": 18.47
+    },
+    {
+      "id": "t2_dijkstra",
+      "passed": false,
+      "detail": "py_fail: AssertionError",
+      "tok": 1091,
+      "finish": "stop",
+      "wall_tps": 17.71
+    },
+    {
+      "id": "t2_ringbuf_cpp",
+      "passed": true,
+      "detail": "ok",
+      "tok": 1697,
+      "finish": "stop",
+      "wall_tps": 19.01
+    },
+    {
+      "id": "t2_cron_ts",
+      "passed": false,
+      "detail": "ts_check_fail: Node.js v22.22.1",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 18.81
+    },
+    {
+      "id": "t2_diff_py",
+      "passed": false,
+      "detail": "py_fail: SyntaxError: invalid syntax",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 17.25
+    }
+  ],
+  "tier3": [
+    {
+      "id": "t3_race_condition",
+      "passed": true,
+      "detail": "ok",
+      "tok": 1516,
+      "finish": "stop",
+      "wall_tps": 17.1
+    },
+    {
+      "id": "t3_dp_coin",
+      "passed": true,
+      "detail": "ok",
+      "tok": 946,
+      "finish": "stop",
+      "wall_tps": 19.11
+    },
+    {
+      "id": "t3_logic_puzzle",
+      "passed": true,
+      "detail": "ok",
+      "tok": 226,
+      "finish": "stop",
+      "wall_tps": 16.87
+    },
+    {
+      "id": "t3_math_mod",
+      "passed": true,
+      "detail": "ok",
+      "tok": 508,
+      "finish": "stop",
+      "wall_tps": 21.23
+    },
+    {
+      "id": "t3_py_late_binding",
+      "passed": true,
+      "detail": "ok",
+      "tok": 2048,
+      "finish": "length",
+      "wall_tps": 17.08
+    },
+    {
+      "id": "t3_py_gen_send",
+      "passed": true,
+      "detail": "ok",
+      "tok": 1704,
+      "finish": "stop",
+      "wall_tps": 17.78
+    },
+    {
+      "id": "t3_sql_window",
+      "passed": true,
+      "detail": "ok",
+      "tok": 147,
+      "finish": "stop",
+      "wall_tps": 16.31
+    },
+    {
+      "id": "t3_refactor_clean",
+      "passed": true,
+      "detail": "ok",
+      "tok": 194,
+      "finish": "stop",
+      "wall_tps": 17.85
+    }
+  ],
+  "error": null,
+  "startup_s": 13.03,
+  "hw": {
+    "peak_vram_mib": 3737,
+    "peak_swap_mib": 16687,
+    "peak_rss_mib": 51,
+    "min_ram_avail_mib": 627,
+    "max_temp_c": 78,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1710,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 8528
+  },
+  "log_stats": {
+    "vram_slots": null,
+    "expert_hit_pct_mean": 47.2,
+    "expert_hit_pct_last": 40.1,
+    "pcie_pct_mean": 3.6,
+    "drafts_accepted": 47934,
+    "drafts_attempted": 58341,
+    "mtp_accept_pct": 82.2,
+    "kv_vram_hit_pct_mean": 99.09,
+    "kv_overflow": true,
+    "io_wait_ms_total": 0.0,
+    "decode_timing_samples": [
+      "strata decode timing: 869 windows, avg T 2.07, 1.77 tokens/window, 104.34 ms/window = adapt wait 3.62 + verify 94.66 (GPU-reach wait 23.25 + per-layer host 36.80 [plan 0.09 actq 0.08 jobs 22.21 CPU 14.39] + stage 0.01) + commit/emit 0.05 + draft 3.67 + adapt join 2.35 + other 0.00; per layer-window: CPU experts 6.62 (7.90 entries), VRAM hits 8.10, PCIe 0.55; 17.7 swaps/window",
+      "strata decode timing: 225 windows, avg T 2.64, 2.20 tokens/window, 123.58 ms/window = adapt wait 4.93 + verify 111.06 (GPU-reach wait 24.60 + per-layer host 50.76 [plan 0.12 actq 0.10 jobs 30.99 CPU 19.50] + stage 0.01) + commit/emit 0.05 + draft 4.98 + adapt join 2.54 + other 0.00; per layer-window: CPU experts 8.69 (10.96 entries), VRAM hits 9.36, PCIe 0.74; 20.8 swaps/window",
+      "strata decode timing: 797 windows, avg T 2.44, 2.14 tokens/window, 120.41 ms/window = adapt wait 4.66 + verify 108.61 (GPU-reach wait 23.50 + per-layer host 49.77 [plan 0.12 actq 0.10 jobs 30.84 CPU 18.67] + stage 0.01) + commit/emit 0.05 + draft 4.66 + adapt join 2.43 + other 0.00; per layer-window: CPU experts 8.25 (10.05 entries), VRAM hits 8.71, PCIe 0.69; 19.4 swaps/window",
+      "strata decode timing: 62 windows, avg T 2.55, 2.37 tokens/window, 147.64 ms/window = adapt wait 7.74 + verify 132.04 (GPU-reach wait 23.39 + per-layer host 72.85 [plan 0.14 actq 0.11 jobs 49.25 CPU 23.30] + stage 0.01) + commit/emit 0.06 + draft 4.79 + adapt join 3.01 + other 0.00; per layer-window: CPU experts 9.56 (11.94 entries), VRAM hits 7.73, PCIe 0.68; 23.2 swaps/window",
+      "strata decode timing: 75 windows, avg T 2.81, 2.59 tokens/window, 146.22 ms/window = adapt wait 6.06 + verify 132.16 (GPU-reach wait 23.66 + per-layer host 72.38 [plan 0.14 actq 0.11 jobs 48.67 CPU 23.41] + stage 0.01) + commit/emit 0.05 + draft 5.24 + adapt join 2.71 + other 0.00; per layer-window: CPU experts 10.70 (12.96 entries), VRAM hits 8.69, PCIe 0.82; 21.4 swaps/window"
+    ],
+    "verify_profile_samples": [],
+    "commit_timing_samples": [],
+    "tail_skip_mentions": 0
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "tag": "fast4_gsq",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.0 GiB RAM available -> about 4.2 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.176,
+      "decode_s": 0.151,
+      "total_s": 2.327,
+      "wall_decode_tps": 13.22,
+      "engine_tps": 8.3,
+      "prefill_tps": 14.4,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 121,
+      "completion_tokens": 516,
+      "ttft_s": 2.902,
+      "decode_s": 17.871,
+      "total_s": 20.773,
+      "wall_decode_tps": 28.87,
+      "engine_tps": 28.8,
+      "prefill_tps": 42.8,
+      "name": "retry_weighted_intervals",
+      "answer": "```python\nimport bisect\n\n\ndef max_weight_schedule(intervals: list[tuple[int, int, int]]) -> int:\n    \"\"\"\n    Weighted interval scheduling: choose a subset of non-overlapping intervals\n    (prev_end <= next_start is allowed) that maximizes total weight.\n\n    Runs in O(n log n) time via DP + binary search.\n\n    - Empty input -> 0\n    - Zero/negative weight intervals are skipped (they can never help)\n    - Duplicate end times are handled correctly\n    \"\"\"\n    if not intervals:\n        return 0\n\n    # Drop degenerate and non-positive-weight intervals.\n    valid = [(s, e, w) for (s, e, w) in intervals if w > 0 and s <= e]\n    if not valid:\n        return 0\n\n    # Sort by end time.\n    valid.sort(key=lambda iv: iv[1])\n\n    n = len(valid)\n    ends = [iv[1] for iv in valid]          # sorted, may contain duplicates\n    dp = [0] * (n + 1)                      # dp[i] = best weight using first i intervals\n\n    for i in range(1, n + 1):\n        s, e, w = valid[i - 1]\n        # rightmost interval whose end <= s  (bisect_right handles duplicates)\n        j = bisect.bisect_right(ends, s, 0, i - 1)\n        dp[i] = max(dp[i - 1], dp[j] + w)\n\n    return dp[n]\n\n\nif __name__ == \"__main__\":\n    print(max_weight_schedule([]))                                  # 0\n    print(max_weight_schedule([(1, 2, 5), (2, 3, 8), (3, 4, 6)]))    # 19\n    print(max_weight_schedule([(1, 5, 3), (2, 4, 4), (3, 6, 5)]))    # 8\n    print(max_weight_schedule([(0, 10, -5), (1, 2, 0), (5, 7, 2)]))  # 2\n    print(max_weight_schedule([(1, 2, 3), (1, 2, 3)]))               # 3\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 6704,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 1688,
+    "max_temp_c": 67,
+    "min_clock_mhz": 330,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 84
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native Q4_K/Q4_K), 114 MiB of VRAM (experts 432, dense 61), files read in 0.79 s (623 MiB/s)",
+    "strata generate: expert cache auto: 0.92 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 657 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; 2.00 GiB page-locked after taking the pages in steps; ",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 647 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 471 missed experts skipped (544 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (333 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 24398 missed experts skipped (27611 entries) since the start",
+    "strata serve: KV streaming: 99.73% of 582500 block reads hit VRAM, 6.4 MiB read from RAM"
+  ]
+}

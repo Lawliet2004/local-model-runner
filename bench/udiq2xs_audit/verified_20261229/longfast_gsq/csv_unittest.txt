@@ -1,0 +1,20 @@
+test_control_char_in_id (test_generated.TestValidate.test_control_char_in_id) ... ok
+test_duplicate_ids (test_generated.TestValidate.test_duplicate_ids) ... ok
+test_empty_id (test_generated.TestValidate.test_empty_id) ... ok
+test_leading_zero_qty (test_generated.TestValidate.test_leading_zero_qty) ... ok
+test_missing_header (test_generated.TestValidate.test_missing_header) ... ok
+test_negative_qty (test_generated.TestValidate.test_negative_qty) ... ok
+test_no_data_rows (test_generated.TestValidate.test_no_data_rows) ... ok
+test_non_numeric_qty (test_generated.TestValidate.test_non_numeric_qty) ... ok
+test_valid_minimal (test_generated.TestValidate.test_valid_minimal) ... ok
+test_valid_multiple_rows_and_quoted_comma (test_generated.TestValidate.test_valid_multiple_rows_and_quoted_comma) ... ok
+test_valid_unicode_id (test_generated.TestValidate.test_valid_unicode_id) ... ok
+test_valid_with_trailing_newline (test_generated.TestValidate.test_valid_with_trailing_newline) ... ok
+test_valid_zero_qty (test_generated.TestValidate.test_valid_zero_qty) ... ok
+test_wrong_column_count (test_generated.TestValidate.test_wrong_column_count) ... ok
+test_wrong_header (test_generated.TestValidate.test_wrong_header) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.000s
+
+OK

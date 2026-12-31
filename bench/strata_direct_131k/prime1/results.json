@@ -1,0 +1,99 @@
+{
+  "options": {
+    "tag": "prime1",
+    "prime": true,
+    "profile": true,
+    "candidate": true,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": true,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "task": [
+      "t2_dijkstra"
+    ]
+  },
+  "preflight": "[preflight] 7.9 GiB RAM available -> about 3.1 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\nimport heapq\n\n\ndef dijkstra(graph: dict, start):\n    \"\"\"Compute shortest distances from `start` using Dijkstra's algorithm.\n\n    Args:\n        graph: adjacency dict mapping node -> list of (neighbor, weight) pairs.\n        start: the source node.\n\n    Returns:\n        dict mapping each reachable node to its shortest distance from start.\n    \"\"\"\n    dist = {start: 0}\n    heap = [(0, start)]\n    visited = set()\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for v, w in graph.get(u, ()):\n            nd = d + w\n            if nd < dist.get(v, float(\"inf\")):\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n\n    return dist\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129033,
+      "completion_tokens": 202,
+      "ttft_s": 5.302,
+      "decode_s": 12.971,
+      "total_s": 18.272,
+      "wall_decode_tps": 15.57,
+      "engine_tps": 15.4,
+      "prefill_tps": 12.3,
+      "name": "t2_dijkstra",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "eb00eaa2a201cc50ee3c87d0b2436d27cec41929d49a1aed7b6fd8da22b464eb",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.8344370860927153
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "seed": {
+    "content": "READY",
+    "finish_reason": "stop",
+    "error": null,
+    "prompt_tokens": 128970,
+    "completion_tokens": 2,
+    "ttft_s": 279.245,
+    "decode_s": 0.457,
+    "total_s": 279.703,
+    "wall_decode_tps": 4.37,
+    "engine_tps": 2.8,
+    "prefill_tps": 462.6
+  },
+  "save": {
+    "id_slot": 0,
+    "filename": "archive129.bin",
+    "n_saved": 128971,
+    "n_written": 1115642168,
+    "timings": {
+      "save_ms": 3402.8
+    }
+  },
+  "recall": [
+    true,
+    true,
+    true
+  ],
+  "recall_response": {
+    "content": "ORION-7391-KILO\nVEGA-4826-SIERRA\nLYRA-9154-DELTA",
+    "finish_reason": "stop",
+    "error": null,
+    "prompt_tokens": 129003,
+    "completion_tokens": 33,
+    "ttft_s": 3.628,
+    "decode_s": 3.767,
+    "total_s": 7.395,
+    "wall_decode_tps": 8.76,
+    "engine_tps": 8.4,
+    "prefill_tps": 9.6
+  },
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3739,
+    "peak_swap_mib": 11171,
+    "peak_rss_mib": 7659,
+    "min_ram_avail_mib": 709,
+    "max_temp_c": 84,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 1124
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "options": {
+    "tag": "draft_1_reserve_r5",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 560,
+    "task": [
+      "t2_trie_wildcard"
+    ]
+  },
+  "preflight": "[preflight] 7.7 GiB RAM available -> about 2.9 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\nfrom __future__ import annotations\n\n\nclass WildcardTrie:\n    \"\"\"A trie supporting insertion of words and pattern search where '.' matches any single character.\"\"\"\n\n    def __init__(self) -> None:\n        self.children: dict[str, WildcardTrie] = {}\n        self.is_end: bool = False\n\n    def insert(self, word: str) -> None:\n        \"\"\"Insert a word into the trie.\"\"\"\n        node = self\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = WildcardTrie()\n            node = node.children[ch]\n        node.is_end = True\n\n    def search(self, pattern: str) -> bool:\n        \"\"\"Return True if pattern matches any word in the trie ('.' matches any single character).\"\"\"\n        return self._match(self, pattern)\n\n    def _match(self, node: WildcardTrie, pattern: str) -> bool:\n        if not pattern:\n            return node.is_end\n\n        ch = pattern[0]\n        if ch == \".\":\n            # Try every child\n            for child in node.children.values():\n                if self._match(child, pattern[1:]):\n                    return True\n            return False\n        else:\n            child = node.children.get(ch)\n            if child is None:\n                return False\n            return self._match(child, pattern[1:])\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129027,
+      "completion_tokens": 308,
+      "ttft_s": 3.099,
+      "decode_s": 14.717,
+      "total_s": 17.816,
+      "wall_decode_tps": 20.93,
+      "engine_tps": 20.7,
+      "prefill_tps": 19.7,
+      "name": "t2_trie_wildcard",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "9c86aee3d6669466cf9eb9d81ab582d032f707fe8b3b9cb5a61f970fb48758d4",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.8767123287671232
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3640,
+    "peak_swap_mib": 9816,
+    "peak_rss_mib": 7834,
+    "min_ram_avail_mib": 707,
+    "max_temp_c": 63,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 130
+  }
+}

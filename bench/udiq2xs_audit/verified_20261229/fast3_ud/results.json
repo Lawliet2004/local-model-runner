@@ -1,0 +1,63 @@
+{
+  "tag": "fast3_ud",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.0 GiB RAM available -> about 4.2 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.111,
+      "decode_s": 0.163,
+      "total_s": 2.274,
+      "wall_decode_tps": 12.26,
+      "engine_tps": 7.8,
+      "prefill_tps": 14.9,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 73,
+      "completion_tokens": 138,
+      "ttft_s": 2.608,
+      "decode_s": 4.944,
+      "total_s": 7.552,
+      "wall_decode_tps": 27.91,
+      "engine_tps": 27.5,
+      "prefill_tps": 28.9,
+      "name": "t2_dijkstra",
+      "answer": "```python\nimport heapq\n\n\ndef dijkstra(graph: dict, start):\n    dist = {start: 0}\n    visited = set()\n    heap = [(0, start)]\n\n    while heap:\n        cost, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for v, weight in graph.get(u, []):\n            new_dist = cost + weight\n            if v not in dist or new_dist < dist[v]:\n                dist[v] = new_dist\n                heapq.heappush(heap, (new_dist, v))\n\n    return dist\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3543,
+    "peak_swap_mib": 6493,
+    "peak_rss_mib": 174,
+    "min_ram_avail_mib": 2517,
+    "max_temp_c": 65,
+    "min_clock_mhz": 352,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 53
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native IQ4_NL/IQ4_NL), 114 MiB of VRAM (experts 432, dense 61), files read in 0.75 s (653 MiB/s)",
+    "strata generate: expert cache auto: 0.79 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 518 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; page-locked and mapped",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 520 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 540 missed experts skipped (616 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 8782 missed experts skipped (9994 entries) since the start",
+    "strata serve: KV streaming: 99.08% of 57540 block reads hit VRAM, 2.1 MiB read from RAM"
+  ]
+}

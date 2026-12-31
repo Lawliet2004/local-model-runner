@@ -1,0 +1,61 @@
+{
+  "options": {
+    "tag": "exact_4_base_r1",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_diff_py"
+    ]
+  },
+  "preflight": "[preflight] 8.1 GiB RAM available -> about 3.3 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\ndef unified_diff_lines(a: list[str], b: list[str]) -> list[str]:\n    \"\"\"Return a unified-style edit script from list a to list b.\n\n    Each output line is prefixed with ' ' (context), '-' (removed from a),\n    or '+' (added to b). Uses the classic LCS dynamic-programming alignment.\n    \"\"\"\n    n, m = len(a), len(b)\n\n    # dp[i][j] = length of the longest common subsequence of a[i:] and b[j:]\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            if a[i] == b[j]:\n                dp[i][j] = dp[i + 1][j + 1] + 1\n            else:\n                dp[i][j] = max(dp[i + 1][j], dp[i][j + 1])\n\n    out: list[str] = []\n    i = j = 0\n    while i < n and j < m:\n        if a[i] == b[j]:\n            out.append(\" \" + a[i])\n            i += 1\n            j += 1\n        elif dp[i + 1][j] >= dp[i][j + 1]:\n            out.append(\"-\" + a[i])\n            i += 1\n        else:\n            out.append(\"+\" + b[j])\n            j += 1\n    while i < n:\n        out.append(\"-\" + a[i])\n        i += 1\n    while j < m:\n        out.append(\"+\" + b[j])\n        j += 1\n    return out\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129049,
+      "completion_tokens": 400,
+      "ttft_s": 6.204,
+      "decode_s": 31.129,
+      "total_s": 37.333,
+      "wall_decode_tps": 12.85,
+      "engine_tps": 12.8,
+      "prefill_tps": 13.4,
+      "name": "t2_diff_py",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "f8294d11bf979cd8b2ae09a447fe0cea8c5aed16a29fd960fb9abccf8abfccea",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.9084967320261438
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 10888,
+    "peak_rss_mib": 6614,
+    "min_ram_avail_mib": 844,
+    "max_temp_c": 63,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 198
+  }
+}

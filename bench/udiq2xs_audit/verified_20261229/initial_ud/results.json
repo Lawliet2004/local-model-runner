@@ -1,0 +1,97 @@
+{
+  "tag": "initial_ud",
+  "mode": "exact",
+  "preflight": "[preflight] WARNING: 6.7 GiB RAM available -> about 1.9 of 9.39 GiB of experts in RAM (expect heavy SSD reads and slow decode)",
+  "timed": false,
+  "runs": [
+    {
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "finish_reason": "stop",
+      "error": null,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "prompt_tokens": 67,
+      "completion_tokens": 235,
+      "finish_reason": "stop",
+      "error": null,
+      "name": "t2_trie_wildcard",
+      "answer": "```python\nclass WildcardTrie:\n    def __init__(self):\n        self._root = {}\n        self._end = False\n\n    def insert(self, word: str) -> None:\n        node = self._root\n        for ch in word:\n            if ch not in node:\n                node[ch] = {}\n            node = node[ch]\n        node['_end'] = True\n\n    def search(self, pattern: str) -> bool:\n        return self._search(self._root, pattern, 0)\n\n    def _search(self, node, pattern, pi):\n        if pi == len(pattern):\n            return node.get('_end', False)\n\n        ch = pattern[pi]\n        if ch == '.':\n            for key, child in node.items():\n                if key != '_end' and self._search(child, pattern, pi + 1):\n                    return True\n            return False\n        else:\n            if ch in node:\n                return self._search(node[ch], pattern, pi + 1)\n            return False\n```",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "prompt_tokens": 73,
+      "completion_tokens": 153,
+      "finish_reason": "stop",
+      "error": null,
+      "name": "t2_dijkstra",
+      "answer": "```python\nimport heapq\n\ndef dijkstra(graph: dict, start):\n    dist = {node: float('inf') for node in graph}\n    dist[start] = 0\n    visited = set()\n    heap = [(0, start)]\n\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in visited:\n            continue\n        visited.add(u)\n        for v, weight in graph.get(u, []):\n            new_dist = d + weight\n            if new_dist < dist.get(v, float('inf')):\n                dist[v] = new_dist\n                heapq.heappush(heap, (new_dist, v))\n\n    return dist\n```",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "prompt_tokens": 121,
+      "completion_tokens": 419,
+      "finish_reason": "stop",
+      "error": null,
+      "name": "retry_weighted_intervals",
+      "answer": "```python\nimport bisect\n\n\ndef max_weight_schedule(intervals: list[tuple[int, int, int]]) -> int:\n    if not intervals:\n        return 0\n\n    # Filter out negative-weight intervals\n    filtered = [(s, e, w) for s, e, w in intervals if w > 0]\n    if not filtered:\n        return 0\n\n    # Sort intervals by end time\n    filtered.sort(key=lambda x: x[1])\n\n    n = len(filtered)\n    # dp[i] = best total weight considering first i intervals (sorted by end)\n    dp = [0] * (n + 1)\n\n    # ends[i] = end time of the i-th interval (1-indexed in dp context)\n    ends = [0] * (n + 1)\n    for i in range(1, n + 1):\n        ends[i] = filtered[i - 1][1]\n\n    # dp[i] = max(dp[i-1], weight_i + dp[j]) where j is the largest index\n    # such that ends[j] <= start_i (binary search)\n    for i in range(1, n + 1):\n        start, end, weight = filtered[i - 1]\n        # Find the largest j such that ends[j] <= start\n        # We use bisect_right on ends[1..i-1] to find insertion point\n        # ends[1..i-1] is sorted because intervals are sorted by end time\n        j = bisect.bisect_right(ends, start, 1, i) - 1\n        # j is now the largest index where ends[j] <= start\n        # If j >= 1, we can take this interval plus dp[j]\n        dp[i] = max(dp[i - 1], weight + dp[j] if j >= 1 else weight)\n\n    return dp[n]\n```",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "prompt_tokens": 90,
+      "completion_tokens": 309,
+      "finish_reason": "stop",
+      "error": null,
+      "name": "t2_sqlite_kv",
+      "answer": "```python\nimport sqlite3\nimport os\n\n\nclass MiniKV:\n    def __init__(self, path: str):\n        self._path = path\n        self._conn = sqlite3.connect(path)\n        self._conn.execute(\"PRAGMA journal_mode=WAL;\")\n        self._conn.execute(\n            \"CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)\"\n        )\n        self._conn.commit()\n\n    def set(self, key: str, value: str) -> None:\n        self._conn.execute(\n            \"INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)\",\n            (key, value),\n        )\n        self._conn.commit()\n\n    def get(self, key: str) -> str | None:\n        cursor = self._conn.execute(\n            \"SELECT value FROM kv WHERE key = ?\", (key,)\n        )\n        row = cursor.fetchone()\n        return row[0] if row else None\n\n    def delete(self, key: str) -> None:\n        self._conn.execute(\"DELETE FROM kv WHERE key = ?\", (key,))\n        self._conn.commit()\n\n    def close(self) -> None:\n        self._conn.close()\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        self.close()\n        return False\n```\n",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "prompt_tokens": 89,
+      "completion_tokens": 371,
+      "finish_reason": "stop",
+      "error": null,
+      "name": "t2_diff_py",
+      "answer": "```python\ndef unified_diff_lines(a: list[str], b: list[str]) -> list[str]:\n    \"\"\"Return a unified-diff-style edit script transforming a into b.\n    Lines are prefixed with ' ' (context), '-' (removed), or '+' (added).\n    \"\"\"\n    n, m = len(a), len(b)\n\n    # Build LCS table\n    dp = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n - 1, -1, -1):\n        for j in range(m - 1, -1, -1):\n            if a[i] == b[j]:\n                dp[i][j] = dp[i + 1][j + 1] + 1\n            else:\n                dp[i][j] = max(dp[i + 1][j], dp[i][j + 1])\n\n    # Backtrack to produce the edit script\n    result = []\n    i = j = 0\n    while i < n and j < m:\n        if a[i] == b[j]:\n            result.append(' ' + a[i])\n            i += 1\n            j += 1\n        elif dp[i + 1][j] >= dp[i][j + 1]:\n            result.append('-' + a[i])\n            i += 1\n        else:\n            result.append('+' + b[j])\n            j += 1\n\n    while i < n:\n        result.append('-' + a[i])\n        i += 1\n    while j < m:\n        result.append('+' + b[j])\n        j += 1\n\n    return result\n```",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3549,
+    "peak_swap_mib": 5144,
+    "peak_rss_mib": 34,
+    "min_ram_avail_mib": 1131,
+    "max_temp_c": 64,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 249
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native IQ4_NL/IQ4_NL), 114 MiB of VRAM (experts 432, dense 61), files read in 0.84 s (588 MiB/s)",
+    "strata generate: expert cache auto: 0.79 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 518 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 1.00 GiB in 2 s; WARNING: only 1.00 of 2.00 GiB could be page-locked (the RAM left would fall under the reserve); the rest is resident but pageable, so its copies to the GPU go through the CPU (#1250); mlock failed (raise ulimit -l)",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 520 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 99.36% of 119290 block reads hit VRAM, 3.1 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 99.10% of 63080 block reads hit VRAM, 2.3 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 99.66% of 396190 block reads hit VRAM, 5.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 99.51% of 206180 block reads hit VRAM, 4.1 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: KV streaming: 99.56% of 262020 block reads hit VRAM, 4.7 MiB read from RAM"
+  ]
+}

@@ -40,7 +40,7 @@ esac
 if [[ -z "${CONFIG:-}" ]]; then
     case "${PROFILE}" in
         131k|128k)
-            CONFIG="${PROJECT_ROOT}/configs/strata_iq2s_131k_peak.json"
+            CONFIG="${PROJECT_ROOT}/configs/strata_udiq2xs_131k_peak.json"
             ;;
         131k-recall|recall)  # k8v4 KV: higher precision, slower; q4_0 also recalled 3/3 at 129K with MODE=exact
             CONFIG="${PROJECT_ROOT}/configs/strata_iq2s_131k_recall.json"

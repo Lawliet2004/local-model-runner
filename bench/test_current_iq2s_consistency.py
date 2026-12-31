@@ -252,11 +252,11 @@ assert c0.get("x") is None
             "integers, floats (including negative and scientific notation), booleans, null. Raise ValueError on invalid JSON including trailing garbage or trailing commas. "
             "Output only Python code in a ```python block."
         ),
-        "test": """
-assert parse_json('{"a": [1, -2.5, 3e2, true, false, null], "b": "hi\\n\\"ok\\""}') == {"a": [1, -2.5, 300.0, True, False, None], "b": 'hi\n"ok"'}
+        "test": r"""
+assert parse_json('{"a": [1, -2.5, 3e2, true, false, null], "b": "hi\n\"ok\""}') == {"a": [1, -2.5, 300.0, True, False, None], "b": 'hi\n"ok"'}
 assert parse_json('  {}  ') == {}
 assert parse_json('[]') == []
-assert parse_json('"a\\\\b\\tc\\/d"') == 'a\\b\tc/d'
+assert parse_json('"a\\b\tc\/d"') == 'a\\b\tc/d'
 for bad in ['{"a": 1,}', '[1, 2,]', '{"a": 1} extra', '01', 'tru', '"unterminated', '']:
     try:
         parse_json(bad)

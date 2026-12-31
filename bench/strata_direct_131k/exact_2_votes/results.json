@@ -1,0 +1,60 @@
+{
+  "options": {
+    "tag": "exact_2_votes",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 1,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "code_merge_intervals"
+    ]
+  },
+  "preflight": "[preflight] 8.2 GiB RAM available -> about 3.4 of 9.39 GiB of experts in RAM",
+  "runs": [
+    {
+      "content": "```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    \"\"\"Merge all overlapping intervals and return them sorted by start.\"\"\"\n    if not intervals:\n        return []\n\n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged: list[list[int]] = [sorted_intervals[0][:]]\n\n    for interval in sorted_intervals[1:]:\n        last = merged[-1]\n        if interval[0] <= last[1]:\n            last[1] = max(last[1], interval[1])\n        else:\n            merged.append(interval[:])\n\n    return merged\n```",
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129023,
+      "completion_tokens": 141,
+      "ttft_s": 3.006,
+      "decode_s": 8.097,
+      "total_s": 11.103,
+      "wall_decode_tps": 17.41,
+      "engine_tps": 17.1,
+      "prefill_tps": 19.1,
+      "name": "code_merge_intervals",
+      "restored": 128971,
+      "passed": true,
+      "error_detail": "",
+      "hash": "ba90967e742154e5ac7ba7951d993332d92c0e8be2fd53054b5bc7e3ffdabbdc",
+      "sanity_ok": true,
+      "reused": 128971,
+      "accept": 0.775
+    }
+  ],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "complete": true,
+  "hw": {
+    "peak_vram_mib": 3545,
+    "peak_swap_mib": 9609,
+    "peak_rss_mib": 7554,
+    "min_ram_avail_mib": 1410,
+    "max_temp_c": 63,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 115
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "base": {
+    "tests": 5,
+    "passed": 5,
+    "failures": [],
+    "tps": 14.67,
+    "peak_vram_mib": 3555,
+    "request_seconds": 106.06,
+    "seconds_per_solved": 21.21
+  },
+  "ahead": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 12.77,
+    "peak_vram_mib": 3555,
+    "request_seconds": 20.15,
+    "seconds_per_solved": 20.15
+  },
+  "overlap": {
+    "tests": 5,
+    "passed": 5,
+    "failures": [],
+    "tps": 14.92,
+    "peak_vram_mib": 3555,
+    "request_seconds": 104.31,
+    "seconds_per_solved": 20.86
+  },
+  "adapt": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 15.87,
+    "peak_vram_mib": 3555,
+    "request_seconds": 16.63,
+    "seconds_per_solved": 16.63
+  },
+  "fixed": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 15.51,
+    "peak_vram_mib": 3529,
+    "request_seconds": 16.57,
+    "seconds_per_solved": 16.57
+  },
+  "votes": {
+    "tests": 5,
+    "passed": 4,
+    "failures": [
+      "exact_1_votes_r1"
+    ],
+    "tps": 17.2,
+    "peak_vram_mib": 3555,
+    "request_seconds": 96.15,
+    "seconds_per_solved": 24.04
+  },
+  "reserve": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 14.88,
+    "peak_vram_mib": 3641,
+    "request_seconds": 17.76,
+    "seconds_per_solved": 17.76
+  },
+  "spec3": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 16.95,
+    "peak_vram_mib": 3535,
+    "request_seconds": 16.6,
+    "seconds_per_solved": 16.6
+  }
+}

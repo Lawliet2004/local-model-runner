@@ -1,0 +1,18 @@
+test_rejects_duplicate_ids (test_generated.TestValidateCSV.test_rejects_duplicate_ids) ... ok
+test_rejects_empty_id (test_generated.TestValidateCSV.test_rejects_empty_id) ... ok
+test_rejects_empty_input (test_generated.TestValidateCSV.test_rejects_empty_input) ... ok
+test_rejects_extra_columns (test_generated.TestValidateCSV.test_rejects_extra_columns) ... ok
+test_rejects_missing_header (test_generated.TestValidateCSV.test_rejects_missing_header) ... ok
+test_rejects_negative_qty (test_generated.TestValidateCSV.test_rejects_negative_qty) ... ok
+test_rejects_no_data_rows (test_generated.TestValidateCSV.test_rejects_no_data_rows) ... ok
+test_rejects_non_ascii_qty (test_generated.TestValidateCSV.test_rejects_non_ascii_qty) ... ok
+test_rejects_wrong_column_count_in_row (test_generated.TestValidateCSV.test_rejects_wrong_column_count_in_row) ... ok
+test_valid_minimal (test_generated.TestValidateCSV.test_valid_minimal) ... ok
+test_valid_multiple_rows (test_generated.TestValidateCSV.test_valid_multiple_rows) ... ok
+test_valid_quoted_commas_in_id (test_generated.TestValidateCSV.test_valid_quoted_commas_in_id) ... ok
+test_valid_unicode_ids (test_generated.TestValidateCSV.test_valid_unicode_ids) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.000s
+
+OK

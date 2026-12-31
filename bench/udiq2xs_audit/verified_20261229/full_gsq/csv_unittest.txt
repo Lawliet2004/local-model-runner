@@ -1,0 +1,24 @@
+test_duplicate_ids_rejected (test_generated.TestValidate.test_duplicate_ids_rejected) ... ok
+test_empty_id_rejected (test_generated.TestValidate.test_empty_id_rejected) ... ok
+test_extra_columns_rejected (test_generated.TestValidate.test_extra_columns_rejected) ... ok
+test_negative_qty_rejected (test_generated.TestValidate.test_negative_qty_rejected) ... ok
+test_no_data_rows_rejected (test_generated.TestValidate.test_no_data_rows_rejected) ... ok
+test_non_integer_qty_rejected (test_generated.TestValidate.test_non_integer_qty_rejected) ... ok
+test_non_string_input_rejected (test_generated.TestValidate.test_non_string_input_rejected) ... ok
+test_valid_simple (test_generated.TestValidate.test_valid_simple) ... ok
+test_valid_unicode_ids_and_quoted_commas (test_generated.TestValidate.test_valid_unicode_ids_and_quoted_commas) ... FAIL
+test_wrong_header_rejected (test_generated.TestValidate.test_wrong_header_rejected) ... ok
+
+======================================================================
+FAIL: test_valid_unicode_ids_and_quoted_commas (test_generated.TestValidate.test_valid_unicode_ids_and_quoted_commas)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/test_generated.py", line 13, in test_valid_unicode_ids_and_quoted_commas
+    self.assertTrue(validate(csv_text))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+FAILED (failures=1)

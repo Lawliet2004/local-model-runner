@@ -1,0 +1,31 @@
+{
+  "tag": "avalon_ud",
+  "preflight": "[preflight] 8.8 GiB RAM available -> about 4.0 of 9.39 GiB of experts in RAM",
+  "reserve": "480",
+  "ubatch": "128",
+  "cmd": [
+    "bash",
+    "scripts/launch_avalon.sh",
+    "/home/papan/Desktop/Projects/local model runner/models/ud-iq2xs/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+    "exact",
+    "-md",
+    "/home/papan/Desktop/Projects/local model runner/models/ud-iq2xs/ud-iq2xs-mtp-blk40-shared.gguf",
+    "--spec-draft-vocab",
+    "/home/papan/Desktop/Projects/local model runner/engine/avalon/data/draft-vocab/en.bin",
+    "-cmoed"
+  ],
+  "runs": [],
+  "error": "HTTP Error 500: Internal Server Error",
+  "hw": {
+    "peak_vram_mib": 3509,
+    "peak_swap_mib": 8094,
+    "peak_rss_mib": 6489,
+    "min_ram_avail_mib": 7824,
+    "max_temp_c": 66,
+    "min_clock_mhz": 472,
+    "max_clock_mhz": 1455,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 58
+  }
+}

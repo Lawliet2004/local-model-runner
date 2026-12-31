@@ -1,0 +1,37 @@
+{
+  "options": {
+    "tag": "draft_1_spec3",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 3,
+    "ahead": 0,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_trie_wildcard"
+    ]
+  },
+  "preflight": "[preflight] 7.0 GiB RAM available -> about 2.2 of 9.39 GiB of experts in RAM",
+  "runs": [],
+  "error": "Server draft_1_spec3 exited early (code 1). Tail:\n[preflight] WARNING: 6.6 GiB RAM available -> about 1.8 of 9.39 GiB of experts in RAM (expect heavy SSD reads and slow decode)\n[preflight]   swap in use: 8.8 GiB\n[preflight]   chrome: 1.8 GiB RAM + 3.3 GiB swap\n[preflight]   ChatGPT: 0.2 GiB RAM + 0.8 GiB swap\n[preflight]   Wispr Flow: 0.1 GiB RAM + 0.6 GiB swap\n[preflight]   antigravity: 0.1 GiB RAM + 0.5 GiB swap\n[preflight]   node: 0.0 GiB RAM + 0.3 GiB swap\n[preflight]   memlock limit is 8192 KiB, which can limit page-locking (see docs/BUILD.md)\n",
+  "hw": {
+    "peak_vram_mib": 2,
+    "peak_swap_mib": 9036,
+    "peak_rss_mib": 18,
+    "min_ram_avail_mib": 5885,
+    "max_temp_c": 57,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 480,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 9
+  }
+}

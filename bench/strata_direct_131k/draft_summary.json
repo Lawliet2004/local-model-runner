@@ -1,0 +1,188 @@
+{
+  "common": [],
+  "runs": {
+    "base": {
+      "0": {
+        "tag": "draft_0_base_r1",
+        "tps": 17.18,
+        "seconds": 15.331,
+        "hash": "459e207f934f598e8f830604c5e38fc9596a76ac92bbd4414146cd5734885ddc",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3555,
+        "recall": 3,
+        "completion_tokens": 211,
+        "accept": 0.8176470588235294
+      }
+    },
+    "spec3": {
+      "0": {
+        "tag": "draft_0_spec3",
+        "tps": 16.23,
+        "seconds": 15.629,
+        "hash": "c759996eadb099b413e3072428b8d3f1c8ac1cd711e409d8f3743d695098440d",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3535,
+        "recall": 3,
+        "completion_tokens": 202,
+        "accept": 0.8503401360544217
+      }
+    },
+    "adapt": {
+      "0": {
+        "tag": "draft_0_adapt_r3",
+        "tps": 16.78,
+        "seconds": 15.692,
+        "hash": "2aa7543ba53d2b2b78c30a58e25abda080e0c10ab909f2d0afbd9378a015a8a3",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3555,
+        "recall": 3,
+        "completion_tokens": 210,
+        "accept": 0.746031746031746
+      }
+    },
+    "fixed": {
+      "0": {
+        "tag": "draft_0_fixed",
+        "tps": 13.8,
+        "seconds": 19.085,
+        "hash": "459e207f934f598e8f830604c5e38fc9596a76ac92bbd4414146cd5734885ddc",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3529,
+        "recall": 3,
+        "completion_tokens": 211,
+        "accept": 0.696078431372549
+      },
+      "1": {
+        "tag": "draft_1_fixed_r10",
+        "tps": 16.55,
+        "seconds": 24.612,
+        "hash": "6b329ca64b0ae69e6c9abd01f42d22151fe122b737533aed99cc433f89167838",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3527,
+        "recall": 0,
+        "completion_tokens": 342,
+        "accept": 0.7389937106918238
+      }
+    },
+    "reserve": {
+      "0": {
+        "tag": "draft_0_reserve",
+        "tps": 20.02,
+        "seconds": 13.038,
+        "hash": "53cf3b15afd78cf7e664b29ecef50138eb2c8c56d663c2d8a866d898b6171175",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3641,
+        "recall": 3,
+        "completion_tokens": 210,
+        "accept": 0.8417721518987342
+      },
+      "1": {
+        "tag": "draft_1_reserve_r5",
+        "tps": 20.93,
+        "seconds": 17.816,
+        "hash": "9c86aee3d6669466cf9eb9d81ab582d032f707fe8b3b9cb5a61f970fb48758d4",
+        "passed": true,
+        "sane": true,
+        "ram": 2.0,
+        "vram": 3640,
+        "recall": 0,
+        "completion_tokens": 308,
+        "accept": 0.8767123287671232
+      }
+    }
+  },
+  "comparisons": {
+    "spec3": {
+      "pairs": 1,
+      "a": [
+        17.18
+      ],
+      "b": [
+        16.23
+      ],
+      "tiers_gib": [
+        2.0,
+        2.0
+      ],
+      "decision": "INVALID",
+      "reason": "1 pairs, need 5",
+      "regressions": [],
+      "matches": 0,
+      "solved": 1,
+      "baseline_solved": 1,
+      "median": 16.23
+    },
+    "adapt": {
+      "pairs": 1,
+      "a": [
+        17.18
+      ],
+      "b": [
+        16.78
+      ],
+      "tiers_gib": [
+        2.0,
+        2.0
+      ],
+      "decision": "INVALID",
+      "reason": "1 pairs, need 5",
+      "regressions": [],
+      "matches": 0,
+      "solved": 1,
+      "baseline_solved": 1,
+      "median": 16.78
+    },
+    "fixed": {
+      "pairs": 1,
+      "a": [
+        17.18
+      ],
+      "b": [
+        13.8
+      ],
+      "tiers_gib": [
+        2.0,
+        2.0
+      ],
+      "decision": "INVALID",
+      "reason": "1 pairs, need 5",
+      "regressions": [],
+      "matches": 1,
+      "solved": 1,
+      "baseline_solved": 1,
+      "median": 13.8
+    },
+    "reserve": {
+      "pairs": 1,
+      "a": [
+        17.18
+      ],
+      "b": [
+        20.02
+      ],
+      "tiers_gib": [
+        2.0,
+        2.0
+      ],
+      "decision": "INVALID",
+      "reason": "1 pairs, need 5",
+      "regressions": [],
+      "matches": 0,
+      "solved": 1,
+      "baseline_solved": 1,
+      "median": 20.02
+    }
+  }
+}

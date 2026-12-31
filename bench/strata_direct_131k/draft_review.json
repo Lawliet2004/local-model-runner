@@ -1,0 +1,47 @@
+{
+  "base": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 17.18,
+    "peak_vram_mib": 3555,
+    "request_seconds": 15.33,
+    "seconds_per_solved": 15.33
+  },
+  "spec3": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 16.23,
+    "peak_vram_mib": 3535,
+    "request_seconds": 15.63,
+    "seconds_per_solved": 15.63
+  },
+  "adapt": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 16.78,
+    "peak_vram_mib": 3555,
+    "request_seconds": 15.69,
+    "seconds_per_solved": 15.69
+  },
+  "fixed": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 13.8,
+    "peak_vram_mib": 3529,
+    "request_seconds": 19.09,
+    "seconds_per_solved": 19.09
+  },
+  "reserve": {
+    "tests": 1,
+    "passed": 1,
+    "failures": [],
+    "tps": 20.02,
+    "peak_vram_mib": 3641,
+    "request_seconds": 13.04,
+    "seconds_per_solved": 13.04
+  }
+}

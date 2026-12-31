@@ -1,0 +1,91 @@
+{
+  "tag": "longfast_ud",
+  "mode": "ssd-fast",
+  "preflight": "[preflight] 9.9 GiB RAM available -> about 5.1 of 9.39 GiB of experts in RAM",
+  "timed": true,
+  "runs": [
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "ttft_s": 2.074,
+      "decode_s": 0.178,
+      "total_s": 2.252,
+      "wall_decode_tps": 11.23,
+      "engine_tps": 7.2,
+      "prefill_tps": 15.2,
+      "name": "warmup",
+      "answer": "READY"
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129080,
+      "completion_tokens": 770,
+      "ttft_s": 263.519,
+      "decode_s": 31.811,
+      "total_s": 295.33,
+      "wall_decode_tps": 24.21,
+      "engine_tps": 24.1,
+      "prefill_tps": 490.2,
+      "name": "archive_csv",
+      "answer": "```\nNEEDLE_EARLY_ALPHA_CODE = 'ORION-7391-KILO'\nNEEDLE_MID_BETA_CODE = 'VEGA-4826-SIERRA'\nNEEDLE_LATE_GAMMA_CODE = 'LYRA-9154-DELTA'\n```\n\n```python\nimport csv\nimport io\n\n\ndef validate(text) -> bool:\n    if not isinstance(text, str) or not text.strip():\n        return False\n    try:\n        reader = csv.reader(io.StringIO(text))\n        rows = list(reader)\n    except Exception:\n        return False\n    if len(rows) < 2:\n        return False\n    header = rows[0]\n    if len(header) != 2 or header[0].strip() != \"id\" or header[1].strip() != \"qty\":\n        return False\n    ids_seen = set()\n    for row in rows[1:]:\n        if len(row) != 2:\n            return False\n        id_val = row[0].strip()\n        qty_val = row[1].strip()\n        if not id_val:\n            return False\n        if id_val in ids_seen:\n            return False\n        ids_seen.add(id_val)\n        if not qty_val or not qty_val.isascii() or not qty_val.isdigit():\n            return False\n    return True\n```\n\n```python\nimport unittest\nfrom validate import validate\n\n\nclass TestValidateCSV(unittest.TestCase):\n    def test_valid_minimal(self):\n        self.assertTrue(validate(\"id,qty\\nwidget,5\\n\"))\n\n    def test_valid_multiple_rows(self):\n        text = \"id,qty\\nalpha,0\\nbeta,100\\ngamma,42\\n\"\n        self.assertTrue(validate(text))\n\n    def test_valid_unicode_ids(self):\n        text = \"id,qty\\ncaf\u00e9,3\\n\u65e5\u672c\u8a9e,7\\n\u00fcber,1\\n\"\n        self.assertTrue(validate(text))\n\n    def test_valid_quoted_commas_in_id(self):\n        text = 'id,qty\\n\"item,one\",10\\n\"item,two\",20\\n'\n        self.assertTrue(validate(text))\n\n    def test_rejects_empty_input(self):\n        self.assertFalse(validate(\"\"))\n        self.assertFalse(validate(None))\n        self.assertFalse(validate(123))\n\n    def test_rejects_missing_header(self):\n        self.assertFalse(validate(\"qty,id\\nwidget,5\\n\"))\n\n    def test_rejects_no_data_rows(self):\n        self.assertFalse(validate(\"id,qty\\n\"))\n\n    def test_rejects_duplicate_ids(self):\n        text = \"id,qty\\nfoo,1\\nfoo,2\\n\"\n        self.assertFalse(validate(text))\n\n    def test_rejects_empty_id(self):\n        text = 'id,qty\\n\"\",5\\n'\n        self.assertFalse(validate(text))\n\n    def test_rejects_negative_qty(self):\n        text = \"id,qty\\nfoo,-5\\n\"\n        self.assertFalse(validate(text))\n\n    def test_rejects_non_ascii_qty(self):\n        text = \"id,qty\\nfoo,\u0663\\n\"\n        self.assertFalse(validate(text))\n\n    def test_rejects_extra_columns(self):\n        text = \"id,qty,extra\\nfoo,5,bar\\n\"\n        self.assertFalse(validate(text))\n\n    def test_rejects_wrong_column_count_in_row(self):\n        text = \"id,qty\\nfoo\\n\"\n        self.assertFalse(validate(text))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```",
+      "recall": [
+        true,
+        true,
+        true
+      ],
+      "csv": {
+        "generated_ok": false,
+        "independent": 12,
+        "total": 12,
+        "detail": "",
+        "error": ""
+      }
+    },
+    {
+      "finish_reason": "stop",
+      "error": null,
+      "prompt_tokens": 129885,
+      "completion_tokens": 42,
+      "ttft_s": 2.379,
+      "decode_s": 1.723,
+      "total_s": 4.102,
+      "wall_decode_tps": 24.37,
+      "engine_tps": 23.2,
+      "prefill_tps": 15.9,
+      "name": "followup",
+      "answer": "```json\n[\"VEGA-4826-SIERRA\", \"LYRA-9154-DELTA\", \"ORION-7391-KILO\"]\n```",
+      "reorder_ok": false
+    }
+  ],
+  "hw": {
+    "peak_vram_mib": 3711,
+    "peak_swap_mib": 7037,
+    "peak_rss_mib": 176,
+    "min_ram_avail_mib": 1695,
+    "max_temp_c": 85,
+    "min_clock_mhz": 292,
+    "max_clock_mhz": 1695,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 731
+  },
+  "engine_notes": [
+    "strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 0.70 GiB of pinned RAM",
+    "strata mtp: draft layer loaded (native IQ4_NL/IQ4_NL), 114 MiB of VRAM (experts 432, dense 61), files read in 0.82 s (601 MiB/s)",
+    "strata generate: expert cache auto: 0.79 GiB free, 320 MiB reserved (+0 MiB for the draft head) -> 518 slots",
+    "FileExpertSource: mapped pinned cache complement ready: resident 2.00 GiB, pinned 2.00 GiB in 2 s; 2.00 GiB page-locked after taking the pages in steps; ",
+    "strata generate: resident RAM mode: 2.00 GiB of experts in RAM (page-locked), 520 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 536 missed experts skipped (613 entries) since the start",
+    "strata serve: KV streaming: 78.57% of 420 block reads hit VRAM, 0.4 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 41706 missed experts skipped (45320 entries) since the start",
+    "strata serve: KV streaming: 94.99% of 4513660 block reads hit VRAM, 910.8 MiB read from RAM",
+    "strata generate: short of GPU memory: the output head (397 MiB) stays in pinned host memory and is read over PCIe for every logits row: decode is slower",
+    "strata serve: route tail skip: 44743 missed experts skipped (48719 entries) since the start",
+    "strata serve: KV streaming: 94.96% of 4734480 block reads hit VRAM, 961.3 MiB read from RAM"
+  ]
+}

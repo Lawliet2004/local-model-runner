@@ -1,0 +1,39 @@
+{
+  "options": {
+    "tag": "exact_4_votes_r1",
+    "prime": false,
+    "profile": false,
+    "candidate": true,
+    "release": false,
+    "overlap": false,
+    "gpu_head": false,
+    "mtp_fixed": false,
+    "recall": false,
+    "calibrate": false,
+    "spec": 4,
+    "ahead": 1,
+    "tier": 2,
+    "adapt": null,
+    "reserve": 320,
+    "task": [
+      "t2_diff_py"
+    ]
+  },
+  "preflight": "[preflight] 8.6 GiB RAM available -> about 3.8 of 9.39 GiB of experts in RAM",
+  "runs": [],
+  "resident": 2.0,
+  "pinned": 2.0,
+  "error": "HTTP Error 503: Service Unavailable",
+  "hw": {
+    "peak_vram_mib": 3519,
+    "peak_swap_mib": 8535,
+    "peak_rss_mib": 7875,
+    "min_ram_avail_mib": 1074,
+    "max_temp_c": 59,
+    "min_clock_mhz": 210,
+    "max_clock_mhz": 1702,
+    "safety_tripped": false,
+    "trip_reason": "",
+    "n_samples": 64
+  }
+}
